@@ -1,0 +1,8 @@
+# Local Python environment (created for running lessons)
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+**/PROGRESS.private.md

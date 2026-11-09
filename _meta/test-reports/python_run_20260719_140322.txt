@@ -1,0 +1,628 @@
+=== RUN ./01-core-cs/databases/lessons/01_normalization_and_sql.py ===
+
+1NF: atomic columns, no repeating groups
+2NF: 1NF + no partial dependency on a composite key
+3NF: 2NF + no transitive dependency (non-key → non-key)
+BCNF: every determinant is a candidate key
+
+Tradeoff: higher NF → less redundancy/anomalies; may need more joins (denormalize for read-heavy analytics).
+
+
+-- Window function example (conceptual)
+SELECT user_id, ts, amount,
+       SUM(amount) OVER (PARTITION BY user_id ORDER BY ts) AS running_total
+FROM payments;
+
+-- CTE
+WITH active AS (
+  SELECT * FROM users WHERE last_login > CURRENT_DATE - 30
+)
+SELECT country, COUNT(*) FROM active GROUP BY 1;
+
+
+Replication: copies for HA/read scale. Leader-follower vs multi-leader vs quorum.
+Sharding: split data by key across nodes (hash/range/directory). Hot keys hurt.
+CAP: under partition, choose Consistency or Availability (practical systems soften this).
+
+PASS ./01-core-cs/databases/lessons/01_normalization_and_sql.py
+
+=== RUN ./01-core-cs/databases/lessons/03_sql_fundamentals.py ===
+
+SQL command families (interview vocab):
+  DDL — CREATE/ALTER/DROP schema
+  DML — SELECT/INSERT/UPDATE/DELETE data
+  DCL — GRANT/REVOKE
+  TCL — BEGIN/COMMIT/ROLLBACK
+
+Logical SELECT processing order (simplified):
+  FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+(Meaning: you cannot use SELECT aliases in WHERE; HAVING filters groups.)
+
+=== 1) SELECT / FROM / column alias ===
+SQL: SELECT name AS customer_name, country FROM customers;
+customer_name | country
+------------------------------------------------------------
+Ada Lovelace | UK
+Alan Turing | UK
+Grace Hopper | US
+Edsger Dijkstra | NL
+No Orders Yet | US
+(5 rows)\n
+=== 2) DISTINCT ===
+SQL: SELECT DISTINCT country FROM customers;
+country
+------------------------------------------------------------
+UK
+US
+NL
+(3 rows)\n
+=== 3) WHERE comparisons & AND/OR/IN/BETWEEN/LIKE ===
+SQL: SELECT name, country FROM customers WHERE country IN ('UK','US') AND name LIKE 'A%';
+name | country
+------------------------------------------------------------
+Ada Lovelace | UK
+Alan Turing | UK
+(2 rows)\n
+SQL: SELECT name, price FROM products WHERE price BETWEEN 20 AND 200;
+name | price
+------------------------------------------------------------
+Mouse | 25.0
+Chair | 150.0
+(2 rows)\n
+=== 4) NULL — use IS NULL / IS NOT NULL (never = NULL) ===
+SQL: SELECT name FROM customers WHERE email IS NOT NULL;
+name
+------------------------------------------------------------
+Ada Lovelace
+Alan Turing
+Grace Hopper
+Edsger Dijkstra
+No Orders Yet
+(5 rows)\n
+=== 5) ORDER BY / LIMIT ===
+SQL: SELECT name, price FROM products ORDER BY price DESC LIMIT 3;
+name | price
+------------------------------------------------------------
+Laptop | 1200.0
+Desk | 300.0
+Chair | 150.0
+(3 rows)\n
+=== 6) Aggregates without GROUP BY (whole table) ===
+SQL: SELECT COUNT(*) AS n_products, AVG(price) AS avg_price, MIN(price), MAX(price) FROM products;
+n_products | avg_price | MIN(price) | MAX(price)
+------------------------------------------------------------
+5 | 336.0 | 5.0 | 1200.0
+(1 rows)\n
+=== 7) GROUP BY — one row per group ===
+SQL: SELECT category, COUNT(*) AS n, AVG(price) AS avg_price FROM products GROUP BY category ORDER BY n DESC;
+category | n | avg_price
+------------------------------------------------------------
+Furniture | 2 | 225.0
+Electronics | 2 | 612.5
+Stationery | 1 | 5.0
+(3 rows)\n
+=== 8) HAVING — filter groups (after aggregation) ===
+SQL: SELECT category, AVG(price) AS avg_price FROM products GROUP BY category HAVING AVG(price) > 100;
+category | avg_price
+------------------------------------------------------------
+Electronics | 612.5
+Furniture | 225.0
+(2 rows)\n
+=== 9) CASE expression ===
+SQL: SELECT name, price, CASE WHEN price >= 500 THEN 'premium' WHEN price >= 50 THEN 'mid' ELSE 'budget' END AS tier FROM products ORDER BY price DESC;
+name | price | tier
+------------------------------------------------------------
+Laptop | 1200.0 | premium
+Desk | 300.0 | mid
+Chair | 150.0 | mid
+Mouse | 25.0 | budget
+Notebook | 5.0 | budget
+(5 rows)\n
+
+Self-check:
+- Write WHERE that finds Furniture under $200
+- Explain why HAVING AVG(price)>100 cannot be moved into WHERE
+- What does COUNT(*) vs COUNT(email) differ on NULLs?
+
+PASS ./01-core-cs/databases/lessons/03_sql_fundamentals.py
+
+=== RUN ./01-core-cs/databases/lessons/04_sql_joins_subqueries.py ===
+=== INNER JOIN — only matching pairs ===
+SQL: SELECT c.name, o.order_id, o.status FROM customers c INNER JOIN orders o ON o.customer_id = c.customer_id ORDER BY c.name, o.order_id;
+name | order_id | status
+------------------------------------------------------------
+Ada Lovelace | 1001 | shipped
+Ada Lovelace | 1002 | shipped
+Alan Turing | 1003 | cancelled
+Edsger Dijkstra | 1006 | shipped
+Grace Hopper | 1004 | shipped
+Grace Hopper | 1005 | pending
+(6 rows)\n
+=== LEFT JOIN — keep all customers (NULLs if no orders) ===
+SQL: SELECT c.name, o.order_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id ORDER BY c.name;
+name | order_id
+------------------------------------------------------------
+Ada Lovelace | 1001
+Ada Lovelace | 1002
+Alan Turing | 1003
+Edsger Dijkstra | 1006
+Grace Hopper | 1004
+Grace Hopper | 1005
+No Orders Yet | None
+(7 rows)\n
+=== Customers with NO orders (classic anti-join pattern) ===
+SQL: SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL;
+name
+------------------------------------------------------------
+No Orders Yet
+(1 rows)\n
+=== Multi-join: customer → order → items → product ===
+SQL: SELECT c.name, o.order_id, p.name AS product, oi.qty, oi.unit_price, oi.qty * oi.unit_price AS line_total FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status != 'cancelled' ORDER BY o.order_id;
+name | order_id | product | qty | unit_price | line_total
+------------------------------------------------------------
+Ada Lovelace | 1001 | Laptop | 1 | 1200.0 | 1200.0
+Ada Lovelace | 1001 | Mouse | 2 | 25.0 | 50.0
+Ada Lovelace | 1002 | Notebook | 10 | 5.0 | 50.0
+Grace Hopper | 1004 | Chair | 2 | 150.0 | 300.0
+Grace Hopper | 1004 | Notebook | 5 | 5.0 | 25.0
+Grace Hopper | 1005 | Laptop | 1 | 1100.0 | 1100.0
+Edsger Dijkstra | 1006 | Mouse | 4 | 25.0 | 100.0
+Edsger Dijkstra | 1006 | Notebook | 20 | 4.5 | 90.0
+(8 rows)\n
+=== CROSS JOIN (cartesian) — use carefully ===
+SQL: SELECT COUNT(*) AS cross_count FROM products CROSS JOIN customers;
+cross_count
+------------------------------------------------------------
+25
+(1 rows)\n
+=== Scalar subquery in SELECT ===
+SQL: SELECT name, price, (SELECT AVG(price) FROM products) AS global_avg, price - (SELECT AVG(price) FROM products) AS vs_avg FROM products;
+name | price | global_avg | vs_avg
+------------------------------------------------------------
+Laptop | 1200.0 | 336.0 | 864.0
+Mouse | 25.0 | 336.0 | -311.0
+Desk | 300.0 | 336.0 | -36.0
+Chair | 150.0 | 336.0 | -186.0
+Notebook | 5.0 | 336.0 | -331.0
+(5 rows)\n
+=== Subquery with IN ===
+SQL: SELECT name FROM customers WHERE customer_id IN ( SELECT DISTINCT customer_id FROM orders WHERE status = 'shipped' );
+name
+------------------------------------------------------------
+Ada Lovelace
+Grace Hopper
+Edsger Dijkstra
+(3 rows)\n
+=== EXISTS (often preferred for correlated 'has rows') ===
+SQL: SELECT c.name FROM customers c WHERE EXISTS ( SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'pending' );
+name
+------------------------------------------------------------
+Grace Hopper
+(1 rows)\n
+=== Correlated subquery: orders above that customer's avg line? (order totals) ===
+SQL: WITH order_totals AS ( SELECT o.order_id, o.customer_id, SUM(oi.qty * oi.unit_price) AS total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id GROUP BY o.order_id, o.customer_id ) SELECT ot.* FROM order_totals ot WHERE ot.total > ( SELECT AVG(ot2.total) FROM order_totals ot2 WHERE ot2.customer_id = ot.customer_id );
+order_id | customer_id | total
+------------------------------------------------------------
+1001 | 1 | 1250.0
+1005 | 3 | 1100.0
+(2 rows)\n
+=== Nested query in FROM (derived table) ===
+SQL: SELECT country, AVG(order_count) AS avg_orders_per_customer FROM ( SELECT c.country, c.customer_id, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.country, c.customer_id ) t GROUP BY country;
+country | avg_orders_per_customer
+------------------------------------------------------------
+NL | 1.0
+UK | 1.5
+US | 1.0
+(3 rows)\n
+
+Interview tips:
+- INNER JOIN drops non-matches; LEFT JOIN keeps left side
+- Filter on right table columns in WHERE after LEFT JOIN can accidentally turn it into INNER JOIN
+- EXISTS vs IN: EXISTS short-circuits; NULL quirks with NOT IN — prefer NOT EXISTS
+
+PASS ./01-core-cs/databases/lessons/04_sql_joins_subqueries.py
+
+=== RUN ./01-core-cs/databases/lessons/05_sql_cte_window_functions.py ===
+=== CTE: readable multi-step SQL ===
+SQL: WITH line_totals AS ( SELECT o.customer_id, o.order_id, o.order_date, SUM(oi.qty * oi.unit_price) AS order_total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status = 'shipped' GROUP BY o.customer_id, o.order_id, o.order_date ), per_customer AS ( SELECT customer_id, COUNT(*) AS n_orders, SUM(order_total) AS revenue FROM line_totals GROUP BY customer_id ) SELECT c.name, pc.n_orders, pc.revenue FROM per_customer pc JOIN customers c ON c.customer_id = pc.customer_id ORDER BY pc.revenue DESC;
+name | n_orders | revenue
+------------------------------------------------------------
+Ada Lovelace | 2 | 1300.0
+Grace Hopper | 1 | 325.0
+Edsger Dijkstra | 1 | 190.0
+(3 rows)\n
+=== Window: running revenue per customer (order by date) ===
+SQL: WITH line_totals AS ( SELECT o.customer_id, o.order_id, o.order_date, SUM(oi.qty * oi.unit_price) AS order_total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status = 'shipped' GROUP BY o.customer_id, o.order_id, o.order_date ) SELECT c.name, lt.order_date, lt.order_total, SUM(lt.order_total) OVER ( PARTITION BY lt.customer_id ORDER BY lt.order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW ) AS running_revenue FROM line_totals lt JOIN customers c ON c.customer_id = lt.customer_id ORDER BY c.name, lt.order_date;
+name | order_date | order_total | running_revenue
+------------------------------------------------------------
+Ada Lovelace | 2024-06-01 | 1250.0 | 1250.0
+Ada Lovelace | 2024-06-20 | 50.0 | 1300.0
+Edsger Dijkstra | 2024-07-10 | 190.0 | 190.0
+Grace Hopper | 2024-07-01 | 325.0 | 325.0
+(4 rows)\n
+=== ROW_NUMBER / RANK / DENSE_RANK ===
+SQL: SELECT name, category, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn, RANK() OVER (PARTITION BY category ORDER BY price DESC) AS rnk, DENSE_RANK() OVER (PARTITION BY category ORDER BY price DESC) AS drnk FROM products ORDER BY category, price DESC;
+name | category | price | rn | rnk | drnk
+------------------------------------------------------------
+Laptop | Electronics | 1200.0 | 1 | 1 | 1
+Mouse | Electronics | 25.0 | 2 | 2 | 2
+Desk | Furniture | 300.0 | 1 | 1 | 1
+Chair | Furniture | 150.0 | 2 | 2 | 2
+Notebook | Stationery | 5.0 | 1 | 1 | 1
+(5 rows)\n
+=== Top-N per group via ROW_NUMBER (interview classic) ===
+SQL: WITH ranked AS ( SELECT c.name AS customer, o.order_id, SUM(oi.qty * oi.unit_price) AS order_total, ROW_NUMBER() OVER ( PARTITION BY c.customer_id ORDER BY SUM(oi.qty * oi.unit_price) DESC ) AS rn FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status = 'shipped' GROUP BY c.customer_id, c.name, o.order_id ) SELECT customer, order_id, order_total FROM ranked WHERE rn = 1;
+customer | order_id | order_total
+------------------------------------------------------------
+Ada Lovelace | 1001 | 1250.0
+Grace Hopper | 1004 | 325.0
+Edsger Dijkstra | 1006 | 190.0
+(3 rows)\n
+=== LAG / LEAD style comparison (order totals vs previous) ===
+SQL: WITH line_totals AS ( SELECT o.customer_id, o.order_date, SUM(oi.qty * oi.unit_price) AS order_total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status = 'shipped' GROUP BY o.customer_id, o.order_date ) SELECT c.name, lt.order_date, lt.order_total, LAG(lt.order_total) OVER ( PARTITION BY lt.customer_id ORDER BY lt.order_date ) AS prev_total, lt.order_total - LAG(lt.order_total) OVER ( PARTITION BY lt.customer_id ORDER BY lt.order_date ) AS delta FROM line_totals lt JOIN customers c ON c.customer_id = lt.customer_id ORDER BY c.name, lt.order_date;
+name | order_date | order_total | prev_total | delta
+------------------------------------------------------------
+Ada Lovelace | 2024-06-01 | 1250.0 | None | None
+Ada Lovelace | 2024-06-20 | 50.0 | 1250.0 | -1200.0
+Edsger Dijkstra | 2024-07-10 | 190.0 | None | None
+Grace Hopper | 2024-07-01 | 325.0 | None | None
+(4 rows)\n
+
+Window vs GROUP BY:
+- GROUP BY collapses rows
+- WINDOW calculates across related rows but *keeps* detail rows
+
+Recursive CTE (concept): WITH RECURSIVE walks hierarchies (org chart). SQLite supports it;
+pattern = base member UNION ALL recursive member referencing the CTE.
+
+PASS ./01-core-cs/databases/lessons/05_sql_cte_window_functions.py
+
+SKIP ./01-core-cs/databases/lessons/sql_sandbox.py
+=== RUN ./01-core-cs/dsa/lessons/01_complexity_and_hashmaps.py ===
+Big-O: describe how runtime/memory grow with n (worst/avg).
+Hash map avg O(1) lookup; watch collisions & load factor.
+two_sum([2,7,11,15], 9) -> (0, 1)
+PASS ./01-core-cs/dsa/lessons/01_complexity_and_hashmaps.py
+
+=== RUN ./01-core-cs/networking/lessons/01_networking_primer.py ===
+
+Application  HTTP, DNS, gRPC
+Transport    TCP (reliable) / UDP (fast, unreliable)
+Network      IP routing
+Link         Ethernet / Wi-Fi
+
+HTTP is request/response over TCP; HTTPS = HTTP + TLS.
+DNS maps names → IPs. Latency ≠ bandwidth.
+REST: resource-oriented over HTTP. gRPC: protobuf + HTTP/2, great for internal RPCs.
+PASS ./01-core-cs/networking/lessons/01_networking_primer.py
+
+=== RUN ./01-core-cs/operating-systems/lessons/01_os_concurrency_primer.py ===
+
+Process: isolated address space. Thread: shared memory inside a process.
+Race condition: concurrent writes without synchronization.
+Mutex/lock: mutual exclusion. Deadlock: circular wait on locks.
+Virtual memory: maps virtual → physical pages; enables isolation + swap.
+Context switch: save/restore CPU state when scheduler moves between tasks.
+
+PASS ./01-core-cs/operating-systems/lessons/01_os_concurrency_primer.py
+
+=== RUN ./01-core-cs/software-management/lessons/01_agile_and_coding_practices.py ===
+
+Agile: iterative delivery, feedback loops. Scrum: sprints, backlog, standup, retro.
+Kanban: WIP limits, continuous flow.
+
+Coding practices: meaningful names, small functions, pure where possible,
+tests (unit > integration > e2e pyramid), code review for design not nitpicks,
+CI: lint + test on every PR.
+
+Git: trunk-based or short-lived feature branches; prefer rebase/squash policies your team uses.
+
+PASS ./01-core-cs/software-management/lessons/01_agile_and_coding_practices.py
+
+=== RUN ./01-core-cs/system-design/lessons/01_caching_and_load_balancing.py ===
+
+Caching: store hot reads closer (CDN, Redis, local). Patterns: cache-aside, read-through, write-through.
+Eviction: LRU/LFU/TTL. Invalidate carefully (stampede, stale reads).
+
+Load balancing: distribute traffic (L4 vs L7). Algorithms: round-robin, least-conn, consistent hashing.
+Health checks + retries + timeouts = resilience basics.
+
+DS flavor: feature store cache, embedding cache, model score cache, RAG chunk cache.
+
+PASS ./01-core-cs/system-design/lessons/01_caching_and_load_balancing.py
+
+=== RUN ./02-python/advanced/lessons/01_decorators_and_generators.py ===
+busy took 0.000839s
+countdown: [3, 2, 1]
+genexp: [0, 1, 4, 9, 16]
+
+Decorator ≈ function that takes a function and returns a wrapped function.
+@timer above busy  ≡  busy = timer(busy)
+
+Generator ≈ function with yield; produces an iterator. Values computed on demand.
+Prefer generators over giant lists when streaming/filtering large data.
+
+PASS ./02-python/advanced/lessons/01_decorators_and_generators.py
+
+=== RUN ./02-python/for-data-science/lessons/01_numpy_pandas_core.py ===
+broadcast add:
+ [[10 21 32]
+ [13 24 35]]
+loc vs iloc:
+a a
+groupby mean:
+ country
+IN    15.0
+US    10.0
+Name: score, dtype: float64
+fillna:
+   user  score country
+0    a   10.0      IN
+1    a   15.0      IN
+2    b   10.0      US
+3    b   12.5      US
+4    c   20.0      IN
+PASS ./02-python/for-data-science/lessons/01_numpy_pandas_core.py
+
+=== RUN ./02-python/fundamentals/lessons/01_mutability_and_types.py ===
+=== identity vs value ===
+shared list id: True a= [1, 2, 3, 4]
+int rebind: 10 11 same id? False
+
+=== hashability ===
+tuple key works: {(1, 2): 'ok'}
+list as key fails: unhashable type: 'list'
+
+=== default arg trap (safe version) ===
+[1]
+[1]
+
+Immutable: int, float, bool, str, tuple, frozenset, bytes
+Mutable: list, dict, set, bytearray
+
+Interview punchline: mutability is about whether an object's *value* can change
+in place without changing its *identity* (id()).
+
+PASS ./02-python/fundamentals/lessons/01_mutability_and_types.py
+
+=== RUN ./02-python/stdlib-and-tooling/lessons/01_collections_typing.py ===
+[('a', 3), ('b', 2), ('c', 1)]
+{'x': [1]} [0, 1, 2, 3] User(id=1, name='Ada')
+PASS ./02-python/stdlib-and-tooling/lessons/01_collections_typing.py
+
+=== RUN ./03-data-science/data-extraction/lessons/01_data_sources_overview.py ===
+Sources: local files (CSV/JSON/Parquet), OLTP SQL, warehouses (BigQuery/Snowflake/Redshift), APIs (paginate + rate limits), streams (Kafka). Prefer Parquet for columnar analytics. Document schema + freshness SLAs.
+PASS ./03-data-science/data-extraction/lessons/01_data_sources_overview.py
+
+=== RUN ./03-data-science/data-wrangling/lessons/01_wrangling_patterns.py ===
+Tidy data: columns = variables, rows = observations.
+Patterns: merge/join keys, melt/pivot, groupby.agg, explode nested lists, categorical dtypes for memory.
+Validate row counts before/after joins (1:1 vs 1:many fanout).
+PASS ./03-data-science/data-wrangling/lessons/01_wrangling_patterns.py
+
+=== RUN ./03-data-science/eda/lessons/01_eda_checklist.py ===
+EDA checklist: shape/dtypes/nulls → univariate distributions → bivariate vs target → leakage smells → imbalance → outliers → time splits if temporal.
+Never peek at test labels during EDA for model selection stories you will ship.
+PASS ./03-data-science/eda/lessons/01_eda_checklist.py
+
+=== RUN ./03-data-science/feature-engineering/lessons/01_feature_engineering_basics.py ===
+Create: ratios, time parts, lags/windows, interactions, domain flags.
+Select: filter (corr/mutual info), wrapper (RFE), embedded (L1, tree importance).
+PCA: linear unsupervised compression; interpretability drops; scale first.
+Always ask: would this feature be known online at inference?
+PASS ./03-data-science/feature-engineering/lessons/01_feature_engineering_basics.py
+
+=== RUN ./03-data-science/math-foundations/lessons/01_stats_and_ab_testing.py ===
+
+Hypothesis testing: H0 vs H1; p-value = P(data as extreme | H0).
+CI: range of plausible parameter values given sampling variability.
+A/B pitfalls: peeking, multiple comparisons, novelty effects, network interference,
+underpowered tests, metric sensitivity (ratio metrics).
+Bayes: P(H|D) ∝ P(D|H) P(H) — useful mental model for updating beliefs.
+
+example z≈1.891 (compare to ~1.96 for two-sided 5%)
+PASS ./03-data-science/math-foundations/lessons/01_stats_and_ab_testing.py
+
+=== RUN ./03-data-science/preprocessing/lessons/01_preprocessing_and_leakage.py ===
+Leakage: using info not available at prediction time (future labels, target-encoded with full data, scaling fit on test).
+Fit transformers on TRAIN only; apply to val/test.
+Missingness: MCAR/MAR/MNAR affects strategy (drop, impute mean/median/model, indicator flags).
+Encoding: one-hot (low card), target/ordinal carefully, embeddings for high card.
+Scaling: StandardScaler/MinMax — needed for distance/linear models; trees usually indifferent.
+PASS ./03-data-science/preprocessing/lessons/01_preprocessing_and_leakage.py
+
+=== RUN ./03-data-science/visualization/lessons/01_chart_choice.py ===
+
+Comparison → bar
+Trend over time → line
+Distribution → hist/KDE/boxplot/violin
+Relationship → scatter (+ hue/size)
+Part-of-whole → careful with pie; prefer bar or stacked %
+Correlation matrix → heatmap
+
+Story: one chart → one claim. Label axes, units, sample size, date range.
+
+PASS ./03-data-science/visualization/lessons/01_chart_choice.py
+
+=== RUN ./04-machine-learning/evaluation/lessons/01_metrics_and_cv.py ===
+
+Accuracy lies under imbalance → prefer precision/recall/F1, PR-AUC, ROC-AUC carefully.
+Confusion matrix: TP/FP/FN/TN — map to business costs.
+CV: StratifiedKFold for classification; GroupKFold for grouped users; TimeSeriesSplit for time.
+Calibration matters when you need probabilities, not just ranks.
+
+acc 0.964 roc_auc 0.960679945054945
+[[222   2]
+ [  7  19]]
+              precision    recall  f1-score   support
+
+           0       0.97      0.99      0.98       224
+           1       0.90      0.73      0.81        26
+
+    accuracy                           0.96       250
+   macro avg       0.94      0.86      0.89       250
+weighted avg       0.96      0.96      0.96       250
+
+cv f1 0.8468648168263059 0.04605898629031804
+PASS ./04-machine-learning/evaluation/lessons/01_metrics_and_cv.py
+
+=== RUN ./04-machine-learning/mlops-lite/lessons/01_mlops_concepts.py ===
+
+Experiment tracking: params, metrics, artifacts, data version (MLflow/W&B).
+Model registry: stage transitions (staging/prod), who approved what.
+Monitoring: data drift, concept drift, latency, slice metrics; alert + retrain policy.
+Deployment: batch vs online; canary/shadow; feature parity train/serve.
+
+PASS ./04-machine-learning/mlops-lite/lessons/01_mlops_concepts.py
+
+=== RUN ./04-machine-learning/pipelines-and-practice/lessons/01_sklearn_pipelines.py ===
+Pipelines prevent leakage by bundling fit/transform; use with GridSearchCV on the whole pipe.
+Pipeline(steps=[('imp', SimpleImputer(strategy='median')),
+                ('sc', StandardScaler())]) Pipeline(steps=[('imp', SimpleImputer(strategy='most_frequent')),
+                ('oh', OneHotEncoder(handle_unknown='ignore'))])
+PASS ./04-machine-learning/pipelines-and-practice/lessons/01_sklearn_pipelines.py
+
+=== RUN ./04-machine-learning/supervised/lessons/01_core_supervised_models.py ===
+
+Linear/Logistic: interpretable baselines; watch collinearity; L1/L2 regularization.
+Trees: split on impurity (Gini/entropy); overfit deep trees.
+Random Forest: bagging + feature randomness → variance ↓.
+Gradient Boosting (XGBoost/LightGBM/CatBoost): sequential residual fitting — industry workhorse.
+Choose by: data size, sparsity, interpretability needs, latency, tabular vs unstructured.
+
+
+=== logreg ===
+              precision    recall  f1-score   support
+
+           0      0.917     0.950     0.933       140
+           1      0.873     0.800     0.835        60
+
+    accuracy                          0.905       200
+   macro avg      0.895     0.875     0.884       200
+weighted avg      0.904     0.905     0.904       200
+
+
+=== rf ===
+              precision    recall  f1-score   support
+
+           0      0.932     0.971     0.951       140
+           1      0.926     0.833     0.877        60
+
+    accuracy                          0.930       200
+   macro avg      0.929     0.902     0.914       200
+weighted avg      0.930     0.930     0.929       200
+
+
+=== gbm ===
+              precision    recall  f1-score   support
+
+           0      0.932     0.979     0.955       140
+           1      0.943     0.833     0.885        60
+
+    accuracy                          0.935       200
+   macro avg      0.938     0.906     0.920       200
+weighted avg      0.935     0.935     0.934       200
+
+PASS ./04-machine-learning/supervised/lessons/01_core_supervised_models.py
+
+=== RUN ./04-machine-learning/unsupervised/lessons/01_clustering_and_pca.py ===
+
+k-means: minimize within-cluster SS; needs k, sensitive to scale/init; elbow/silhouette for k.
+Hierarchical: dendrograms; no k upfront; slower.
+DBSCAN: density-based; finds arbitrary shapes; needs eps/minPts; handles noise.
+PCA: project to top variance directions; use for viz/compression/noise reduction — not magic feature engineering.
+
+PASS ./04-machine-learning/unsupervised/lessons/01_clustering_and_pca.py
+
+=== RUN ./05-deep-learning/cnns/lessons/01_cnn_basics.py ===
+Conv: local receptive fields + weight sharing → translation-friendly features.
+Pooling: downsample / invariance. Stack → hierarchical features.
+ResNet: skip connections ease optimization of deep nets.
+Transfer learning: freeze early layers, fine-tune later on small data.
+PASS ./05-deep-learning/cnns/lessons/01_cnn_basics.py
+
+=== RUN ./05-deep-learning/frameworks/lessons/01_pytorch_training_loop.py ===
+Sketch:
+model.train(); optimizer.zero_grad(); loss = criterion(model(x), y); loss.backward(); optimizer.step()
+model.eval(); torch.no_grad() for inference.
+Tensors live on device (cpu/cuda). Autograd builds dynamic graphs.
+PASS ./05-deep-learning/frameworks/lessons/01_pytorch_training_loop.py
+
+=== RUN ./05-deep-learning/neural-fundamentals/lessons/01_backprop_intuition.py ===
+0 0.2514722059856271
+50 0.24983000735593608
+100 0.24935679204766487
+150 0.24820829539241074
+final preds [0.512 0.504 0.516 0.49 ]
+PASS ./05-deep-learning/neural-fundamentals/lessons/01_backprop_intuition.py
+
+=== RUN ./05-deep-learning/optimization/lessons/01_optimizers_overview.py ===
+SGD: noisy but regularizing. Momentum: accumulate velocity. Adam: adaptive per-param LR (default starting point).
+LR schedules: step, cosine, warmup. BatchNorm: stabilize distributions (train vs eval mode matters).
+Exploding grads → clip. Vanishing → ReLU/residuals/LN in transformers.
+PASS ./05-deep-learning/optimization/lessons/01_optimizers_overview.py
+
+=== RUN ./05-deep-learning/sequence-models/lessons/01_rnn_lstm_overview.py ===
+RNN: hidden state carries past; BPTT trains through time; vanishing/exploding common.
+LSTM/GRU: gates control memory flow → longer dependencies than vanilla RNN.
+Transformers usually dominate NLP today via parallel attention — know RNNs for foundations & time-series niches.
+PASS ./05-deep-learning/sequence-models/lessons/01_rnn_lstm_overview.py
+
+=== RUN ./05-deep-learning/transformers-dl/lessons/01_attention_basics.py ===
+out shape (1, 4, 8)
+weights row sum [[1. 1. 1. 1.]]
+Attention: each token builds a weighted mix of value vectors.
+PASS ./05-deep-learning/transformers-dl/lessons/01_attention_basics.py
+
+=== RUN ./06-gen-ai/architectures/lessons/01_gpt_bert_moe.py ===
+
+BERT (encoder-only): bidirectional MLM (and NSP historically). Great for classification, NER, embeddings.
+GPT (decoder-only): causal LM. Dominant for generation; also strong for many understanding tasks at scale.
+T5/BART (encoder-decoder): good for seq2seq (translate, summarize) — less common as frontier chat base in 2026.
+
+MoE (Mixture of Experts): replace dense FFN with many experts; router picks top-k experts per token.
++ Huge parameter capacity with lower active FLOPs/token
+- Memory footprint, load balancing, serving complexity
+Examples historically: Switch Transformer, Mixtral-style designs.
+
+PASS ./06-gen-ai/architectures/lessons/01_gpt_bert_moe.py
+
+=== RUN ./06-gen-ai/inference-and-serving/lessons/01_kv_cache_and_quant.py ===
+KV cache: store past Keys/Values so decode step doesn't recompute full attention history — shifts bottleneck to memory bandwidth.
+Quantization: INT8/INT4/FP8 reduce weight/KV footprint; trade slight quality for cost/latency.
+Speculative decoding: small draft model proposes tokens; large model verifies in parallel.
+Also know: continuous batching, PagedAttention-style KV memory management.
+PASS ./06-gen-ai/inference-and-serving/lessons/01_kv_cache_and_quant.py
+
+=== RUN ./06-gen-ai/llm-foundations/lessons/01_how_llms_work.py ===
+
+LLM loop: tokenize text → embed tokens → transformer stack → logits over vocab → sample/argmax next token → append → repeat.
+Training objective (causal LM): maximize likelihood of next token given previous tokens.
+Context window: max tokens model can attend over (memory/compute grow with sequence length).
+Embeddings: dense vectors capturing semantic similarity (also used for retrieval).
+
+PASS ./06-gen-ai/llm-foundations/lessons/01_how_llms_work.py
+
+=== RUN ./06-gen-ai/prompting-and-eval/lessons/01_prompting_patterns.py ===
+Patterns: clear instructions, examples (few-shot), schema/JSON outputs, Chain-of-Thought for reasoning tasks.
+Eval: task metrics, rubrics, LLM-as-judge carefully, human eval for high stakes; track hallucination & refusal quality.
+Mitigate hallucination: RAG, constrain outputs, self-check, tool verification, lower temperature when appropriate.
+PASS ./06-gen-ai/prompting-and-eval/lessons/01_prompting_patterns.py
+
+=== RUN ./06-gen-ai/rag-and-agents/lessons/01_rag_pipeline.py ===
+RAG: retrieve relevant chunks → stuff into context → generate grounded answer.
+Pipeline: ingest → chunk → embed → index (vector DB) → retrieve top-k → (rerank) → prompt → generate → cite.
+RAG vs fine-tune: RAG for changing/private knowledge & citations; FT for style/format/tool habits & stable domain language.
+Agents: LLM + tools/loop (search, code, APIs) with planning — watch reliability & eval.
+PASS ./06-gen-ai/rag-and-agents/lessons/01_rag_pipeline.py
+
+=== RUN ./06-gen-ai/training-and-alignment/lessons/01_finetune_and_peft.py ===
+Stack: pretrain (next-token) → SFT on instructions → preference optimization (RLHF or DPO).
+Full fine-tune: expensive, risk of catastrophic forgetting.
+LoRA: train low-rank adapters on weight updates; QLoRA: quantized base + LoRA for consumer GPUs.
+PEFT family: LoRA, adapters, prefix-tuning — choose by memory & quality needs.
+PASS ./06-gen-ai/training-and-alignment/lessons/01_finetune_and_peft.py
+
+SKIP ./_meta/templates/lesson_py_stub.py
+==== SUMMARY ====
+PASS=37 FAIL=0 SKIP=2
