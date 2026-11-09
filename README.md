@@ -1,79 +1,89 @@
-# Study Materials — DS / ML / GenAI Knowledge Base
+# Study materials — learn CS, data science, ML, Gen AI and Rust from scratch
 
-**Version:** [`VERSION`](VERSION) (**v0.9.1** — GenAI RAG + Agents split; DSA/SD top-level) · **Changelog:** [`CHANGELOG.md`](CHANGELOG.md) · **Plan:** [`z-plans/006-true-depth-beginner-to-advanced.md`](z-plans/006-true-depth-beginner-to-advanced.md)
+A self-contained course for revising and learning from the ground up: Python, core computer science, math, data science, machine learning, deep learning, generative AI (including a dated log of frontier papers), data structures and algorithms with LeetCode practice, Rust, and system design. Every lesson explains before it shows, uses examples and visualizations, ends with exercises, and links to primary sources for depth.
 
-Curriculum researched against ACM DS competencies, 2026 DS interview roadmaps (Dataquest, Coursera, practitioner guides), and 2026 LLM/Python interview banks. Built for a CSE-background data scientist: **revision**, **interview prep**, **self-assessment**, and **build reference**.
+> **Status: being rebuilt (started 2026-11-10).** Tracks are being written one at a time; the table below shows what's ready. The previous version is parked in [`_legacy/`](_legacy/README.md) until each track is replaced.
 
-## How to use
+## Tracks
 
-| Goal | Path |
-|------|------|
-| Navigate topics | This file → category README → subcategory README |
-| Learn / revise | `lessons/*.ipynb` (concepts + viz) and companion `*.py` |
-| Interview drill | Each subcategory `interview/questions.md` + [`interviews/`](interviews/) |
-| Upgrade safely | [`_meta/upgrade_guide.md`](_meta/upgrade_guide.md) |
+| # | Track | What you'll learn | Status |
+|---|---|---|---|
+| 01 | [Python](01-python/README.md) | Basics → advanced (generators, decorators, concurrency) → Python's data structures (heapq, bisect, sortedcontainers) | planned |
+| 02 | [Core CS](02-core-cs/README.md) | [Databases](02-core-cs/01-databases/README.md) (SQL, NoSQL, normalization, assignments) · [Operating systems](02-core-cs/02-operating-systems/README.md) · [Networking](02-core-cs/03-networking/README.md) · [Software engineering & project management](02-core-cs/04-software-engineering/README.md) | planned |
+| 03 | [Math for data science](03-math/README.md) | From basic calculus: gradients, linear algebra, probability, statistics, A/B testing, information theory | planned |
+| 04 | [Data science](04-data-science/README.md) | NumPy, pandas, data collection, cleaning, EDA, visualization, feature engineering | planned |
+| 05 | [Machine learning](05-machine-learning/README.md) | Models from scratch and with scikit-learn, evaluation, tuning, MLOps, ML system design | planned |
+| 06 | [Deep learning](06-deep-learning/README.md) | Backprop from scratch, PyTorch, CNNs, RNNs, attention, transformers, VAEs, GANs | planned |
+| 07 | [Generative AI](07-gen-ai/README.md) | LLMs, BERT/GPT/MoE, training and alignment, inference, RAG, agents, image generation, multimodal, dated frontier log | planned |
+| 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and LeetCode practice lists | planned |
+| 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | planned |
+| 10 | [System design](10-system-design/README.md) | Building blocks, 14 case studies, assignments | planned |
+| 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
 
-### Run lessons locally
+## Study paths
+
+- **A. Data science → ML → Gen AI:** 01 Python (basics, intermediate) → 03 Math → 04 Data science → 05 ML → 06 DL → 07 Gen AI.
+- **B. Interviews (CS side):** 01 Python (incl. data structures) → 08 DSA → 02 Core CS (databases first) → 10 System design → 11 Interview prep.
+- **C. Rust:** after 01 Python basics → 09 Rust.
+
+Paths A and B work well in parallel (for example, A on weekdays and B on weekends).
+
+## How lessons work
+
+Every lesson follows the same shape:
+
+1. **What you'll learn** — the outcomes, up front.
+2. **Big picture** — the intuition in plain English, with an analogy.
+3. **Concepts** — explanation → small example → "what just happened".
+4. **Visualize it** — plots and diagrams.
+5. **Common mistakes** and an **Interview corner** (questions with collapsible answers).
+6. **Exercises** — easy → hard. Write your code where it says `your code here`; the check prints ✓ or ✗ and never stops "Run All". Solutions are in collapsible **Solution** blocks — try first.
+7. **Recap** and **Go deeper** — curated links (docs, papers, courses) for more detail.
+
+Other conventions:
+
+- **Level:** *Core* lessons are enough for interviews; *Stretch* lessons add depth.
+- **Formats:** code-heavy lessons are Jupyter notebooks saved *with* their outputs, so you can read them (plots included) before running anything. Concept-heavy lessons (OS, networking, system design, paper digests) are markdown with diagrams, plus a notebook lab when a simulation helps. Rust lessons are markdown plus a Cargo project.
+- **Dates:** every lesson shows when it was last updated; fast-moving topics (models, tools, benchmarks) say "as of" a date.
+- **Your own notes and experiments:** name them `something.private.md` or copy a notebook to `06_loops.private.ipynb`. Files with `.private.` in the name are never committed and never overwritten by the tools.
+
+## Setup
+
+**Python** (3.12 or newer; tested on 3.14):
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python 02-python/fundamentals/lessons/01_mutability_and_types.py
-jupyter notebook   # optional, for .ipynb lessons
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU-only PyTorch
 ```
 
-### Test all Python lessons
+On Ubuntu/Debian, if `python3 -m venv` says *ensurepip is not available*, either install it (`sudo apt install python3-venv`) or bootstrap pip without sudo:
 
 ```bash
-source .venv/bin/activate
-python _meta/run_all_python_lessons.py
-# include library/template modules:
-python _meta/run_all_python_lessons.py --include-libs
-# execute all Jupyter notebooks:
-python _meta/run_all_notebooks.py
+python3 -m venv --without-pip .venv
+python3 -m pip --python .venv/bin/python install pip
 ```
 
-Reports land in `_meta/test-reports/`.
+**Opening notebooks:** in VS Code, open a `.ipynb` file → *Select Kernel* → *Python Environments* → `.venv`. Or run `.venv/bin/jupyter lab`.
 
-### Docker practice (SQL + Jupyter)
+**Rust** (for track 09):
 
 ```bash
-docker compose up --build
-# Jupyter http://localhost:8888 · Adminer http://localhost:8080 · Postgres :5432
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+cd 09-rust/code && cargo run -p examples --bin 01_why_rust_and_setup
 ```
 
-Details: [`docker/README.md`](docker/README.md)
+**Recommended VS Code extensions:** Python, Jupyter, [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer), and [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) (renders the diagrams in markdown previews; GitHub renders them natively).
 
+**Optional — Docker** (Postgres for SQL practice, plus JupyterLab): `docker compose up --build`. Details in [`docker/README.md`](docker/README.md).
 
-## Categories
+## Checking and adding lessons
 
-| # | Category | Focus |
-|---|----------|--------|
-| 01 | [Core CS](01-core-cs/README.md) | Networking, OS, databases, software management |
-| 02 | [Python](02-python/README.md) | Fundamentals → advanced → DS libraries |
-| 03 | [Data Science](03-data-science/README.md) | Math, extraction, prep, features, wrangling, viz, EDA |
-| 04 | [Machine Learning](04-machine-learning/README.md) | Supervised, unsupervised, evaluation, pipelines, MLOps lite |
-| 05 | [Deep Learning](05-deep-learning/README.md) | NN fundamentals, CNN/RNN, transformers bridge, PyTorch |
-| 06 | [Gen AI](06-gen-ai/README.md) | LLMs, architectures, prompting, **RAG**, **Agents** (LangChain/LangGraph), serving |
-| 07 | [DSA](07-dsa/README.md) | Complexity → advanced structures (Trie, SegTree, DSU, KMP, Dijkstra) + LC walkthroughs |
-| 08 | [System Design](08-system-design/README.md) | Building blocks + Netflix/AWS-style case studies |
-| — | [Interviews hub](interviews/README.md) | Roadmaps, level checklists, cross-links |
+The [`tools/`](tools/README.md) folder has the helpers lessons import (`studykit`) and the checks:
 
-## Upgradeability
-
-- **Never delete** old lessons — move to `_archive/` and mark archived in `MANIFEST.yaml`.
-- Bump [`VERSION`](VERSION) and append [`CHANGELOG.md`](CHANGELOG.md) on every meaningful change.
-- New waves: add a plan under `z-plans/` first (see master plan §5–6).
-
-## Suggested revision order (interview-weighted)
-
-1. Python fundamentals + pandas/SQL (Core CS → databases)  
-2. Stats + A/B + ML evaluation  
-3. Core supervised ML (linear, trees, GBM)  
-4. [DSA](07-dsa/README.md) + [System Design](08-system-design/README.md) (first-class tracks)  
-5. DL foundations → Transformers → GenAI (RAG / MoE / serving)
-
----
-
-**Depth note:** Gold teaching template = [`02-python/fundamentals`](02-python/fundamentals/). First-class deep tracks also include [`07-dsa`](07-dsa/) and [`08-system-design`](08-system-design/) (v0.9.0).
+```bash
+.venv/bin/python tools/run_notebooks.py 01-python      # run notebooks, save outputs
+.venv/bin/python tools/check_lessons.py 01-python      # quality gates
+.venv/bin/python tools/check_links.py --online         # verify links (arXiv titles, LeetCode slugs, URLs)
+.venv/bin/python tools/check_rust.py                   # Rust workspace
+```

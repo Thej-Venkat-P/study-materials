@@ -1,0 +1,92 @@
+"""Tests for the studykit helper package used inside lessons."""
+
+import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+import pytest
+
+from studykit import exercises, sql, style, viz
+
+
+def test_style_forces_readable_white_background():
+    style.use()
+    assert matplotlib.rcParams["figure.facecolor"] == "white"
+    assert matplotlib.rcParams["axes.prop_cycle"].by_key()["color"][0] == style.PALETTE["blue"]
+
+
+@pytest.mark.parametrize(
+    "draw",
+    [
+        lambda: viz.flowchart(
+            {"start": {"xy": (0, 3), "shape": "round"}, "cond": {"xy": (0, 1.5), "shape": "diamond", "text": "i < 3?"},
+             "body": {"xy": (0, 0), "text": "i += 1"}},
+            [("start", "cond"), ("cond", "body", "yes"), ("body", "cond", "loop", 0.6)],
+        ),
+        lambda: viz.array_frames([2, 1, 5, 1], [{"window": (0, 1), "pointers": {"L": 0, "R": 1}, "note": "sum=3"},
+                                               {"window": (1, 2), "pointers": {"L": 1, "R": 2}}, {"pointers": {"L": 3, "R": 3}}]),
+        lambda: viz.table_match([{"id": 1, "name": "a"}, {"id": 2, "name": "b"}], pd.DataFrame({"cid": [1, 3], "total": [9.5, None]}),
+                                "id", "cid", how="left"),
+        lambda: viz.memory_diagram([("a", 1), ("b", 1), ("c", 2)], {1: "list [1, 2]", 2: "int 7"}),
+        lambda: viz.gantt([("P1", 0, 3, "P1"), ("P2", 3, 5), ("P1", 5, 6)]),
+        lambda: viz.heap_diagram([1, 3, 2, 7, 4], highlight=[0]),
+        lambda: viz.graph([("A", "B", 4), ("B", "C", 1), ("A", "C", 7)], highlight_edges=[("B", "C")]),
+    ],
+)
+def test_viz_functions_return_a_figure(draw):
+    fig, ax = draw()
+    assert isinstance(fig, matplotlib.figure.Figure)
+    fig.canvas.draw()  # actually render, catching layout/patch errors
+    plt.close(fig)
+
+
+@pytest.fixture()
+def conn():
+    c = sql.connect()
+    sql.run_script(c, """
+        CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT, score REAL);
+        INSERT INTO t VALUES (1, 'a', 1.5), (2, 'b', 2.25), (3, 'c', NULL);
+    """)
+    return c
+
+
+def test_run_sql_returns_dataframe_or_none(conn):
+    df = sql.run_sql(conn, "SELECT name FROM t ORDER BY id")
+    assert list(df["name"]) == ["a", "b", "c"]
+    assert sql.run_sql(conn, "UPDATE t SET score = 3 WHERE id = 3") is None
+    assert sql.tables(conn) == ["t"]
+    assert list(sql.schema(conn, "t")["name"]) == ["id", "name", "score"]
+
+
+def test_check_query_feedback(conn, capsys):
+    expected = pd.DataFrame({"name": ["a", "b"], "score": [1.5, 2.25]})
+    assert sql.check_query(conn, "SELECT score, name FROM t WHERE score IS NOT NULL", expected)  # column order free
+    assert not sql.check_query(conn, "SELECT name, score FROM t", expected)  # wrong row count
+    assert not sql.check_query(conn, "SELEC nonsense", expected)  # SQL error, no exception
+    assert not sql.check_query(conn, "-- write your query here\n", expected)  # not attempted
+    assert not sql.check_query(conn, "SELECT name, score FROM t WHERE id IN (2, 1) ORDER BY id DESC", expected, ordered=True)
+    out = capsys.readouterr().out
+    assert "✓" in out and "SQL error" in out and "not attempted" in out
+
+
+def test_exercise_checks_never_raise(capsys):
+    def square(x):
+        return x * x
+
+    def wrong(x):
+        return x + x
+
+    def todo(x):
+        raise NotImplementedError
+
+    def boom(x):
+        raise ValueError("bad")
+
+    assert exercises.check(square, [(2, 4), ((3,), 9), ((1.5,), 2.25)])
+    assert not exercises.check(wrong, [(3, 9)])
+    assert not exercises.check(todo, [(1, 1)])
+    assert not exercises.check(boom, [(1, 1)])
+    assert exercises.check(lambda a, b=1: a * b, [((2,), {"b": 3}, 6)], name="kw")
+    assert exercises.check_value(0.1 + 0.2, 0.3)
+    assert not exercises.check_value(..., 3)
+    out = capsys.readouterr().out
+    assert "not attempted" in out and "ValueError" in out

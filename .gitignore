@@ -1,8 +1,24 @@
-# Local Python environment (created for running lessons)
+# Python
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
+
+# Rust build output
+**/target/
+
+# Tool caches (link-check results etc.)
+tools/.cache/
+
+# OS / editor
 .DS_Store
+
+# Secrets and your private notes/experiments — never committed
+# (e.g. PROGRESS.private.md, 06_loops.private.ipynb)
 .env
-**/PROGRESS.private.md
+**/*.private.*
+
+# Note: .x-plans/, .x-references/ and .x-documentation/ are local-only.
+# Each has its own .gitignore containing "*"; don't re-include them here.

@@ -3,6 +3,12 @@
 __pycache__
 *.pyc
 .ipynb_checkpoints
-_meta/test-reports
+.pytest_cache
+**/target
+_legacy
+.x-plans
+.x-references
+.x-documentation
+tools/.cache
 postgres_data
 .env

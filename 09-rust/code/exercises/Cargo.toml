@@ -1,0 +1,6 @@
+[package]
+name = "exercises"
+description = "Your exercises: replace each todo!() and run cargo test -p exercises <module>"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

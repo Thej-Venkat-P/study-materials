@@ -12,7 +12,7 @@ docker compose up --build
 
 | Service | URL / command | Purpose |
 |---------|----------------|---------|
-| JupyterLab | http://localhost:8888 | Run `.ipynb` / `.py` lessons |
+| JupyterLab | http://localhost:8888 | Run the lessons (same packages as the host setup, incl. `studykit` and CPU PyTorch) |
 | Adminer | http://localhost:8080 | Browser SQL UI |
 | Postgres | `localhost:5432` | SQL engine with seeded ecommerce schema |
 
@@ -33,7 +33,7 @@ docker compose exec postgres psql -U study -d study
 Tables: `customers`, `products`, `orders`, `order_items`  
 View: `v_order_totals`  
 
-Matches lessons under `01-core-cs/databases/lessons/` (SQL fundamentals → windows).
+Used by the optional Postgres path of the databases track ([`02-core-cs/01-databases/`](../02-core-cs/01-databases/README.md)). The lessons themselves run on SQLite, so Docker is never required.
 
 Try:
 ```sql
@@ -70,4 +70,5 @@ docker compose down -v       # wipe seeded DB volume and re-init next up
 ## Notes
 - The repo is bind-mounted into Jupyter at `/workspace` — edits persist on the host.
 - Jupyter token/password are empty for local study only — **do not expose to the public internet**.
-- First `up --build` downloads images and installs Python deps (can take several minutes).
+- First `up --build` downloads images and installs Python deps, including PyTorch (can take several minutes).
+- Plots render inline in JupyterLab (no matplotlib backend override).

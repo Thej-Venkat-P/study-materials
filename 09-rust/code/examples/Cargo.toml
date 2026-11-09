@@ -1,0 +1,6 @@
+[package]
+name = "examples"
+description = "Runnable examples, one binary per lesson: cargo run -p examples --bin <lesson>"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

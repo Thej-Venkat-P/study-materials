@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studykit"
+version = "0.1.0"
+description = "Small helpers shared by the study_materials lessons: plot style, diagrams, SQL and exercise checks."
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["studykit*"]

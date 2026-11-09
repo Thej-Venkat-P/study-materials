@@ -1,0 +1,115 @@
+"""Tests for lesson discovery, link extraction and the quality gates."""
+
+from pathlib import Path
+
+import nbformat
+
+import check_lessons
+import lessonlib
+
+MD = """# Heading
+
+Text with a [link](https://example.com/a) and [internal](other.md).
+
+```python
+# not a heading
+x = "[not a link](https://example.com/in-code)"
+```
+
+Inline `[code link](https://example.com/inline)` is ignored.
+
+## Go deeper
+
+- [One](https://one.example) — first
+- [Two](https://two.example) — second
+
+## Next
+"""
+
+
+def test_extract_links_skips_code():
+    targets = [t for _l, t in lessonlib.extract_links(MD)]
+    assert "https://example.com/a" in targets and "other.md" in targets
+    assert all("in-code" not in t and "inline" not in t for t in targets)
+
+
+def test_sections_and_headings_ignore_code_comments():
+    assert lessonlib.has_heading(MD, "go deeper")
+    assert not lessonlib.has_heading(MD, "not a heading")
+    sec = lessonlib.section(MD, "Go deeper")
+    assert "one.example" in sec and "Next" not in sec
+
+
+def _good_notebook(path: Path) -> None:
+    filler = " ".join(["word"] * 760)
+    md = [
+        "# Loops\n\nTrack › Basics · Level: Core · updated: 2026-11-10",
+        "## What you'll learn\n- a\n- b\n- c",
+        f"## Big picture\n{filler}",
+        "## Common mistakes\n- x",
+        "## Interview corner\n<details><summary>Answer</summary>yes</details>",
+        "## Exercises\n### Exercise 1\n<details><summary>Solution</summary>a</details>\n"
+        "### Exercise 2\n<details><summary>Solution</summary>b</details>\n"
+        "### Exercise 3\n<details><summary>Solution</summary>c</details>",
+        "## Recap\n- done",
+        "## Go deeper\n- [A](https://a.example)\n- [B](https://b.example)\n- [C](https://c.example)",
+    ]
+    nb = nbformat.v4.new_notebook()
+    nb.cells = [nbformat.v4.new_markdown_cell(m) for m in md]
+    for i in range(6):
+        cell = nbformat.v4.new_code_cell(f"print({i})")
+        cell.execution_count = i + 1
+        nb.cells.append(cell)
+    plot = nbformat.v4.new_code_cell("plot()")
+    plot.execution_count = 7
+    plot.outputs = [nbformat.v4.new_output("display_data", data={"image/png": "iVBORw0KGgo=", "text/plain": "<Figure>"})]
+    nb.cells.append(plot)
+    nbformat.write(nb, path)
+
+
+def test_good_lesson_passes_and_bad_lesson_fails(tmp_path):
+    track = tmp_path / "01-python" / "01-basics"
+    track.mkdir(parents=True)
+    good, bad = track / "06_loops.ipynb", track / "07_lists.ipynb"
+    _good_notebook(good)
+    nbformat.write(nbformat.v4.new_notebook(cells=[nbformat.v4.new_markdown_cell("# Lists\nshort")]), bad)
+    (tmp_path / "01-python" / "README.md").write_text("[Loops](01-basics/06_loops.ipynb)\n")
+
+    assert lessonlib.find_lessons(None, root=tmp_path) == [good.resolve(), bad.resolve()]
+    prof, metrics, failures, _ = check_lessons.evaluate(good, root=tmp_path)
+    assert prof == "core" and failures == [], failures
+    assert metrics["visuals"] == 1 and metrics["code"] == 7 and metrics["links"] == 3
+
+    _, _, bad_failures, _ = check_lessons.evaluate(bad, root=tmp_path)
+    joined = " | ".join(bad_failures)
+    for gate in ("words", "code", "visuals", "exercises", "links", "sections missing", "header missing", "listed"):
+        assert gate in joined, gate
+
+
+def test_waiver_moves_failure_to_waived(tmp_path):
+    folder = tmp_path / "02-core-cs" / "02-operating-systems"
+    folder.mkdir(parents=True)
+    lesson = folder / "01_what_an_os_does.md"
+    lesson.write_text("# OS\nLevel: Core · updated: 2026-11-10\n<!-- waive: visuals — glossary -->\n")
+    (folder / "README.md").write_text("[x](01_what_an_os_does.md)")
+    _, _, failures, waived = check_lessons.evaluate(lesson, root=tmp_path)
+    assert any(w.startswith("visuals") for w in waived)
+    assert not any(f.startswith("visuals") for f in failures)
+
+
+def test_profiles_by_location(tmp_path):
+    cases = {
+        "07-gen-ai/10-frontier/deepseek.md": "digest",
+        "02-core-cs/01-databases/assignments/A3_joins.ipynb": "assignment",
+        "10-system-design/01-fundamentals/04_caching_lab.ipynb": "lab",
+        "09-rust/01-basics/06_ownership.md": "rust-core",
+        "11-interview-prep/01_roadmaps.md": "guide",
+    }
+    for relpath, expected in cases.items():
+        p = tmp_path / relpath
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if p.suffix == ".ipynb":
+            nbformat.write(nbformat.v4.new_notebook(), p)
+        else:
+            p.write_text("# x\nLevel: Core\n")
+        assert check_lessons.profile_of(lessonlib.load_lesson(p)) == expected, relpath

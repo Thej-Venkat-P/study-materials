@@ -1,0 +1,10 @@
+# Rust track workspace: one runnable example per lesson, exercises with tests, and solutions.
+# Run commands from this folder (09-rust/code). See README.md here for the full list.
+[workspace]
+members = ["examples", "exercises", "solutions"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
