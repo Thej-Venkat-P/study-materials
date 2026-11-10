@@ -20,7 +20,8 @@ def test_style_forces_readable_white_background():
         lambda: viz.flowchart(
             {"start": {"xy": (0, 3), "shape": "round"}, "cond": {"xy": (0, 1.5), "shape": "diamond", "text": "i < 3?"},
              "body": {"xy": (0, 0), "text": "i += 1"}},
-            [("start", "cond"), ("cond", "body", "yes"), ("body", "cond", "loop", 0.6)],
+            [("start", "cond"), ("cond", "body", "yes"), ("body", "cond", "loop", 0.6),
+             {"points": [(-1.3, 0), (-2.0, 0), (-2.0, 1.5), (-1.3, 1.5)], "label": "repeat", "label_xy": (-2.4, 0.75)}],
         ),
         lambda: viz.array_frames([2, 1, 5, 1], [{"window": (0, 1), "pointers": {"L": 0, "R": 1}, "note": "sum=3"},
                                                {"window": (1, 2), "pointers": {"L": 1, "R": 2}}, {"pointers": {"L": 3, "R": 3}}]),
@@ -66,6 +67,26 @@ def test_check_query_feedback(conn, capsys):
     assert not sql.check_query(conn, "SELECT name, score FROM t WHERE id IN (2, 1) ORDER BY id DESC", expected, ordered=True)
     out = capsys.readouterr().out
     assert "✓" in out and "SQL error" in out and "not attempted" in out
+
+
+def test_shop_db_is_consistent_and_has_its_edge_cases():
+    from studykit.datasets import shop_db
+
+    c = shop_db()
+    assert c.execute("PRAGMA foreign_key_check").fetchall() == []
+    counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in sql.tables(c)}
+    assert counts == {"categories": 8, "customers": 8, "employees": 6, "order_items": 16,
+                      "orders": 10, "payments": 9, "products": 12, "reviews": 7}
+    never_ordered = c.execute("SELECT name FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders)").fetchall()
+    assert never_ordered == [("George Brown",), ("Hana Sato",)]
+    # payments always match item totals for delivered orders (the data tells a consistent story)
+    rows = c.execute("""
+        SELECT o.order_id, i.total, COALESCE(p.paid, 0)
+        FROM orders o
+        JOIN (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) i USING (order_id)
+        LEFT JOIN (SELECT order_id, SUM(amount) AS paid FROM payments GROUP BY order_id) p USING (order_id)
+        WHERE o.status IN ('delivered', 'shipped')""").fetchall()
+    assert all(abs(total - paid) < 1e-9 for _id, total, paid in rows)
 
 
 def test_exercise_checks_never_raise(capsys):

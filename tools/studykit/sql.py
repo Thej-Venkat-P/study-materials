@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .exercises import Result
+
 
 def connect(path: str | Path = ":memory:", *, read_only: bool = False) -> sqlite3.Connection:
     """Open a SQLite database with foreign keys enforced.
@@ -65,8 +67,10 @@ def schema(conn: sqlite3.Connection, table: str) -> pd.DataFrame:
 def _normalise(df: pd.DataFrame, ordered: bool) -> pd.DataFrame:
     out = df.copy()
     for col in out.columns:
-        if pd.api.types.is_float_dtype(out[col]):
-            out[col] = out[col].round(6)
+        # SQLite mixes integer and real results freely (e.g. COALESCE(x, 0) is an integer),
+        # so compare every numeric column as a rounded float: 5 and 5.0 count as equal.
+        if pd.api.types.is_numeric_dtype(out[col]) and not pd.api.types.is_bool_dtype(out[col]):
+            out[col] = out[col].astype(float).round(6)
     out = out.astype(object).where(out.notna(), None)
     if not ordered:
         out = out.sort_values(by=list(out.columns), key=lambda s: s.map(repr)).reset_index(drop=True)
@@ -80,7 +84,7 @@ def check_query(
     *,
     ordered: bool = False,
     name: str = "query",
-) -> bool:
+) -> Result:
     """Compare the result of ``query`` with ``expected`` and print friendly feedback.
 
     Never raises, so "Run All" always completes. Column names must match (any order);
@@ -90,26 +94,26 @@ def check_query(
     text = "\n".join(line for line in query.strip().splitlines() if not line.strip().startswith("--")).strip()
     if not text:
         print(f"… {name}: not attempted yet — write your SQL in the string above.")
-        return False
+        return Result(False)
     try:
         got = run_sql(conn, query)
     except sqlite3.Error as exc:
         print(f"✗ {name}: SQL error — {exc}")
-        return False
+        return Result(False)
     if got is None:
         print(f"✗ {name}: the statement returned no rows/columns (did you write a SELECT?)")
-        return False
+        return Result(False)
     if sorted(got.columns) != sorted(expected.columns):
         print(f"✗ {name}: columns differ.\n   expected: {list(expected.columns)}\n   got:      {list(got.columns)}")
-        return False
+        return Result(False)
     got = got[list(expected.columns)]
     a, b = _normalise(got, ordered), _normalise(expected, ordered)
     if len(a) != len(b):
         print(f"✗ {name}: expected {len(b)} rows, got {len(a)}.")
-        return False
+        return Result(False)
     if a.equals(b):
         print(f"✓ {name}: correct ({len(b)} rows).")
-        return True
+        return Result(True)
     diff = (a != b).any(axis=1)
     first = int(diff.idxmax())
     print(f"✗ {name}: same number of rows, but values differ (first difference at sorted row {first}).")
@@ -117,4 +121,4 @@ def check_query(
     print("   got:     ", a.iloc[first].to_dict())
     if ordered:
         print("   (this task checks row ORDER too — look at your ORDER BY)")
-    return False
+    return Result(False)

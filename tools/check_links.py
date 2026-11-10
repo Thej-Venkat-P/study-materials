@@ -32,6 +32,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lessonlib import REPO, extract_links, is_external, is_internal, markdown_sources, rel, resolve_internal, text_of  # noqa: E402
 
 CACHE = REPO / "tools" / ".cache" / "links.json"
+MANUAL = REPO / "tools" / "verified_links.txt"  # bot-blocked URLs verified by hand
+
+
+def manual_links() -> dict[str, str]:
+    out: dict[str, str] = {}
+    if MANUAL.exists():
+        for line in MANUAL.read_text().splitlines():
+            if line.strip() and not line.lstrip().startswith("#"):
+                url, _, note = line.partition("#")
+                out[url.strip()] = note.strip()
+    return out
 ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})(?:v\d+)?", re.I)
 LEETCODE_RE = re.compile(r"leetcode\.com/problems/([a-z0-9-]+)", re.I)
 UA = "Mozilla/5.0 (compatible; study-materials-link-check/1.0)"
@@ -39,7 +50,8 @@ STOP = {"with", "from", "that", "this", "your", "into", "over", "using", "paper"
 
 
 def words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9]{4,}", text.lower()) if w not in STOP}
+    """Significant words for the title check — pure numbers (e.g. arXiv IDs in link text) don't count."""
+    return {w for w in re.findall(r"[a-z0-9]{4,}", text.lower()) if w not in STOP and not w.isdigit()}
 
 
 def load_cache() -> dict:
@@ -184,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
 
     chk = Checker(args.refresh, args.max_age)
+    manual = manual_links()
     arxiv_ids = sorted({m.group(1) for u in external if (m := ARXIV_RE.search(u))})
     chk.arxiv(arxiv_ids)
     counts: dict[str, int] = defaultdict(int)
@@ -198,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
             res = chk.leetcode(m.group(1).lower())
         else:
             res = chk.http(url)
+        if res["status"] == "UNVERIFIED" and url in manual:
+            res = {"status": "OK-MANUAL", "detail": manual[url]}
         counts[res["status"]] += 1
         if res["status"] != "OK" or args.verbose:
             where = ", ".join(sorted({f for f, _ in external[url]}))[:120]

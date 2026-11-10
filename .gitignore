@@ -12,6 +12,9 @@ __pycache__/
 # Tool caches (link-check results etc.)
 tools/.cache/
 
+# Generated sample databases (rebuild with the script next to them)
+02-core-cs/01-databases/data/*.db
+
 # OS / editor
 .DS_Store
 

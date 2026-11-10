@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Verify that the hidden solutions in notebook lessons actually pass their exercise checks.
+
+    python tools/check_solutions.py 01-python/01-basics/06_loops.ipynb
+    python tools/check_solutions.py 01-python            # every notebook in a folder
+
+How it works, per notebook:
+  1. Run the code cells in order (plots disabled), like "Run All".
+  2. For each exercise cell — a code cell containing ``raise NotImplementedError`` (Python
+     exercises) or a ``query = \"\"\"…\"\"\"`` string (SQL tasks) — take the solution from the next
+     markdown cell's ``<details><summary>Solution…`` block (```python or ```sql fence).
+  3. Python: execute the solution, then re-run the exercise cell without its stub functions.
+     SQL: re-run the exercise cell with ``query`` replaced by the solution SQL.
+  4. The re-run must print at least one ✓ and no ✗ / "not attempted".
+Exit code 1 if any solution fails.
+"""
+
+from __future__ import annotations
+
+import ast
+import contextlib
+import io
+import os
+import re
+import sys
+from pathlib import Path
+
+import nbformat
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lessonlib import rel  # noqa: E402
+
+SOLUTION_BLOCK = re.compile(r"<details>\s*<summary>[^<]*solution[^<]*</summary>(.*?)</details>", re.S | re.I)
+FENCE = re.compile(r"```(python|sql)\s*\n(.*?)```", re.S)
+
+
+def solution_code(markdown: str) -> tuple[str, str] | None:
+    m = SOLUTION_BLOCK.search(markdown)
+    if not m:
+        return None
+    f = FENCE.search(m.group(1))
+    return (f.group(1), f.group(2)) if f else None
+
+
+def is_stub(fn: ast.FunctionDef) -> bool:
+    return any(
+        isinstance(node, ast.Raise) and "NotImplementedError" in ast.unparse(node)
+        for node in ast.walk(fn)
+    )
+
+
+def without_stubs(src: str) -> str:
+    tree = ast.parse(src)
+    tree.body = [n for n in tree.body if not (isinstance(n, ast.FunctionDef) and is_stub(n))]
+    return ast.unparse(tree)
+
+
+def with_query(src: str, sql: str) -> str:
+    tree = ast.parse(src)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "query" for t in node.targets):
+            node.value = ast.Constant(sql)
+    return ast.unparse(tree)
+
+
+def run(src: str, ns: dict) -> str:
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        exec(compile(src, "<cell>", "exec"), ns)  # noqa: S102 - executing our own lesson code
+    return buf.getvalue()
+
+
+def verify(path: Path) -> list[tuple[str, bool, str]]:
+    import warnings
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    warnings.filterwarnings("ignore", message=".*non-interactive.*cannot be shown")
+
+    nb = nbformat.read(path, as_version=4)
+    cwd = os.getcwd()
+    os.chdir(path.parent)
+    ns: dict = {"__name__": "__main__", "display": lambda *a, **k: None}
+    results: list[tuple[str, bool, str]] = []
+    try:
+        cells = nb.cells
+        for i, cell in enumerate(cells):
+            if cell.cell_type != "code":
+                continue
+            src = cell.source
+            run(src, ns)
+            plt.close("all")
+            is_python_ex = "raise NotImplementedError" in src
+            is_sql_ex = re.search(r"^query\s*=", src, re.M) is not None and "check_query" in src
+            if not (is_python_ex or is_sql_ex):
+                continue
+            nxt = next((c for c in cells[i + 1:] if c.cell_type == "markdown"), None)
+            sol = solution_code(nxt.source) if nxt else None
+            label = f"cell {i}"
+            if not sol:
+                results.append((label, False, "no ```python/```sql solution found in the next markdown cell"))
+                continue
+            lang, code = sol
+            try:
+                if lang == "python":
+                    run(code, ns)
+                    out = run(without_stubs(src), ns)
+                else:
+                    out = run(with_query(src, code), ns)
+            except Exception as exc:  # noqa: BLE001
+                results.append((label, False, f"solution raised {type(exc).__name__}: {exc}"))
+                continue
+            ok = "✓" in out and "✗" not in out and "not attempted" not in out
+            results.append((label, ok, out.strip().splitlines()[0] if out.strip() else "(no output)"))
+    finally:
+        os.chdir(cwd)
+    return results
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if not args:
+        print(__doc__)
+        return 2
+    notebooks: list[Path] = []
+    for a in args:
+        p = Path(a).resolve()
+        notebooks += sorted(p.rglob("*.ipynb")) if p.is_dir() else [p]
+    notebooks = [p for p in notebooks if ".private." not in p.name and ".ipynb_checkpoints" not in p.parts]
+    failed = 0
+    for nb_path in notebooks:
+        results = verify(nb_path)
+        if not results:
+            continue
+        bad = [r for r in results if not r[1]]
+        failed += len(bad)
+        print(f"{'PASS' if not bad else 'FAIL'}  {rel(nb_path)}  ({len(results) - len(bad)}/{len(results)} solutions verified)")
+        for label, ok, msg in results:
+            if not ok:
+                print(f"      ✗ {label}: {msg}")
+    print(f"\n{failed} failing solution(s)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -12,6 +12,7 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 | `studykit.viz` | Teaching diagrams: `flowchart`, `array_frames`, `table_match` (JOINs), `memory_diagram`, `gantt`, `heap_diagram`, `graph` |
 | `studykit.sql` | `connect`, `run_sql` (returns a DataFrame), `run_script`, `tables`, `schema`, `check_query` (assignment checks) |
 | `studykit.exercises` | `check(fn, cases)` and `check_value(x, expected)` — print ✓/✗ feedback and never raise, so "Run All" always finishes |
+| `studykit.datasets` | `shop_db()` — the sample shop database (fresh in-memory SQLite) used by the databases track |
 
 ## Command-line tools
 
@@ -19,7 +20,8 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 |---|---|
 | `python tools/run_notebooks.py [paths…]` | Execute notebooks top to bottom and save outputs. FAIL on any error, SLOW if over `--budget` seconds (default 120). `--no-save` to only test. |
 | `python tools/check_lessons.py [paths…] [-v]` | Quality gates from the lesson standard (words, code, visuals, exercises + solutions, links, sections, header, executed, internal links, listed in a README). |
-| `python tools/check_links.py [paths…] [--online]` | Internal links (offline). `--online` also verifies external links: arXiv IDs against titles (flags a wrong paper), LeetCode slugs via its API, other URLs by HTTP. Results cached in `tools/.cache/` for 30 days (`--refresh` to ignore). |
+| `python tools/check_links.py [paths…] [--online]` | Internal links (offline). `--online` also verifies external links: arXiv IDs against titles (flags a wrong paper), LeetCode slugs via its API, other URLs by HTTP. Results cached in `tools/.cache/` for 30 days (`--refresh` to ignore). Sites that block scripts can be listed, after checking by hand, in `tools/verified_links.txt` (reported as OK-MANUAL). |
+| `python tools/check_solutions.py [paths…]` | Proves the hidden solutions are right: runs each notebook, swaps every exercise stub (or SQL `query`) for the solution in the following `<details>` block, and requires the checks to print ✓. |
 | `python tools/check_rust.py` | Rust workspace in `09-rust/code`: rustfmt, clippy, build (incl. exercises), run every example, test the solutions. |
 | `python tools/nbtool.py build x.py` | Turn a "percent format" draft (`# %%` / `# %% [markdown]` cells) into a notebook. `extract` does the reverse; `new` starts a lesson from a template. |
 

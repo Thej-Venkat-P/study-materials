@@ -15,7 +15,7 @@ The relational model, SQL from SELECT to window functions, normalization, indexe
 | 02 | Relational model and keys | Core | notebook | tables/rows/columns; schema; NULL; super/candidate/primary/alternate/foreign/composite/surrogate keys; constraints (NOT NULL, UNIQUE, CHECK, FK actions); 1:1, 1:N and M:N (junction tables) | planned |
 | 03 | SQL basics select | Core | notebook | SELECT/FROM/WHERE; IN, BETWEEN, LIKE; IS NULL and three-valued logic; ORDER BY, LIMIT/OFFSET, DISTINCT; aliases; CASE; string/date/math functions | planned |
 | 04 | Aggregation and grouping | Core | notebook | aggregates; GROUP BY; HAVING vs WHERE; COUNT(*) vs COUNT(col); logical query processing order; grouping pitfalls; ROLLUP/CUBE (Postgres note) | planned |
-| 05 | Joins | Core | notebook | inner/left/right/full/cross/self joins; ON vs WHERE with LEFT JOIN; anti- and semi-joins; many-to-many row multiplication | planned |
+| 05 | [Joins](05_joins.ipynb) | Core | notebook | inner/left/right/full/cross/self joins; ON vs WHERE with LEFT JOIN; anti- and semi-joins; many-to-many row multiplication | ready |
 | 06 | Subqueries and CTEs | Core | notebook | scalar/row/table subqueries; IN vs EXISTS; correlated subqueries; derived tables; WITH; recursive CTEs (org chart, category tree, series) | planned |
 | 07 | Window functions | Core | notebook | OVER/PARTITION BY/ORDER BY; ROW_NUMBER/RANK/DENSE_RANK/NTILE; LAG/LEAD; running totals; moving averages; ROWS vs RANGE frames; FIRST/LAST_VALUE; top-N per group | planned |
 | 08 | Modifying data and DDL | Core | notebook | INSERT (multi-row, INSERT…SELECT); UPDATE/DELETE with subqueries; UPSERT (ON CONFLICT); CREATE/ALTER/DROP; types; views and materialized views (Postgres) | planned |
@@ -35,7 +35,7 @@ The relational model, SQL from SELECT to window functions, normalization, indexe
 |---|---|---|---|---|---|
 | A1 | Select filter sort | Core | notebook (assignment) | practice set with automatic answer checks | planned |
 | A2 | Aggregation | Core | notebook (assignment) | practice set with automatic answer checks | planned |
-| A3 | Joins | Core | notebook (assignment) | join practice with automatic answer checks | planned |
+| A3 | [Joins](assignments/A3_joins.ipynb) | Core | notebook (assignment) | join practice with automatic answer checks | ready |
 | A4 | Subqueries CTEs | Core | notebook (assignment) | practice set with automatic answer checks | planned |
 | A5 | Window functions | Core | notebook (assignment) | practice set with automatic answer checks | planned |
 | A6 | DDL constraints upsert | Core | notebook (assignment) | practice set with automatic answer checks | planned |

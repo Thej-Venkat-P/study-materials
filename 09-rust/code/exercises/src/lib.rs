@@ -12,4 +12,5 @@
 // Unsolved exercises have unused parameters; don't drown the compiler output in warnings.
 #![allow(unused_variables, dead_code)]
 
+pub mod ownership;
 pub mod why_rust_and_setup;

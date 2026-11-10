@@ -8,16 +8,16 @@ A self-contained course for revising and learning from the ground up: Python, co
 
 | # | Track | What you'll learn | Status |
 |---|---|---|---|
-| 01 | [Python](01-python/README.md) | Basics → advanced (generators, decorators, concurrency) → Python's data structures (heapq, bisect, sortedcontainers) | planned |
-| 02 | [Core CS](02-core-cs/README.md) | [Databases](02-core-cs/01-databases/README.md) (SQL, NoSQL, normalization, assignments) · [Operating systems](02-core-cs/02-operating-systems/README.md) · [Networking](02-core-cs/03-networking/README.md) · [Software engineering & project management](02-core-cs/04-software-engineering/README.md) | planned |
-| 03 | [Math for data science](03-math/README.md) | From basic calculus: gradients, linear algebra, probability, statistics, A/B testing, information theory | planned |
+| 01 | [Python](01-python/README.md) | Basics → advanced (generators, decorators, concurrency) → Python's data structures (heapq, bisect, sortedcontainers) | in progress |
+| 02 | [Core CS](02-core-cs/README.md) | [Databases](02-core-cs/01-databases/README.md) (SQL, NoSQL, normalization, assignments) · [Operating systems](02-core-cs/02-operating-systems/README.md) · [Networking](02-core-cs/03-networking/README.md) · [Software engineering & project management](02-core-cs/04-software-engineering/README.md) | pilot lesson ready |
+| 03 | [Math for data science](03-math/README.md) | From basic calculus: gradients, linear algebra, probability, statistics, A/B testing, information theory | pilot lesson ready |
 | 04 | [Data science](04-data-science/README.md) | NumPy, pandas, data collection, cleaning, EDA, visualization, feature engineering | planned |
 | 05 | [Machine learning](05-machine-learning/README.md) | Models from scratch and with scikit-learn, evaluation, tuning, MLOps, ML system design | planned |
 | 06 | [Deep learning](06-deep-learning/README.md) | Backprop from scratch, PyTorch, CNNs, RNNs, attention, transformers, VAEs, GANs | planned |
-| 07 | [Generative AI](07-gen-ai/README.md) | LLMs, BERT/GPT/MoE, training and alignment, inference, RAG, agents, image generation, multimodal, dated frontier log | planned |
-| 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and LeetCode practice lists | planned |
-| 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | planned |
-| 10 | [System design](10-system-design/README.md) | Building blocks, 14 case studies, assignments | planned |
+| 07 | [Generative AI](07-gen-ai/README.md) | LLMs, BERT/GPT/MoE, training and alignment, inference, RAG, agents, image generation, multimodal, dated frontier log | pilot digest ready |
+| 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and LeetCode practice lists | pilot lesson ready |
+| 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | pilot lesson ready |
+| 10 | [System design](10-system-design/README.md) | Building blocks, 14 case studies, assignments | pilot lesson ready |
 | 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
 
 ## Study paths

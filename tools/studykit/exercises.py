@@ -1,6 +1,6 @@
 """Friendly self-checks for exercises.
 
-They print feedback and return True/False but never raise, so "Run All" always
+They print feedback and return a Result (truthy when passed) but never raise, so "Run All" always
 finishes even when an exercise isn't solved yet.
 
     def fizzbuzz(n):
@@ -14,6 +14,31 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable
 from typing import Any
+
+
+class Result:
+    """Outcome of a check: behaves like True/False, but shows nothing as the last line of a
+    notebook cell (the ✓/✗ message has already been printed)."""
+
+    __slots__ = ("passed",)
+
+    def __init__(self, passed: bool) -> None:
+        self.passed = bool(passed)
+
+    def __bool__(self) -> bool:
+        return self.passed
+
+    def __eq__(self, other: object) -> bool:
+        return self.passed == bool(other)
+
+    def __hash__(self) -> int:
+        return hash(self.passed)
+
+    def __repr__(self) -> str:
+        return f"Result({self.passed})"
+
+    def _ipython_display_(self) -> None:  # IPython calls this instead of printing the repr
+        return None
 
 
 def _same(actual: Any, expected: Any, rel_tol: float) -> bool:
@@ -48,7 +73,7 @@ def check(
     name: str | None = None,
     rel_tol: float = 1e-6,
     show: int = 3,
-) -> bool:
+) -> Result:
     """Run ``fn`` on each case and report.
 
     cases: ``[(args, expected), ...]`` or ``[(args, kwargs, expected), ...]``; a single
@@ -62,7 +87,7 @@ def check(
             (args, kwargs, expected), actual = _call(fn, case)
         except NotImplementedError:
             print(f"… {label}: not attempted yet (it raises NotImplementedError).")
-            return False
+            return Result(False)
         except Exception as exc:  # noqa: BLE001 - report any learner error
             failures.append(f"{label}{case[0]!r} raised {type(exc).__name__}: {exc}")
             continue
@@ -71,20 +96,20 @@ def check(
             failures.append(f"{label}({arg_text}) returned {actual!r}, expected {expected!r}")
     if not failures:
         print(f"✓ {label}: all {len(cases)} checks passed.")
-        return True
+        return Result(True)
     print(f"✗ {label}: {len(cases) - len(failures)}/{len(cases)} checks passed.")
     for line in failures[:show]:
         print("   ", line)
-    return False
+    return Result(False)
 
 
-def check_value(actual: Any, expected: Any, *, name: str = "answer", rel_tol: float = 1e-6) -> bool:
+def check_value(actual: Any, expected: Any, *, name: str = "answer", rel_tol: float = 1e-6) -> Result:
     """Check a single value. ``...`` (Ellipsis) or None means "not attempted yet"."""
     if actual is ... or actual is None:
         print(f"… {name}: not attempted yet — replace the ... with your answer.")
-        return False
+        return Result(False)
     if _same(actual, expected, rel_tol):
         print(f"✓ {name}: correct.")
-        return True
+        return Result(True)
     print(f"✗ {name}: got {actual!r}, expected {expected!r}.")
-    return False
+    return Result(False)

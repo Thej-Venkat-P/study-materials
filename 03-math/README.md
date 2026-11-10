@@ -16,7 +16,7 @@ Math for data science assuming only basic calculus: functions and derivatives �
 | 01 | Functions and notation | Core | notebook | functions and graphs; linear/polynomial/exponential/log curves; Σ and Π; log rules (why log-likelihood) | planned |
 | 02 | Derivatives refresher | Core | notebook | secant → tangent; rules; chain rule as a computational graph; derivatives of exp/log/sigmoid | planned |
 | 03 | Partial derivatives and gradients | Core | notebook | 3-D surfaces and contours; partial derivatives; the gradient as an arrow field; directional derivative | planned |
-| 04 | Gradient descent | Core | notebook | slope → update rule; gradient descent from scratch; learning-rate effects; 2-D trajectories; local minima; fitting a line by gradient descent | planned |
+| 04 | [Gradient descent](01-foundations/04_gradient_descent.ipynb) | Core | notebook | slope → update rule; gradient descent from scratch; learning-rate effects; 2-D trajectories; local minima; fitting a line by gradient descent | ready |
 | 05 | Integrals and area | Core | notebook | integral as accumulation; numeric integration; link to densities and expectations | planned |
 
 ### 02-linear-algebra

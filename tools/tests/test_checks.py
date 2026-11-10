@@ -97,6 +97,28 @@ def test_waiver_moves_failure_to_waived(tmp_path):
     assert not any(f.startswith("visuals") for f in failures)
 
 
+def _exercise_notebook(path: Path, solution_body: str) -> None:
+    nb = nbformat.v4.new_notebook()
+    nb.cells = [
+        nbformat.v4.new_code_cell("from studykit.exercises import check"),
+        nbformat.v4.new_code_cell("def double(x):\n    raise NotImplementedError\n\ncheck(double, [(2, 4), (5, 10)])"),
+        nbformat.v4.new_markdown_cell(
+            f"<details><summary>Solution</summary>\n\n```python\ndef double(x):\n    {solution_body}\n```\n</details>"
+        ),
+    ]
+    nbformat.write(nb, path)
+
+
+def test_check_solutions_accepts_right_and_rejects_wrong(tmp_path):
+    import check_solutions
+
+    good, bad = tmp_path / "good.ipynb", tmp_path / "bad.ipynb"
+    _exercise_notebook(good, "return 2 * x")
+    _exercise_notebook(bad, "return x + 1")
+    assert [ok for _l, ok, _m in check_solutions.verify(good)] == [True]
+    assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
+
+
 def test_profiles_by_location(tmp_path):
     cases = {
         "07-gen-ai/10-frontier/deepseek.md": "digest",

@@ -17,7 +17,7 @@ A repeatable interview method, the building blocks (with simulations that make t
 | 01 | Estimation and latency numbers | Core | markdown + lab | powers of two; latency numbers; QPS/storage/bandwidth; peak vs average | planned |
 | 02 | Scalability availability reliability | Core | markdown | vertical vs horizontal; statelessness; availability math (series/parallel); SLI/SLO/SLA; redundancy | planned |
 | 03 | Load balancing and proxies | Core | markdown | L4 vs L7; algorithms; health checks; sticky sessions; reverse proxies; API gateways; global LB (mermaid) | planned |
-| 04 | Caching | Core | markdown + lab | where to cache; cache-aside, read-through, write-through, write-back; eviction; invalidation; stampedes; hot keys | planned |
+| 04 | [Caching](01-fundamentals/04_caching.md) · [lab](01-fundamentals/04_caching_lab.ipynb) | Core | markdown + lab | where to cache; cache-aside, read-through, write-through, write-back; eviction; invalidation; stampedes; hot keys | ready |
 | 05 | CDN and edge | Core | markdown | push vs pull; cache keys/TTLs; edge compute; media delivery | planned |
 | 06 | Databases in system design | Core | markdown | SQL vs NoSQL decision matrix; access patterns; denormalisation; read replicas; polyglot persistence (→ DB track) | planned |
 | 07 | Replication partitioning consistent hashing | Core | markdown + lab | replication lag; range/hash/directory partitioning; hot spots; rebalancing | planned |
@@ -56,7 +56,7 @@ A repeatable interview method, the building blocks (with simulations that make t
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| — | Assignments | Core | markdown |  | planned |
+| — | [Assignments](03-assignments/assignments.md) | Core | markdown |  | started (SD-04) |
 
 ## Track files
 

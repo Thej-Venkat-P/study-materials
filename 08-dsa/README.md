@@ -16,7 +16,7 @@ DSA as reusable patterns: each lesson has a visual walkthrough, a Python templat
 | 02 | Arrays and prefix sums | Core | notebook | in-place techniques; prefix sums and difference arrays (visual); 2-D prefix sums; Kadane | planned |
 | 03 | Hashing | Core | notebook | counting; complements (Two Sum); grouping (anagrams); seen-sets; pitfalls | planned |
 | 04 | Two pointers | Core | notebook | opposite ends; fast/slow; partitioning; sorted arrays (pointer-movement visual) | planned |
-| 05 | Sliding window | Core | notebook | fixed and variable windows; expand/shrink template; counting inside a window; monotonic deque | planned |
+| 05 | [Sliding window](05_sliding_window.ipynb) | Core | notebook | fixed and variable windows; expand/shrink template; counting inside a window; monotonic deque | ready |
 | 06 | Binary search | Core | notebook | lower/upper-bound templates; rotated arrays; binary search on the answer (search-space visual); off-by-one checklist | planned |
 | 07 | Sorting algorithms | Core | notebook | insertion/selection (why slow); merge sort; quicksort (partition visual); heap sort; counting/radix/bucket; stability; `cmp_to_key`; quickselect | planned |
 | 08 | Linked lists | Core | notebook | dummy nodes; reversal (visual); fast/slow pointers; merging; LRU cache (hash map + doubly linked list) | planned |
@@ -40,7 +40,7 @@ DSA as reusable patterns: each lesson has a visual walkthrough, a Python templat
 ## Track files
 
 - `interview.md` — interview questions with collapsible answers *(planned)*
-- `problems.md` — tracker for ~200 LeetCode problems by pattern and difficulty *(planned)*
+- [`problems.md`](problems.md) — LeetCode tracker by pattern and difficulty (grows with each lesson; ~200 problems when complete)
 
 ## Sources and further study
 

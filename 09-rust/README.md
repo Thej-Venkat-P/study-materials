@@ -18,7 +18,7 @@ Rust from the basics to advanced topics, mirroring the Python track: ownership a
 | 03 | Compound types and strings intro | Core | markdown | tuples; arrays; slices preview; String vs &str (first look); `println!`/`format!`/`{:?}` | planned |
 | 04 | Functions and expressions | Core | markdown | signatures; statements vs expressions; block values; early return; unit `()` | planned |
 | 05 | Control flow | Core | markdown | `if` as an expression; loop/while/for; ranges; labelled breaks; loop values | planned |
-| 06 | Ownership | Core | markdown | stack vs heap; ownership rules; move vs Copy vs Clone; ownership through functions; drop/RAII; Python comparison | planned |
+| 06 | [Ownership](01-basics/06_ownership.md) | Core | markdown | stack vs heap; ownership rules; move vs Copy vs Clone; ownership through functions; drop/RAII; Python comparison | ready |
 | 07 | References and borrowing | Core | markdown | `&` vs `&mut`; one writer XOR many readers (visual); dangling-reference prevention; slices; E0499/E0502/E0106 walkthroughs | planned |
 | 08 | Structs and methods | Core | markdown | structs (named, tuple, unit); `impl`; methods vs associated functions; `#[derive(Debug, Clone, PartialEq)]` | planned |
 | 09 | Enums and pattern matching | Core | markdown | enums with data; `Option<T>` (vs None); exhaustive match; if let / let-else / while let; destructuring | planned |

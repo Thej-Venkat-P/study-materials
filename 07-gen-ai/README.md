@@ -111,9 +111,11 @@ Generative AI from mechanics to the frontier: tokenization, sampling and a tiny 
 
 ### 10-frontier
 
+Dated, append-only log of important papers — start at the [frontier index](10-frontier/README.md) (snapshot 2026-11-10).
+
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| — | DeepSeek | Core | markdown | DeepSeek's innovations 2024–2026 (MoE, MLA, GRPO, MTP, FP8, R1, sparse attention, OCR, mHC, Engram, V4), dated, with paper links | planned |
+| — | [DeepSeek](10-frontier/deepseek.md) | Core | markdown | DeepSeek's innovations 2024–2026 (MoE, MLA, GRPO, MTP, FP8, R1, sparse attention, OCR, mHC, Engram, V4), dated, with paper links | ready |
 | — | Latent and concept level models | Core | markdown | Large Concept Models (Meta), Coconut, CoCoMix, Byte Latent Transformer, HRM, TRM, CALM, **NCM — Next-Concept Modeling** (Hazy Research / Together AI, arXiv Oct 2026), diffusion LLMs (LLaDA, Mercury, Gemini Diffusion) | planned |
 | — | Reasoning and test time compute | Core | markdown | o1, R1, s1, RLVR, GRPO variants, process reward models, thinking budgets | planned |
 | — | Efficient architectures | Core | markdown | SSM/hybrid/linear/sparse attention, MoE trends, mHC/hyper-connections, "scaling embeddings vs experts" (2026) | planned |

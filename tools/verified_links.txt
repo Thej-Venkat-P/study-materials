@@ -1,0 +1,7 @@
+# Links that block automated checkers (HTTP 403/429) but were verified by hand.
+# check_links.py --online reports these as OK-MANUAL instead of UNVERIFIED.
+# Format: <url>  # verified YYYY-MM-DD — how
+https://leetcode.com/studyplan/top-sql-50/  # verified 2026-11-10 — web search shows the official "SQL 50 - Study Plan" page
+https://leetcode.com/studyplan/leetcode-75/  # verified 2026-11-10 — web search shows the official "LeetCode 75 - Study Plan" page
+https://leetcode.com/studyplan/top-interview-150/  # verified 2026-11-10 — web search shows the official "Top Interview 150 - Study Plan" page
+https://netflixtechblog.com/  # verified 2026-11-10 — web search lists the official blog and its About page (Medium-hosted; blocks scripts)

@@ -18,7 +18,7 @@ Python assuming no prior Python: syntax, types and control flow → collections 
 | 03 | Numbers and operators | Core | notebook | arithmetic, `//`, `%`, `**`, precedence; unbounded ints; float precision (0.1+0.2); `round`; `math`; decimal/fractions teaser | planned |
 | 04 | Strings | Core | notebook | indexing/slicing (incl. negative indexes); methods; f-strings and format spec; escapes; immutability; Unicode basics | planned |
 | 05 | Conditionals | Core | notebook | comparisons; `and`/`or`/`not` and short-circuiting; truthiness; `if`/`elif`/`else`; ternary; `match` basics | planned |
-| 06 | Loops | Core | notebook | while, for, range; break/continue; for…else; enumerate and zip; nested loops; accumulate/count/search patterns | planned |
+| 06 | [Loops](01-basics/06_loops.ipynb) | Core | notebook | while, for, range; break/continue; for…else; enumerate and zip; nested loops; accumulate/count/search patterns | ready |
 | 07 | Lists | Core | notebook | create/index/slice/mutate; methods; nested lists; `sort` vs `sorted` with `key`; membership; first comprehensions | planned |
 | 08 | Tuples and unpacking | Core | notebook | immutability; packing/unpacking; star-unpacking; swapping; multiple return values; tuple vs list | planned |
 | 09 | Dictionaries | Core | notebook | key→value model; CRUD; `get`/`setdefault`; iterating `items()`; nested (JSON-like) dicts; counting/grouping patterns | planned |

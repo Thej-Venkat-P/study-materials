@@ -49,7 +49,9 @@ def flowchart(
     nodes: ``{"name": {"xy": (x, y), "text": "...", "shape": "box" | "diamond" | "round",
              "w": 2.6, "h": 0.8, "color": "#hex"}}``  (only ``xy`` is required)
     edges: ``[(src, dst), (src, dst, "label"), (src, dst, "label", rad)]`` where ``rad``
-           bends the arrow (e.g. ``0.5`` for a loop back to an earlier box).
+           bends the arrow, or a dict for a right-angled route around boxes (loop-backs):
+           ``{"points": [(x0, y0), (x1, y1), ...], "label": "repeat", "label_xy": (x, y)}`` —
+           a polyline through the given points with an arrowhead at the last one.
     """
     fig, ax = _canvas(figsize, title)
     patches = {}
@@ -71,6 +73,15 @@ def flowchart(
         patches[name] = patch
         ax.text(x, y, spec.get("text", name), ha="center", va="center", fontsize=9)
     for edge in edges:
+        if isinstance(edge, Mapping):
+            pts = [tuple(p) for p in edge["points"]]
+            xs_, ys_ = zip(*pts[:-1])
+            ax.plot(xs_, ys_, color=EDGE, lw=1.2)
+            ax.annotate("", xy=pts[-1], xytext=pts[-2], arrowprops={"arrowstyle": "-|>", "color": EDGE, "lw": 1.2})
+            if edge.get("label"):
+                lx, ly = edge.get("label_xy", pts[len(pts) // 2])
+                ax.text(lx, ly, edge["label"], fontsize=8.5, color=PALETTE["red"], ha="center", va="center")
+            continue
         src, dst = edge[0], edge[1]
         label = edge[2] if len(edge) > 2 else None
         rad = float(edge[3]) if len(edge) > 3 else 0.0
@@ -82,10 +93,14 @@ def flowchart(
             )
         )
         if label:
-            # apex of the quadratic Bezier used by arc3 (equal aspect keeps data/display proportional)
+            # apex of the quadratic Bezier used by arc3 (equal aspect keeps data/display proportional),
+            # then nudge the label sideways (perpendicular to the arrow) so it doesn't sit on the line
             dx, dy = x2 - x1, y2 - y1
             lx, ly = (x1 + x2) / 2 + rad * dy / 2, (y1 + y2) / 2 - rad * dx / 2
-            ax.text(lx + 0.12, ly, label, fontsize=8.5, color=PALETTE["red"], ha="left", va="center")
+            norm = math.hypot(dx, dy) or 1.0
+            nx_, ny_ = -dy / norm, dx / norm
+            ha = "left" if nx_ > 0.5 else ("right" if nx_ < -0.5 else "center")
+            ax.text(lx + nx_ * 0.18, ly + ny_ * 0.18, label, fontsize=8.5, color=PALETTE["red"], ha=ha, va="center")
     xs = [s["xy"][0] for s in nodes.values()]
     ys = [s["xy"][1] for s in nodes.values()]
     ax.set_xlim(min(xs) - 2.4, max(xs) + 2.4)
@@ -159,7 +174,18 @@ def _records(table: Any) -> list[dict[str, Any]]:
 def _fmt(v: Any) -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "NULL"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))  # pandas turns integer columns with NULLs into floats: show 2, not 2.0
     return str(v)
+
+
+def _col_widths(cols: list[str], rows: list[dict[str, Any]]) -> list[float]:
+    """Width of each table column in data units, sized to its longest value or header."""
+    widths = []
+    for col in cols:
+        longest = max([len(str(col))] + [len(_fmt(r.get(col))) for r in rows])
+        widths.append(max(1.1, 0.13 * longest + 0.4))
+    return widths
 
 
 def table_match(
@@ -183,33 +209,37 @@ def table_match(
     L, R = _records(left), _records(right)
     lcols = list(L[0]) if L else [left_key]
     rcols = list(R[0]) if R else [right_key]
-    cw, rh, gap = 1.5, 0.55, 2.2
-    lw_, rw_ = cw * len(lcols), cw * len(rcols)
+    rh, gap = 0.55, 2.2
+    lws, rws = _col_widths(lcols, L), _col_widths(rcols, R)
+    lw_, rw_ = sum(lws), sum(rws)
     rx0 = lw_ + gap
     nrows = max(len(L), len(R))
     if figsize is None:
-        figsize = (max(6.5, (lw_ + rw_ + gap) * 0.95), max(2.6, (nrows + 2) * 0.55))
+        # same scale on both axes (aspect is equal), so text sized in points always fits its cell
+        scale = 0.8
+        figsize = (max(5.0, (lw_ + gap + rw_ + 0.6) * scale), max(2.2, (nrows + 5.2) * rh * scale))
     fig, ax = _canvas(figsize, title)
     lmatch = [any(lr.get(left_key) == rr.get(right_key) and lr.get(left_key) is not None for rr in R) for lr in L]
     rmatch = [any(lr.get(left_key) == rr.get(right_key) and rr.get(right_key) is not None for lr in L) for rr in R]
     keep_left = how in ("left", "full")
     keep_right = how in ("right", "full")
 
-    def draw(x0: float, cols: list[str], rows: list[dict], matched: list[bool], keep: bool, name: str) -> None:
-        ax.text(x0 + cw * len(cols) / 2, rh * 1.6, name, ha="center", va="bottom", fontsize=10, fontweight="bold")
+    def draw(x0: float, cols: list[str], widths: list[float], rows: list[dict], matched: list[bool], keep: bool, name: str) -> None:
+        starts = [x0 + sum(widths[:j]) for j in range(len(cols))]
+        ax.text(x0 + sum(widths) / 2, rh * 1.6, name, ha="center", va="bottom", fontsize=10, fontweight="bold")
         for j, col in enumerate(cols):
-            ax.add_patch(Rectangle((x0 + j * cw, 0), cw, rh, fc=FILL["grey"], ec=EDGE, lw=1))
-            ax.text(x0 + j * cw + cw / 2, rh / 2, col, ha="center", va="center", fontsize=9, fontweight="bold")
+            ax.add_patch(Rectangle((starts[j], 0), widths[j], rh, fc=FILL["grey"], ec=EDGE, lw=1))
+            ax.text(starts[j] + widths[j] / 2, rh / 2, col, ha="center", va="center", fontsize=9, fontweight="bold")
         for i, row in enumerate(rows):
             y = -(i + 1) * rh
             fc = FILL["green"] if matched[i] else (FILL["orange"] if keep else "white")
             colour = "#000000" if (matched[i] or keep) else "#9E9E9E"
             for j, col in enumerate(cols):
-                ax.add_patch(Rectangle((x0 + j * cw, y), cw, rh, fc=fc, ec=EDGE, lw=1))
-                ax.text(x0 + j * cw + cw / 2, y + rh / 2, _fmt(row.get(col)), ha="center", va="center", fontsize=9, color=colour)
+                ax.add_patch(Rectangle((starts[j], y), widths[j], rh, fc=fc, ec=EDGE, lw=1))
+                ax.text(starts[j] + widths[j] / 2, y + rh / 2, _fmt(row.get(col)), ha="center", va="center", fontsize=9, color=colour)
 
-    draw(0.0, lcols, L, lmatch, keep_left, left_title)
-    draw(rx0, rcols, R, rmatch, keep_right, right_title)
+    draw(0.0, lcols, lws, L, lmatch, keep_left, left_title)
+    draw(rx0, rcols, rws, R, rmatch, keep_right, right_title)
     for i, lr in enumerate(L):
         for j, rr in enumerate(R):
             if lr.get(left_key) is not None and lr.get(left_key) == rr.get(right_key):
