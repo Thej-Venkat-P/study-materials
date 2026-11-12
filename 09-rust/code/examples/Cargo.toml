@@ -4,3 +4,19 @@ description = "Runnable examples, one binary per lesson: cargo run -p examples -
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[dependencies]
+rayon = "1.12.0"
+tokio = { version = "1.54.1", features = ["full"] }
+
+[dev-dependencies]
+criterion = "0.8.2"
+
+# criterion benchmarks (lesson a07): run with `cargo bench -p examples --bench <name>`
+[[bench]]
+name = "sum_squares"
+harness = false
+
+[[bench]]
+name = "allocation"
+harness = false

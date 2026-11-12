@@ -2,5 +2,33 @@
 //!
 //! Try the exercise first; compare afterwards. Run with `cargo test -p solutions`.
 
+pub mod advanced_traits;
+pub mod async_rust_and_tokio;
+pub mod closures;
+pub mod collections;
+pub mod compound_types_and_strings_intro;
+pub mod concurrency_threads_and_channels;
+pub mod control_flow;
+pub mod dispatch_and_memory_layout;
+pub mod enums_and_pattern_matching;
+pub mod error_handling;
+pub mod functions_and_expressions;
+pub mod generics;
+pub mod idiomatic_rust_and_patterns;
+pub mod iterators;
+pub mod lifetimes;
+pub mod macros;
+pub mod modules_crates_and_cargo;
 pub mod ownership;
+pub mod performance_and_profiling;
+pub mod references_and_borrowing;
+pub mod rust_and_python_interop;
+pub mod rust_for_data_and_ml;
+pub mod smart_pointers_and_interior_mutability;
+pub mod strings_text_and_formatting;
+pub mod structs_and_methods;
+pub mod testing_docs_and_tooling;
+pub mod traits;
+pub mod unsafe_rust_and_ffi;
+pub mod variables_types_and_mutability;
 pub mod why_rust_and_setup;

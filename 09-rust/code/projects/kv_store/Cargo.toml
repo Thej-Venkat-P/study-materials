@@ -1,0 +1,6 @@
+[package]
+name = "kv_store"
+description = "Reference solution for Rust project 02: a persistent key-value store with an append-only log"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

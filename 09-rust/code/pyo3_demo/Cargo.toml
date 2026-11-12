@@ -1,0 +1,16 @@
+[package]
+name = "pyo3_demo"
+description = "A small Python extension module written with PyO3 (advanced lesson 08); build it with maturin"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pyo3_demo"
+crate-type = ["cdylib"]
+# the module is tested from Python (see the lab notebook), not with `cargo test`
+test = false
+doctest = false
+
+[dependencies]
+pyo3 = "0.30.1"

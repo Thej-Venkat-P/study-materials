@@ -400,4 +400,4 @@ Idiomatic alternative once you know iterators: `parts.join(" ")`.
 - [Rust error index — E0382](https://doc.rust-lang.org/error_codes/E0382.html) — every way to hit "use of moved value", and the fixes.
 - [Rust for Python Programmers (Microsoft)](https://microsoft.github.io/RustTraining/python-book/) — a whole course mapping Python concepts onto Rust.
 
-**Next:** lesson 07 — references and borrowing (coming in the Rust track build).
+**Next:** [lesson 07 — References and borrowing](07_references_and_borrowing.md).

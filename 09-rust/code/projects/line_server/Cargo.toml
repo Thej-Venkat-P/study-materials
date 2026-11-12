@@ -1,0 +1,9 @@
+[package]
+name = "line_server"
+description = "Reference solution for Rust project 03: a concurrent TCP line-protocol server on 127.0.0.1 with Tokio"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }

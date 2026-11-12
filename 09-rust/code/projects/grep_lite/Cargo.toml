@@ -1,0 +1,11 @@
+[package]
+name = "grep_lite"
+description = "Reference solution for Rust project 01: a small grep / word-count command-line tool"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap = { version = "4.6.7", features = ["derive"] }
+anyhow = "1"
+thiserror = "2"
