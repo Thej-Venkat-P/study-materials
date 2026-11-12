@@ -29,7 +29,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lessonlib import REPO, extract_links, is_external, is_internal, markdown_sources, rel, resolve_internal, text_of  # noqa: E402
+from lessonlib import REPO, extract_links, file_lock, is_external, is_internal, markdown_sources, rel, resolve_internal, text_of  # noqa: E402
 
 CACHE = REPO / "tools" / ".cache" / "links.json"
 MANUAL = REPO / "tools" / "verified_links.txt"  # bot-blocked URLs verified by hand
@@ -62,8 +62,17 @@ def load_cache() -> dict:
 
 
 def save_cache(cache: dict) -> None:
+    """Merge our results into the cache on disk (another run may have saved meanwhile) and
+    replace the file atomically."""
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE.write_text(json.dumps(cache, indent=1, sort_keys=True))
+    with file_lock(CACHE):
+        merged = load_cache()
+        for key, entry in cache.items():
+            if key not in merged or entry.get("checked", "") >= merged[key].get("checked", ""):
+                merged[key] = entry
+        tmp = CACHE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(merged, indent=1, sort_keys=True))
+        tmp.replace(CACHE)
 
 
 class Checker:

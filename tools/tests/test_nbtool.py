@@ -43,3 +43,13 @@ def test_build_and_extract_files(tmp_path):
     assert out.suffix == ".ipynb" and len(nbformat.read(out, as_version=4).cells) == 3
     back = nbtool.extract(out, tmp_path / "again.py")
     assert "# %% [markdown]" in back.read_text()
+
+
+def test_cell_tags_round_trip():
+    import nbtool
+
+    text = '# %% [markdown]\n# Title\n\n# %% tags=["raises-exception"]\n1 / 0\n\n# %%\nprint("ok")\n'
+    nb = nbtool.percent_to_notebook(text)
+    assert nb.cells[1].metadata["tags"] == ["raises-exception"]
+    assert "tags" not in nb.cells[2].metadata
+    assert '# %% tags=["raises-exception"]\n1 / 0' in nbtool.notebook_to_percent(nb)

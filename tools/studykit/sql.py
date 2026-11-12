@@ -122,3 +122,37 @@ def check_query(
     if ordered:
         print("   (this task checks row ORDER too — look at your ORDER BY)")
     return Result(False)
+
+
+def check_statement(
+    conn: sqlite3.Connection,
+    statement: str,
+    verify_query: str,
+    expected: pd.DataFrame,
+    *,
+    ordered: bool = False,
+    name: str = "statement",
+) -> Result:
+    """Check an exercise whose answer CHANGES data or schema (INSERT/UPDATE/DELETE/CREATE/…).
+
+    Runs ``statement`` (one or more SQL statements) on ``conn``, then compares the result of
+    ``verify_query`` with ``expected`` exactly like :func:`check_query`. Never raises. A statement
+    that is empty or only comments counts as "not attempted" and nothing is executed.
+
+    Give each exercise its own fresh connection, so that a wrong attempt cannot spoil later cells::
+
+        conn_ex = shop_db()
+        query = "INSERT INTO products (id, name, price) VALUES (99, 'ruler', 2.0);"
+        check_statement(conn_ex, query, "SELECT name, price FROM products WHERE id = 99", expected)
+    """
+    text = "\n".join(line for line in statement.strip().splitlines() if not line.strip().startswith("--")).strip()
+    if not text:
+        print(f"… {name}: not attempted yet — write your SQL in the string above.")
+        return Result(False)
+    try:
+        conn.executescript(statement)
+        conn.commit()
+    except sqlite3.Error as exc:
+        print(f"✗ {name}: SQL error — {exc}")
+        return Result(False)
+    return check_query(conn, verify_query, expected, ordered=ordered, name=name)

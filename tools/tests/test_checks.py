@@ -119,6 +119,52 @@ def test_check_solutions_accepts_right_and_rejects_wrong(tmp_path):
     assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
 
 
+def test_check_solutions_value_exercises(tmp_path):
+    import check_solutions
+
+    def notebook(path, solution):
+        nb = nbformat.v4.new_notebook()
+        nb.cells = [
+            nbformat.v4.new_code_cell("from studykit.exercises import check_value"),
+            nbformat.v4.new_code_cell("total = ...  # ← replace\ncheck_value(total, 6, name='total')"),
+            nbformat.v4.new_markdown_cell(f"<details><summary>Solution</summary>\n\n```python\n{solution}\n```\n</details>"),
+        ]
+        nbformat.write(nb, path)
+
+    good, bad = tmp_path / "good.ipynb", tmp_path / "bad.ipynb"
+    notebook(good, "total = 1 + 2 + 3")
+    notebook(bad, "total = 7")
+    assert [ok for _l, ok, _m in check_solutions.verify(good)] == [True]
+    assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
+
+
+def test_check_solutions_class_exercises(tmp_path):
+    import check_solutions
+
+    def notebook(path, body):
+        nb = nbformat.v4.new_notebook()
+        nb.cells = [
+            nbformat.v4.new_code_cell("from studykit.exercises import check"),
+            nbformat.v4.new_markdown_cell("## Exercises"),
+            nbformat.v4.new_code_cell(
+                "class Box:\n    def __init__(self, side):\n        raise NotImplementedError\n\n"
+                "    def volume(self):\n        raise NotImplementedError\n\n\n"
+                "def volume_of(side):\n    return Box(side).volume()\n\n\ncheck(volume_of, [(2, 8)])"
+            ),
+            nbformat.v4.new_markdown_cell(
+                "<details><summary>Solution</summary>\n\n```python\nclass Box:\n    def __init__(self, side):\n"
+                f"        self.side = side\n\n    def volume(self):\n        return {body}\n```\n</details>"
+            ),
+        ]
+        nbformat.write(nb, path)
+
+    good, bad = tmp_path / "good.ipynb", tmp_path / "bad.ipynb"
+    notebook(good, "self.side ** 3")
+    notebook(bad, "self.side ** 2")
+    assert [ok for _l, ok, _m in check_solutions.verify(good)] == [True]
+    assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
+
+
 def test_profiles_by_location(tmp_path):
     cases = {
         "07-gen-ai/10-frontier/deepseek.md": "digest",

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -231,3 +234,22 @@ def rel(p: Path, root: Path = REPO) -> str:
         return str(p.resolve().relative_to(root.resolve()))
     except ValueError:
         return str(p)
+
+
+@contextlib.contextmanager
+def file_lock(path: Path):
+    """Hold an exclusive lock while reading-modifying-writing a shared file.
+
+    Several authors (people or agents) may ship lessons at the same time; track READMEs, the
+    link cache and plan checklists are shared, so their updates are serialised with this lock.
+    The lock is a separate file under tools/.cache/locks, so the target itself is never touched.
+    """
+    lock_dir = REPO / "tools" / ".cache" / "locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    name = hashlib.sha1(str(Path(path).resolve()).encode()).hexdigest()[:16] + ".lock"
+    with open(lock_dir / name, "w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)

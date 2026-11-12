@@ -111,3 +111,23 @@ def test_exercise_checks_never_raise(capsys):
     assert not exercises.check_value(..., 3)
     out = capsys.readouterr().out
     assert "not attempted" in out and "ValueError" in out
+
+
+def test_check_statement_runs_dml_then_verifies(capsys):
+    import pandas as pd
+
+    from studykit import sql
+
+    def fresh():
+        conn = sql.connect()
+        sql.run_script(conn, "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO t VALUES (1, 'a');")
+        return conn
+
+    expected = pd.DataFrame({"id": [1, 2], "name": ["a", "b"]})
+    verify = "SELECT id, name FROM t ORDER BY id"
+    assert not sql.check_statement(fresh(), "-- nothing yet", verify, expected)
+    assert "not attempted" in capsys.readouterr().out
+    assert sql.check_statement(fresh(), "INSERT INTO t VALUES (2, 'b');", verify, expected)
+    assert not sql.check_statement(fresh(), "INSERT INTO t VALUES (2, 'x');", verify, expected)
+    assert not sql.check_statement(fresh(), "INSERT INTO nowhere VALUES (1);", verify, expected)
+    assert "SQL error" in capsys.readouterr().out

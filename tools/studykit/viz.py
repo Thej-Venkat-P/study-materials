@@ -277,10 +277,28 @@ def memory_diagram(
             order.append(oid)
     order += [oid for oid in objs if oid not in order]
     rows = max(len(names), len(order))
-    if figsize is None:
-        figsize = (7.0, max(2.2, rows * 0.75 + 1.0))
+    bh, step = 0.55, 0.85
+    name_chars = max((len(str(n)) for n, _ in names), default=0)
+    label_chars = max((len(str(v)) for v in objs.values()), default=0)
+    y_range = (rows - 1) * step + 1.6
+    top = 0.84 if title else 0.97
+
+    def widths(scale: float) -> tuple[float, float]:
+        """Box widths (data units) that fit the longest labels at ``scale`` inches per unit.
+        A monospace character is ~0.084 in wide at 10 pt and ~0.075 in at 9 pt."""
+        return max(1.6, 0.0836 / scale * name_chars + 0.35), max(3.4, 0.0752 / scale * label_chars + 0.45)
+
+    if figsize is None:  # choose the figure so that one data unit is 0.9 inch
+        nw, ow = widths(0.9)
+        figsize = (max(6.0, (nw + ow + 2.8) * 0.9 / 0.96), y_range * 0.9 / (top - 0.02))
+    else:  # a given figure fixes the scale; widen the boxes until the text fits
+        scale = 0.9
+        for _ in range(5):
+            nw, ow = widths(scale)
+            scale = min(0.96 * figsize[0] / (nw + ow + 2.8), (top - 0.02) * figsize[1] / y_range)
+    nx0, ox0 = 0.0, nw + 2.2
     fig, ax = _canvas(figsize, title)
-    nx0, ox0, nw, ow, bh, step = 0.0, 3.8, 1.6, 3.4, 0.55, 0.85
+    fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=top)
     ax.text(nx0 + nw / 2, 0.75, left_title, ha="center", fontsize=10, fontweight="bold")
     ax.text(ox0 + ow / 2, 0.75, right_title, ha="center", fontsize=10, fontweight="bold")
     obj_patch = {}

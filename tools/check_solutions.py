@@ -6,12 +6,15 @@
 
 How it works, per notebook:
   1. Run the code cells in order (plots disabled), like "Run All".
-  2. For each exercise cell — a code cell containing ``raise NotImplementedError`` (Python
-     exercises) or a ``query = \"\"\"…\"\"\"`` string (SQL tasks) — take the solution from the next
-     markdown cell's ``<details><summary>Solution…`` block (```python or ```sql fence).
-  3. Python: execute the solution, then re-run the exercise cell without its stub functions.
+  2. For each exercise cell — a code cell containing ``raise NotImplementedError`` (function
+     exercises), ``name = ...`` placeholders checked by ``check_value`` (value exercises) or a
+     ``query = \"\"\"…\"\"\"`` string (SQL tasks) — take the solution from the next markdown
+     cell's ``<details><summary>Solution…`` block (```python or ```sql fence).
+  3. Python: re-run the exercise cell with the solution in place of its stub functions, stub
+     classes (a class with a stub method) and ``... `` placeholders — as a learner would edit it.
      SQL: re-run the exercise cell with ``query`` replaced by the solution SQL.
   4. The re-run must print at least one ✓ and no ✗ / "not attempted".
+Cells before a lesson's "## Exercises" heading are never treated as Python exercises.
 Exit code 1 if any solution fails.
 """
 
@@ -49,9 +52,37 @@ def is_stub(fn: ast.FunctionDef) -> bool:
     )
 
 
+def is_placeholder(node: ast.stmt) -> bool:
+    """``name = ...`` — the slot a learner fills in for a value exercise."""
+    return isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and node.value.value is ...
+
+
+def is_stub_class(node: ast.stmt) -> bool:
+    """A class the learner must complete: at least one of its methods is still a stub."""
+    return isinstance(node, ast.ClassDef) and any(
+        isinstance(item, ast.FunctionDef) and is_stub(item) for item in node.body
+    )
+
+
 def without_stubs(src: str) -> str:
     tree = ast.parse(src)
-    tree.body = [n for n in tree.body if not (isinstance(n, ast.FunctionDef) and is_stub(n))]
+    tree.body = [
+        n for n in tree.body
+        if not (isinstance(n, ast.FunctionDef) and is_stub(n)) and not is_placeholder(n) and not is_stub_class(n)
+    ]
+    return ast.unparse(tree)
+
+
+def with_solution(src: str, solution: str) -> str:
+    """The exercise cell as a learner would leave it: the solution code takes the place of the
+    stubs (it is inserted where the first stub stood), everything else stays in order."""
+    tree, answer = ast.parse(src), ast.parse(solution)
+
+    def is_slot(node: ast.stmt) -> bool:
+        return (isinstance(node, ast.FunctionDef) and is_stub(node)) or is_placeholder(node) or is_stub_class(node)
+
+    first = next((i for i, node in enumerate(tree.body) if is_slot(node)), 0)
+    tree.body = tree.body[:first] + answer.body + [n for n in tree.body[first:] if not is_slot(n)]
     return ast.unparse(tree)
 
 
@@ -87,14 +118,25 @@ def verify(path: Path) -> list[tuple[str, bool, str]]:
     results: list[tuple[str, bool, str]] = []
     try:
         cells = nb.cells
+        # Python exercises live after the "## Exercises" heading (when a lesson has one); cells
+        # before it that merely demonstrate the exercise format are not exercises.
+        first_ex = next(
+            (k for k, c in enumerate(cells) if c.cell_type == "markdown" and re.search(r"^## Exercises", c.source, re.M)),
+            -1,
+        )
         for i, cell in enumerate(cells):
             if cell.cell_type != "code":
                 continue
             src = cell.source
+            if "raises-exception" in cell.get("metadata", {}).get("tags", []):
+                with contextlib.suppress(Exception):  # a cell that demonstrates an error on purpose
+                    run(src, ns)
+                continue
             run(src, ns)
             plt.close("all")
-            is_python_ex = "raise NotImplementedError" in src
-            is_sql_ex = re.search(r"^query\s*=", src, re.M) is not None and "check_query" in src
+            is_value_ex = "check_value(" in src and re.search(r"^\w+\s*=\s*\.\.\.", src, re.M) is not None
+            is_python_ex = ("raise NotImplementedError" in src or is_value_ex) and i > first_ex
+            is_sql_ex = re.search(r"^query\s*=", src, re.M) is not None and ("check_query" in src or "check_statement" in src)
             if not (is_python_ex or is_sql_ex):
                 continue
             nxt = next((c for c in cells[i + 1:] if c.cell_type == "markdown"), None)
@@ -106,8 +148,7 @@ def verify(path: Path) -> list[tuple[str, bool, str]]:
             lang, code = sol
             try:
                 if lang == "python":
-                    run(code, ns)
-                    out = run(without_stubs(src), ns)
+                    out = run(with_solution(src, code), ns)
                 else:
                     out = run(with_query(src, code), ns)
             except Exception as exc:  # noqa: BLE001

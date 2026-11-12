@@ -11,6 +11,9 @@ plain-text "percent" format and converted:
     # %%
     print("a code cell")
 
+    # %% tags=["raises-exception"]
+    1 / 0   # a cell that is *meant* to show an error (the runner allows it)
+
 Commands:
     python tools/nbtool.py build lesson.py [-o lesson.ipynb]   percent text → notebook (no outputs)
     python tools/nbtool.py extract lesson.ipynb [-o lesson.py] notebook → percent text (outputs dropped)
@@ -30,29 +33,32 @@ import nbformat
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 MARKER_RE = re.compile(r"^# %%(?:\s+(\[markdown\]))?.*$")
+TAGS_RE = re.compile(r"tags=\[([^\]]*)\]")
 KERNELSPEC = {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
 
 
 def percent_to_notebook(text: str) -> nbformat.NotebookNode:
     """Parse percent-format text into a notebook (cells only, no outputs)."""
-    cells: list[tuple[str, list[str]]] = []
-    kind, buf = "code", []
+    cells: list[tuple[str, list[str], list[str]]] = []
+    kind, buf, tags = "code", [], []
     started = False
     for line in text.splitlines():
         m = MARKER_RE.match(line)
         if m:
             if started or any(s.strip() for s in buf):
-                cells.append((kind, buf))
+                cells.append((kind, buf, tags))
             kind, buf, started = ("markdown" if m.group(1) else "code"), [], True
+            found = TAGS_RE.search(line)
+            tags = re.findall(r"[\w-]+", found.group(1)) if found else []
             continue
         buf.append(line)
     if started or any(s.strip() for s in buf):
-        cells.append((kind, buf))
+        cells.append((kind, buf, tags))
 
     nb = nbformat.v4.new_notebook()
     nb.metadata["kernelspec"] = dict(KERNELSPEC)
     nb.metadata["language_info"] = {"name": "python"}
-    for kind, lines in cells:
+    for kind, lines, tags in cells:
         if kind == "markdown":
             md_lines = []
             for ln in lines:
@@ -68,7 +74,10 @@ def percent_to_notebook(text: str) -> nbformat.NotebookNode:
         else:
             src = "\n".join(lines).strip("\n")
             if src.strip():
-                nb.cells.append(nbformat.v4.new_code_cell(src))
+                cell = nbformat.v4.new_code_cell(src)
+                if tags:
+                    cell.metadata["tags"] = tags
+                nb.cells.append(cell)
     for i, cell in enumerate(nb.cells):  # stable ids keep diffs small
         cell["id"] = f"cell-{i:03d}"
     return nb
@@ -83,7 +92,9 @@ def notebook_to_percent(nb: nbformat.NotebookNode) -> str:
             body = "\n".join(("# " + ln) if ln else "#" for ln in src.splitlines())
             parts.append("# %% [markdown]\n" + body)
         elif cell.cell_type == "code":
-            parts.append("# %%\n" + src)
+            tags = cell.get("metadata", {}).get("tags") or []
+            marker = "# %%" + (" tags=[" + ", ".join(f'"{x}"' for x in tags) + "]" if tags else "")
+            parts.append(marker + "\n" + src)
     return "\n\n".join(parts) + "\n"
 
 

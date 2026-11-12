@@ -10,7 +10,7 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 |---|---|
 | `studykit.style` | `style.use()` — readable, colour-blind-safe plot defaults (white background, so plots also work in dark themes) |
 | `studykit.viz` | Teaching diagrams: `flowchart`, `array_frames`, `table_match` (JOINs), `memory_diagram`, `gantt`, `heap_diagram`, `graph` |
-| `studykit.sql` | `connect`, `run_sql` (returns a DataFrame), `run_script`, `tables`, `schema`, `check_query` (assignment checks) |
+| `studykit.sql` | `connect`, `run_sql` (returns a DataFrame), `run_script`, `tables`, `schema`, `check_query` (checks a SELECT against an expected table), `check_statement` (runs an INSERT/UPDATE/DELETE/DDL answer, then checks a verification query) |
 | `studykit.exercises` | `check(fn, cases)` and `check_value(x, expected)` — print ✓/✗ feedback and never raise, so "Run All" always finishes |
 | `studykit.datasets` | `shop_db()` — the sample shop database (fresh in-memory SQLite) used by the databases track |
 
@@ -21,9 +21,12 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 | `python tools/run_notebooks.py [paths…]` | Execute notebooks top to bottom and save outputs. FAIL on any error, SLOW if over `--budget` seconds (default 120). `--no-save` to only test. |
 | `python tools/check_lessons.py [paths…] [-v]` | Quality gates from the lesson standard (words, code, visuals, exercises + solutions, links, sections, header, executed, internal links, listed in a README). |
 | `python tools/check_links.py [paths…] [--online]` | Internal links (offline). `--online` also verifies external links: arXiv IDs against titles (flags a wrong paper), LeetCode slugs via its API, other URLs by HTTP. Results cached in `tools/.cache/` for 30 days (`--refresh` to ignore). Sites that block scripts can be listed, after checking by hand, in `tools/verified_links.txt` (reported as OK-MANUAL). |
-| `python tools/check_solutions.py [paths…]` | Proves the hidden solutions are right: runs each notebook, swaps every exercise stub (or SQL `query`) for the solution in the following `<details>` block, and requires the checks to print ✓. |
+| `python tools/check_solutions.py [paths…]` | Proves the hidden solutions are right: runs each notebook, swaps every exercise stub (a `raise NotImplementedError` function, a `name = ...` value checked by `check_value`, or a SQL `query`) for the solution in the following `<details>` block, and requires the checks to print ✓. |
+| `python tools/ship.py [draft.py] lesson.ipynb` · `python tools/ship.py lesson.md` | The whole per-lesson routine in one step. Notebooks: build (from a percent draft), run, verify solutions, privacy scan, mark *ready* in the track README, quality gates, online link check, and a contact sheet of all plots in `tools/.cache/sheets/`. Markdown lessons: privacy, README, gates, links; lessons under `09-rust/` also run `check_rust.py`. `--offline` skips the online check. Several lessons can be shipped at once — shared files are updated under a lock. |
+| `python tools/nbouts.py lesson.ipynb [skip]` | Prints the text outputs of the code cells, for proof-reading the prose against what the code really printed. |
+| `python tools/link_next.py <track>` | Turns each lesson's closing `**Next:** …` line into a link to the lesson that follows it (across sections too). Run after finishing a section; safe to repeat. |
 | `python tools/check_rust.py` | Rust workspace in `09-rust/code`: rustfmt, clippy, build (incl. exercises), run every example, test the solutions. |
-| `python tools/nbtool.py build x.py` | Turn a "percent format" draft (`# %%` / `# %% [markdown]` cells) into a notebook. `extract` does the reverse; `new` starts a lesson from a template. |
+| `python tools/nbtool.py build x.py` | Turn a "percent format" draft (`# %%` / `# %% [markdown]` cells) into a notebook. `extract` does the reverse; `new` starts a lesson from a template. A code cell that is *meant* to show an error is marked `# %% tags=["raises-exception"]`. |
 
 ## Lesson profiles used by `check_lessons.py`
 
