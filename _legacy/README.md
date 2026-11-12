@@ -9,7 +9,7 @@ Study from the new tracks listed in the [root README](../README.md), not from he
 | Legacy folder (`_legacy/v0.9.1/…`) | Replaced by |
 |---|---|
 | ~~`02-python/fundamentals`, `02-python/advanced`, `02-python/stdlib-and-tooling`~~ | `01-python/` — **deleted 2026-11-12** (track complete; still in git history) |
-| `01-core-cs/databases` | `02-core-cs/01-databases/` |
+| ~~`01-core-cs/databases`~~ | `02-core-cs/01-databases/` — **deleted 2026-11-13** (track complete; still in git history) |
 | `01-core-cs/operating-systems` | `02-core-cs/02-operating-systems/` |
 | `01-core-cs/networking` | `02-core-cs/03-networking/` |
 | `01-core-cs/software-management` | `02-core-cs/04-software-engineering/` |
