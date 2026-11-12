@@ -5,12 +5,14 @@
 
 Steps: rustfmt check → clippy (examples + solutions, warnings are errors) → build everything
 (exercises must compile even though their tests fail until solved) → run every example
-binary → test the solutions crate. Exit code 1 if any step fails.
+binary → test the solutions crate → clippy + test every project crate in code/projects/
+(each project is its own workspace member). Exit code 1 if any step fails.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -51,6 +53,10 @@ def main() -> int:
     for b in bins:
         results.append(run(f"run example {b}", [c, "run", "-q", "-p", "examples", "--bin", b]))
     results.append(run("test solutions", [c, "test", "-q", "-p", "solutions"]))
+    for manifest in sorted((WORKSPACE / "projects").glob("*/Cargo.toml")):
+        name = re.search(r'^name\s*=\s*"([^"]+)"', manifest.read_text(), re.M)[1]
+        results.append(run(f"clippy project {name}", [c, "clippy", "-q", "-p", name, "--all-targets", "--", "-D", "warnings"]))
+        results.append(run(f"test project {name}", [c, "test", "-q", "-p", name]))
     failed = results.count(False)
     print(f"\n{len(results)} steps: {len(results) - failed} passed, {failed} failed")
     return 1 if failed else 0

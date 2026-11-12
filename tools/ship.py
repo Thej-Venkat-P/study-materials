@@ -81,7 +81,10 @@ def mark_ready(lesson: Path) -> str:
                     readme.write_text("\n".join(lines))
                     return f"lab linked in {readme.relative_to(ROOT)}"
                 elif "](" in cells[1]:
-                    continue  # row belongs to a different file with the same number
+                    title, sep, rest = cells[1].partition(" · [lab](")
+                    if not sep or "](" in title:
+                        continue  # row belongs to a different file with the same number
+                    cells[1] = f"[{title}]({target}){sep}{rest}"  # lab was shipped first: link the title now
                 else:
                     cells[1] = f"[{cells[1]}]({target})"
                 if not is_lab:
