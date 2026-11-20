@@ -9,7 +9,7 @@ A self-contained course for revising and learning from the ground up: Python, co
 | # | Track | What you'll learn | Status |
 |---|---|---|---|
 | 01 | [Python](01-python/README.md) | Basics → advanced (generators, decorators, concurrency) → Python's data structures (heapq, bisect, sortedcontainers) | **ready** (50 lessons + 3 projects) |
-| 02 | [Core CS](02-core-cs/README.md) | [Databases](02-core-cs/01-databases/README.md) (SQL, NoSQL, normalization, assignments) · [Operating systems](02-core-cs/02-operating-systems/README.md) · [Networking](02-core-cs/03-networking/README.md) · [Software engineering & project management](02-core-cs/04-software-engineering/README.md) | databases **ready** (17 lessons + 10 assignments); OS, networking, SE in progress |
+| 02 | [Core CS](02-core-cs/README.md) | [Databases](02-core-cs/01-databases/README.md) (SQL, NoSQL, normalization, assignments) · [Operating systems](02-core-cs/02-operating-systems/README.md) · [Networking](02-core-cs/03-networking/README.md) · [Software engineering & project management](02-core-cs/04-software-engineering/README.md) | **ready** — databases (17 lessons + 10 assignments), operating systems, networking, software engineering (10 lessons each) |
 | 03 | [Math for data science](03-math/README.md) | From basic calculus: gradients, linear algebra, probability, statistics, A/B testing, information theory | pilot lesson ready |
 | 04 | [Data science](04-data-science/README.md) | NumPy, pandas, data collection, cleaning, EDA, visualization, feature engineering | planned |
 | 05 | [Machine learning](05-machine-learning/README.md) | Models from scratch and with scikit-learn, evaluation, tuning, MLOps, ML system design | planned |

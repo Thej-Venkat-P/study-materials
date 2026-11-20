@@ -1,6 +1,6 @@
 # 02.2 · Operating systems
 
-> **Status: being rebuilt.** Lessons marked *planned* aren't written yet. Progress is tracked in the [root README](../../README.md), and every lesson follows the [lesson format](../../README.md#how-lessons-work).
+> **Status: complete (2026-11-20).** All 10 lessons, their 3 labs and the interview bank (40 questions) are written and checked; every lesson follows the [lesson format](../../README.md#how-lessons-work) and links to the next one. Command outputs come from real runs on Linux unless a lesson labels them as examples.
 
 How an operating system runs and isolates programs: processes, threads, CPU scheduling, synchronization, deadlocks, memory and virtual memory, file systems and I/O, and containers for data/ML engineers.
 
@@ -11,20 +11,20 @@ How an operating system runs and isolates programs: processes, threads, CPU sche
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | What an OS does | Core | markdown | kernel vs user mode; system calls; interrupts; boot overview; essential Linux shell | planned |
-| 02 | Processes | Core | markdown | address-space layout; PCB; states (mermaid state diagram); fork/exec/wait (Python `os` demo); context switches; zombies/orphans; IPC overview | planned |
-| 03 | Threads and concurrency basics | Core | markdown | threads vs processes; kernel vs user threads; thread pools; threading-vs-multiprocessing timing plot (links to the Python concurrency lesson) | planned |
-| 04 | CPU scheduling | Core | markdown + lab | metrics; FCFS/SJF/SRTF/RR/priority/MLFQ; Linux CFS idea | planned |
-| 05 | Synchronization | Core | markdown + lab | race conditions; critical sections; mutexes; semaphores; condition variables; monitors; producer–consumer; readers–writers | planned |
-| 06 | Deadlocks | Core | markdown | the four conditions; resource-allocation graphs (mermaid); prevention; avoidance (Banker's algorithm lab); detection; dining philosophers; livelock/starvation | planned |
-| 07 | Memory management | Core | markdown | logical vs physical addresses; fragmentation; paging, page tables, TLB, multi-level tables; segmentation | planned |
-| 08 | Virtual memory | Core | markdown + lab | demand paging; page faults; FIFO/LRU/OPT/Clock; Belady's anomaly; thrashing and working sets | planned |
-| 09 | Storage file systems and I/O | Core | markdown | disks vs SSDs; inodes, directories and links; journaling; page cache; I/O models (blocking, non-blocking, select/epoll, async); mmap | planned |
-| 10 | OS for data and ML engineers | Core | markdown | containers (namespaces, cgroups) vs VMs; Docker basics; monitoring (top/htop/ps/free/df/lsof); file descriptors and ulimits; GPU/driver basics | planned |
+| 01 | [What an OS does](01_what_an_os_does.md) | Core | markdown | kernel vs user mode; system calls; interrupts; boot overview; essential Linux shell | ready |
+| 02 | [Processes](02_processes.md) | Core | markdown | address-space layout; PCB; states (mermaid state diagram); fork/exec/wait (Python `os` demo); context switches; zombies/orphans; IPC overview | ready |
+| 03 | [Threads and concurrency basics](03_threads_and_concurrency_basics.md) | Core | markdown | threads vs processes; kernel vs user threads; thread pools; threading-vs-multiprocessing timing plot (links to the Python concurrency lesson) | ready |
+| 04 | [CPU scheduling](04_cpu_scheduling.md) · [lab](04_cpu_scheduling_lab.ipynb) | Core | markdown + lab | metrics; FCFS/SJF/SRTF/RR/priority/MLFQ; Linux CFS idea | ready |
+| 05 | [Synchronization](05_synchronization.md) · [lab](05_synchronization_lab.ipynb) | Core | markdown + lab | race conditions; critical sections; mutexes; semaphores; condition variables; monitors; producer–consumer; readers–writers | ready |
+| 06 | [Deadlocks](06_deadlocks.md) | Core | markdown | the four conditions; resource-allocation graphs (mermaid); prevention; avoidance (Banker's algorithm lab); detection; dining philosophers; livelock/starvation | ready |
+| 07 | [Memory management](07_memory_management.md) | Core | markdown | logical vs physical addresses; fragmentation; paging, page tables, TLB, multi-level tables; segmentation | ready |
+| 08 | [Virtual memory](08_virtual_memory.md) · [lab](08_virtual_memory_lab.ipynb) | Core | markdown + lab | demand paging; page faults; FIFO/LRU/OPT/Clock; Belady's anomaly; thrashing and working sets | ready |
+| 09 | [Storage file systems and I/O](09_storage_file_systems_and_io.md) | Core | markdown | disks vs SSDs; inodes, directories and links; journaling; page cache; I/O models (blocking, non-blocking, select/epoll, async); mmap | ready |
+| 10 | [OS for data and ML engineers](10_os_for_data_and_ml_engineers.md) | Core | markdown | containers (namespaces, cgroups) vs VMs; Docker basics; monitoring (top/htop/ps/free/df/lsof); file descriptors and ulimits; GPU/driver basics | ready |
 
 ## Track files
 
-- `interview.md` — interview questions with collapsible answers *(planned)*
+- [`interview.md`](interview.md) — 40 interview questions with collapsible answers, grouped by lesson
 
 ## Sources and further study
 

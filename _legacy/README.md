@@ -2,7 +2,7 @@
 
 This folder holds the previous version of these study materials (built July 2026). It is kept **only as source material** while the new tracks are written.
 - Once a new track is complete, its legacy folders are deleted.
-- The full original stays in git history: `git show 49e5f2d:<old path>`, for example `git show 49e5f2d:02-python/fundamentals/README.md`.
+- The full original stays in git history: `git show a279a06:<old path>`, for example `git show a279a06:02-python/fundamentals/README.md`.
 
 Study from the new tracks listed in the [root README](../README.md), not from here.
 
@@ -10,9 +10,9 @@ Study from the new tracks listed in the [root README](../README.md), not from he
 |---|---|
 | ~~`02-python/fundamentals`, `02-python/advanced`, `02-python/stdlib-and-tooling`~~ | `01-python/` — **deleted 2026-11-12** (track complete; still in git history) |
 | ~~`01-core-cs/databases`~~ | `02-core-cs/01-databases/` — **deleted 2026-11-13** (track complete; still in git history) |
-| `01-core-cs/operating-systems` | `02-core-cs/02-operating-systems/` |
-| `01-core-cs/networking` | `02-core-cs/03-networking/` |
-| `01-core-cs/software-management` | `02-core-cs/04-software-engineering/` |
+| ~~`01-core-cs/operating-systems`~~ | `02-core-cs/02-operating-systems/` — **deleted 2026-11-20** (track complete; still in git history) |
+| ~~`01-core-cs/networking`~~ | `02-core-cs/03-networking/` — **deleted 2026-11-20** (track complete; still in git history) |
+| ~~`01-core-cs/software-management`~~ | `02-core-cs/04-software-engineering/` — **deleted 2026-11-20** (track complete; still in git history) |
 | `03-data-science/math-foundations` | `03-math/` |
 | `02-python/for-data-science`, `03-data-science/*` (other sub-folders) | `04-data-science/` |
 | `04-machine-learning/*` | `05-machine-learning/` |
