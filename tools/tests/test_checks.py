@@ -181,3 +181,11 @@ def test_profiles_by_location(tmp_path):
         else:
             p.write_text("# x\nLevel: Core\n")
         assert check_lessons.profile_of(lessonlib.load_lesson(p)) == expected, relpath
+
+
+def test_links_with_parentheses_in_the_target():
+    md = "See [Python](https://en.wikipedia.org/wiki/Python_(programming_language)). (Also [b](b.md).)"
+    assert lessonlib.extract_links(md) == [
+        ("Python", "https://en.wikipedia.org/wiki/Python_(programming_language)"),
+        ("b", "b.md"),
+    ]

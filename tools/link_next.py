@@ -20,6 +20,9 @@ from pathlib import Path
 
 import nbformat
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lessonlib import is_companion_lab  # noqa: E402
+
 LESSON_RE = re.compile(r"^(\d+)_.+\.(?:ipynb|md)$")
 NEXT_RE = re.compile(r"^\*\*Next:\*\*.*$", re.M)
 
@@ -28,7 +31,7 @@ def lessons_in(track: Path) -> list[Path]:
     found = [
         p for p in track.rglob("*")
         if LESSON_RE.match(p.name) and ".ipynb_checkpoints" not in p.parts
-        and not p.stem.endswith("_lab") and "assignments" not in p.parts
+        and not is_companion_lab(p) and "assignments" not in p.parts
     ]
     return sorted(found, key=lambda p: (p.parent.relative_to(track).as_posix(), int(LESSON_RE.match(p.name)[1])))
 

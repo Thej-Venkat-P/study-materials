@@ -48,7 +48,8 @@ def step(name: str, *cmd: str) -> bool:
 def mark_ready(lesson: Path) -> str:
     """Link the lesson's row in the nearest track README and set its status to "ready".
 
-    A companion lab (``NN_name_lab.ipynb``) is added to its lesson's row as "· [lab](…)".
+    A companion lab (``NN_name_lab.ipynb``) is added to its lesson's row as "· [lab](…)". A lab that is a lesson
+    of its own (its row's title ends in "lab", e.g. "Socket programming lab") is linked and marked ready like a lesson.
     """
     m = re.match(r"(\d+)_", lesson.name)
     if not m:
@@ -70,6 +71,8 @@ def mark_ready(lesson: Path) -> str:
                 if not in_section or not line.startswith(f"| {number} |"):
                     continue
                 cells = line.split(" | ")
+                title_text = re.sub(r"\]\(.*", "", cells[1].split(" · [lab](")[0]).lstrip("[").strip()
+                is_lab = lesson.stem.endswith("_lab") and not title_text.lower().endswith(" lab")  # "Socket programming lab" is a lesson
                 if f"]({target})" in line:
                     if is_lab or cells[-1].strip(" |") == "ready":
                         return f"already listed in {readme.relative_to(ROOT)}"

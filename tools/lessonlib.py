@@ -22,7 +22,7 @@ LESSON_RE = re.compile(r"^(?:\d\d|A\d+)_[a-z0-9_]+\.(?:ipynb|md)$")
 FENCED_RE = re.compile(r"^[ \t]*```.*?^[ \t]*```[^\n]*$", re.S | re.M)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
-LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(\s*<?((?:[^()\s>]|\([^()\s>]*\))+)>?(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")  # one level of balanced parentheses in the target, e.g. Wikipedia titles
 AUTOLINK_RE = re.compile(r"<(https?://[^>\s]+)>")
 HREF_RE = re.compile(r"""(?:href|src)\s*=\s*["']([^"']+)["']""")
 MERMAID_RE = re.compile(r"^[ \t]*```mermaid[ \t]*$", re.M)
@@ -33,6 +33,16 @@ UPDATED_RE = re.compile(r"(?:updated|as of|last verified):?\s*\**\s*(\d{4}-\d{2}
 SOLUTION_RE = re.compile(r"<details>\s*<summary>[^<]*solution[^<]*</summary>", re.I)  # interview "Answer" blocks don't count
 WAIVE_RE = re.compile(r"<!--\s*waive:\s*([a-z_]+)", re.I)
 EXERCISE_HEAD_RE = re.compile(r"^#{2,4}[ \t]+(?:Exercise|Task)\b", re.M | re.I)
+
+
+def is_companion_lab(path: Path) -> bool:
+    """True for ``NN_topic_lab.ipynb`` when a lesson with the same number sits beside it (the lab belongs to
+    that lesson). A ``_lab`` notebook without such a sibling is a lesson in its own right."""
+    m = re.match(r"(\d+)_", path.name)
+    if not path.stem.endswith("_lab") or not m:
+        return path.stem.endswith("_lab")
+    return any(p != path and p.suffix in (".md", ".ipynb") and not p.stem.endswith("_lab")
+               for p in path.parent.glob(f"{m.group(1)}_*"))
 
 
 def strip_code(md: str) -> str:
