@@ -8,6 +8,9 @@ Usage (first code cell of a lesson):
 
 from __future__ import annotations
 
+import warnings
+from pathlib import Path
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt  # noqa: F401  (importing pyplot first lets our rcParams win over backend defaults)
 
@@ -38,11 +41,18 @@ FILL: dict[str, str] = {
 }
 
 
+def _short_warning(message, category, filename, lineno, line=None) -> str:  # noqa: ANN001 - warnings API
+    """Format a warning with the file name only: an absolute path would reveal the author's machine."""
+    return f"{Path(filename).name}:{lineno}: {category.__name__}: {message}\n"
+
+
 def use(dpi: int = 90) -> None:
     """Apply the lesson plot style. Call once near the top of a notebook.
 
-    White backgrounds are forced so plots stay readable in dark editor themes.
+    White backgrounds are forced so plots stay readable in dark editor themes. Warnings printed
+    afterwards show the file name instead of the full path (saved outputs must not leak local paths).
     """
+    warnings.formatwarning = _short_warning
     mpl.rcParams.update(
         {
             "figure.figsize": (7, 4),

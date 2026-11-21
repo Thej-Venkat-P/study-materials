@@ -131,3 +131,42 @@ def test_check_statement_runs_dml_then_verifies(capsys):
     assert not sql.check_statement(fresh(), "INSERT INTO t VALUES (2, 'x');", verify, expected)
     assert not sql.check_statement(fresh(), "INSERT INTO nowhere VALUES (1);", verify, expected)
     assert "SQL error" in capsys.readouterr().out
+
+
+def test_check_compares_numpy_arrays():
+    import numpy as np
+
+    from studykit.exercises import check, check_value
+
+    assert check_value(np.array([1.0, 2.0]), [1.0, 2.0 + 1e-9])
+    assert check_value(np.array([[1, 2], [3, 4]]), np.array([[1, 2], [3, 4]]))
+    assert not check_value(np.array([1, 2, 3]), [1, 2])
+    assert check(lambda v: np.asarray(v) * 2, [(([1, 2],), [2, 4])])
+
+
+def test_check_accepts_real_eigenvalues_returned_as_complex():
+    import numpy as np
+
+    from studykit.exercises import check_value
+
+    assert check_value(np.array([3 + 0j, 1 + 0j]), [3, 1])
+    assert not check_value(np.array([3 + 1j]), [3])
+
+
+def test_style_use_hides_paths_in_warnings():
+    import warnings
+
+    from studykit import style
+
+    style.use()
+    text = warnings.formatwarning("divide by zero", RuntimeWarning, "/some/where/site-packages/x/core.py", 12)
+    assert text == "core.py:12: RuntimeWarning: divide by zero\n"
+
+
+def test_check_value_placeholder_inside_a_container_is_not_attempted(capsys):
+    from studykit.exercises import check_value
+
+    assert not check_value([1, ...], [1, 2], name="pair")
+    assert not check_value({"a": ...}, {"a": 1}, name="map")
+    out = capsys.readouterr().out
+    assert out.count("not attempted yet") == 2 and "✗" not in out

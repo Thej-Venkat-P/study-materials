@@ -6,3 +6,4 @@ https://leetcode.com/studyplan/leetcode-75/  # verified 2026-11-10 — web searc
 https://leetcode.com/studyplan/top-interview-150/  # verified 2026-11-10 — web search shows the official "Top Interview 150 - Study Plan" page
 https://netflixtechblog.com/  # verified 2026-11-10 — web search lists the official blog and its About page (Medium-hosted; blocks scripts)
 https://www.cloudflare.com/learning/  # verified 2026-11-20 — web search lists the official Cloudflare "Learning Center" index page (answers scripts with 403)
+https://web.stanford.edu/~boyd/vmls/  # verified 2026-11-21 — web search lists the official book page (Boyd & Vandenberghe, Cambridge 2018, free PDF); web.stanford.edu resets scripted connections

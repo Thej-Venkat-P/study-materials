@@ -41,7 +41,21 @@ class Result:
         return None
 
 
+def _plain(value: Any) -> Any:
+    """NumPy/PyTorch arrays and scalars → plain Python (nested lists, floats, ints), so `==` gives one bool."""
+    tolist = getattr(value, "tolist", None)
+    if callable(tolist) and type(value).__module__.split(".")[0] in ("numpy", "torch"):
+        return tolist()
+    return value
+
+
+def _real_if_whole(value: Any) -> Any:
+    """3+0j → 3.0 (np.linalg.eig returns complex numbers even when every eigenvalue is real)."""
+    return value.real if isinstance(value, complex) and abs(value.imag) <= 1e-12 * max(1.0, abs(value.real)) else value
+
+
 def _same(actual: Any, expected: Any, rel_tol: float) -> bool:
+    actual, expected = _real_if_whole(_plain(actual)), _real_if_whole(_plain(expected))
     if isinstance(expected, float) or isinstance(actual, float):
         try:
             return math.isclose(float(actual), float(expected), rel_tol=rel_tol, abs_tol=1e-9)
@@ -103,9 +117,20 @@ def check(
     return Result(False)
 
 
+def _has_placeholder(value: Any) -> bool:
+    """True if ``...`` appears anywhere in the answer (also inside a list, tuple, set or dict)."""
+    if value is ...:
+        return True
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return any(_has_placeholder(v) for v in value)
+    if isinstance(value, dict):
+        return any(_has_placeholder(v) for v in value.values())
+    return False
+
+
 def check_value(actual: Any, expected: Any, *, name: str = "answer", rel_tol: float = 1e-6) -> Result:
-    """Check a single value. ``...`` (Ellipsis) or None means "not attempted yet"."""
-    if actual is ... or actual is None:
+    """Check a single value. ``...`` (Ellipsis, also inside a list/dict) or None means "not attempted yet"."""
+    if actual is None or _has_placeholder(actual):
         print(f"… {name}: not attempted yet — replace the ... with your answer.")
         return Result(False)
     if _same(actual, expected, rel_tol):
