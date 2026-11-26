@@ -7,7 +7,8 @@
 How it works, per notebook:
   1. Run the code cells in order (plots disabled), like "Run All".
   2. For each exercise cell — a code cell containing ``raise NotImplementedError`` (function
-     exercises), ``name = ...`` placeholders checked by ``check_value`` (value exercises) or a
+     exercises), ``name = ...`` or ``name = [..., ...]`` placeholders checked by ``check_value``
+     (value exercises) or a
      ``query = \"\"\"…\"\"\"`` string (SQL tasks) — take the solution from the next markdown
      cell's ``<details><summary>Solution…`` block (```python or ```sql fence).
   3. Python: re-run the exercise cell with the solution in place of its stub functions, stub
@@ -52,9 +53,20 @@ def is_stub(fn: ast.FunctionDef) -> bool:
     )
 
 
+def has_ellipsis(node: ast.expr | None) -> bool:
+    """``...`` itself, or anywhere inside a list/tuple/set/dict literal (studykit's "not attempted")."""
+    if isinstance(node, ast.Constant):
+        return node.value is ...
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return any(has_ellipsis(e) for e in node.elts)
+    if isinstance(node, ast.Dict):
+        return any(has_ellipsis(n) for n in [*node.keys, *node.values])
+    return False
+
+
 def is_placeholder(node: ast.stmt) -> bool:
-    """``name = ...`` — the slot a learner fills in for a value exercise."""
-    return isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and node.value.value is ...
+    """``name = ...`` or ``name = [..., ...]`` — the slot a learner fills in for a value exercise."""
+    return isinstance(node, ast.Assign) and has_ellipsis(node.value)
 
 
 def is_stub_class(node: ast.stmt) -> bool:
@@ -134,7 +146,7 @@ def verify(path: Path) -> list[tuple[str, bool, str]]:
                 continue
             run(src, ns)
             plt.close("all")
-            is_value_ex = "check_value(" in src and re.search(r"^\w+\s*=\s*\.\.\.", src, re.M) is not None
+            is_value_ex = "check_value(" in src and any(is_placeholder(n) for n in ast.parse(src).body)
             is_python_ex = ("raise NotImplementedError" in src or is_value_ex) and i > first_ex
             is_sql_ex = re.search(r"^query\s*=", src, re.M) is not None and ("check_query" in src or "check_statement" in src)
             if not (is_python_ex or is_sql_ex):

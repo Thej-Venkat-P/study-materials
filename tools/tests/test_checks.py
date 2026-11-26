@@ -138,6 +138,25 @@ def test_check_solutions_value_exercises(tmp_path):
     assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
 
 
+def test_check_solutions_list_placeholders(tmp_path):
+    import check_solutions
+
+    def notebook(path, solution):
+        nb = nbformat.v4.new_notebook()
+        nb.cells = [
+            nbformat.v4.new_code_cell("from studykit.exercises import check_value"),
+            nbformat.v4.new_code_cell("kinds = [..., ...]   # (a), (b)\ncheck_value(kinds, ['fit', 'overfit'], name='kinds')"),
+            nbformat.v4.new_markdown_cell(f"<details><summary>Solution</summary>\n\n```python\n{solution}\n```\n</details>"),
+        ]
+        nbformat.write(nb, path)
+
+    good, bad = tmp_path / "good.ipynb", tmp_path / "bad.ipynb"
+    notebook(good, "kinds = ['fit', 'overfit']")
+    notebook(bad, "kinds = ['fit', 'fit']")
+    assert [ok for _l, ok, _m in check_solutions.verify(good)] == [True]
+    assert [ok for _l, ok, _m in check_solutions.verify(bad)] == [False]
+
+
 def test_check_solutions_class_exercises(tmp_path):
     import check_solutions
 
