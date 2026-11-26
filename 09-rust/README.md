@@ -1,6 +1,6 @@
 # 09 · Rust — from scratch, for Python developers
 
-> **Status: complete (2026-11-13).** All 30 lessons, the PyO3 lab, the 3 projects and the interview bank are written and checked; every example, exercise solution and project crate is built and tested by `tools/check_rust.py`, and every lesson follows the [lesson format](../README.md#how-lessons-work) and links to the next one.
+> **Status: complete (2026-11-26).** All 43 lessons (30 core + 13 data structures for DSA), the PyO3 lab, the 3 projects and the interview bank are written and checked; every example, exercise solution and project crate is built and tested by `tools/check_rust.py`, and every lesson follows the [lesson format](../README.md#how-lessons-work) and links to the next one.
 
 Rust from the basics to advanced topics, mirroring the Python track: ownership and borrowing, structs, enums and traits, generics and lifetimes, closures and iterators, smart pointers, concurrency and async, macros and unsafe, performance, and Python interop with PyO3. Every lesson shows the Python equivalent side by side and links to the official docs.
 
@@ -14,9 +14,10 @@ flowchart LR
     B["01-basics: ownership, borrowing, structs, enums, errors, cargo"] --> I["02-intermediate: generics, traits, lifetimes, closures, iterators, smart pointers"]
     I --> A["03-advanced: threads, async, advanced traits, unsafe, performance, PyO3"]
     A --> P["04-projects: CLI tool, key-value store, concurrent server"]
+    P --> D["05-data-structures: DSA and LeetCode in Rust: Vec, maps, heaps, lists, trees, graphs"]
 ```
 
-Read the sections in order: the borrow checker ideas of lessons 06 and 07 (ownership and borrowing) are needed by everything after them. The advanced section is mostly independent lesson to lesson, so after concurrency (01) you may jump to the one you need (async, unsafe, performance, PyO3). Each project is a build-it-yourself brief with milestones, acceptance tests and a finished reference crate in [`code/projects/`](code/projects/); the [interview bank](interview.md) revisits every topic as 43 questions.
+Read the sections in order: the borrow checker ideas of lessons 06 and 07 (ownership and borrowing) are needed by everything after them. The advanced section is mostly independent lesson to lesson, so after concurrency (01) you may jump to the one you need (async, unsafe, performance, PyO3). Each project is a build-it-yourself brief with milestones, acceptance tests and a finished reference crate in [`code/projects/`](code/projects/); the [interview bank](interview.md) revisits every topic as 55 questions. The data-structures section (05) builds on the basics and the intermediate section (traits, iterators, smart pointers, strings; each lesson lists its prerequisites), not on the advanced section or the projects, so you can start DSA in Rust right after intermediate.
 
 ## Setup check
 
@@ -77,6 +78,13 @@ The Python-extension lesson ([Rust and Python interop](03-advanced/08_rust_and_p
 | `asyncio` | `async` / `.await` with a runtime crate (Tokio) | [Async Rust and Tokio](03-advanced/02_async_rust_and_tokio.md) |
 | `-O`, profiling with `cProfile` | `cargo build --release`, criterion, flamegraphs | [Performance and profiling](03-advanced/07_performance_and_profiling.md) |
 | C extension, Cython, ctypes | PyO3 and maturin: a Rust function you `import` from Python | [Rust and Python interop](03-advanced/08_rust_and_python_interop.md) |
+| `bisect_left` / `bisect_right` | `slice::partition_point(\|x\| x < t)` / `(\|x\| x <= t)`; `binary_search` returns `Result<usize, usize>` | [Binary search and sorted vecs](05-data-structures/03_binary_search_and_sorted_vecs.md) |
+| `SortedDict` floor / ceiling | `BTreeMap::range(..=x).next_back()` / `range(x..).next()` | [BTreeMap and BTreeSet](05-data-structures/06_btreemap_and_btreeset_sorted_containers.md) |
+| `heapq` (min-heap) | `BinaryHeap<Reverse<T>>`, a max-heap wrapped to pop the smallest | [Heaps and priority queues](05-data-structures/08_heaps_and_priority_queues.md) |
+| `collections.deque` | `VecDeque`: O(1) at both ends | [Stacks, queues and deques](05-data-structures/07_stacks_queues_and_deques.md) |
+| insertion-ordered `dict` | `IndexMap` (a crate), or a `Vec` of keys plus a `HashMap` of positions | [HashMap and HashSet internals](05-data-structures/05_hashmap_and_hashset_internals.md) |
+| union-find class, `networkx` | `UnionFind { parent, size }` with path compression; `petgraph` (a crate) | [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md) |
+| `TreeNode` / linked nodes with parent links | an arena: nodes in a `Vec`, links as `usize` indices | [Trees in Rust](05-data-structures/10_trees_in_rust.md), [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md) |
 
 ## Curriculum
 
@@ -133,9 +141,29 @@ The Python-extension lesson ([Rust and Python interop](03-advanced/08_rust_and_p
 | 02 | [Key value store](04-projects/02_key_value_store.md) | Core | markdown | HashMap + append-only log; CLI or TCP interface; ties to system-design lessons | ready |
 | 03 | [Concurrent server or scraper](04-projects/03_concurrent_server_or_scraper.md) | Stretch | markdown | tokio-based; local-only network | ready |
 
+### 05-data-structures
+
+The Rust counterpart of the Python track's data-structures section: everything you need to do DSA (and LeetCode) in Rust.
+
+| # | Lesson | Level | Format | Topics | Status |
+|---|---|---|---|---|---|
+| 01 | [Complexity and DSA in Rust](05-data-structures/01_complexity_and_dsa_in_rust.md) | Core | markdown | Big-O of every std collection; LeetCode's Rust conventions (`impl Solution`, `i32`↔`usize`, overflow); local test harness | ready |
+| 02 | [Vec and slices internals](05-data-structures/02_vec_and_slices_internals.md) | Core | markdown | layout and growth; costs; sorting variants; dedup/retain/drain; 2-D grids; two pointers and sliding windows on slices | ready |
+| 03 | [Binary search and sorted vecs](05-data-structures/03_binary_search_and_sorted_vecs.md) | Core | markdown | `binary_search`, `partition_point` as bisect_left/right; lower/upper bound; sorted inserts; binary search on the answer | ready |
+| 04 | [Strings and bytes for DSA](05-data-structures/04_strings_and_bytes_for_dsa.md) | Core | markdown | `as_bytes` indexing; `[usize; 26]` counters; chars vs bytes; building strings; anagram/palindrome patterns | ready |
+| 05 | [HashMap and HashSet internals](05-data-structures/05_hashmap_and_hashset_internals.md) | Core | markdown | SwissTable; SipHash vs a fast custom hasher; key requirements; entry API in depth; iteration order; indexmap (described) | ready |
+| 06 | [BTreeMap and BTreeSet sorted containers](05-data-structures/06_btreemap_and_btreeset_sorted_containers.md) | Core | markdown | range queries; floor/ceiling; first/last/pop; split_off; multiset; the sortedcontainers equivalent | ready |
+| 07 | [Stacks queues and deques](05-data-structures/07_stacks_queues_and_deques.md) | Core | markdown | Vec as stack; VecDeque ring buffer; BFS; monotonic stack and deque; channels as thread-safe queues | ready |
+| 08 | [Heaps and priority queues](05-data-structures/08_heaps_and_priority_queues.md) | Core | markdown | BinaryHeap; Reverse; custom Ord; float priorities with total_cmp; top-k; k-way merge; two-heap median | ready |
+| 09 | [Linked lists in Rust](05-data-structures/09_linked_lists_in_rust.md) | Core | markdown | LeetCode's ListNode; take/as_mut idioms; reverse/merge/fast-slow; std LinkedList; doubly linked via Rc/Weak vs arena; LRU cache | ready |
+| 10 | [Trees in Rust](05-data-structures/10_trees_in_rust.md) | Core | markdown | LeetCode's TreeNode (Rc<RefCell>); traversals; BST; Box trees; arena trees; tries | ready |
+| 11 | [Graphs union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md) | Core | markdown | adjacency lists; grids; BFS/DFS with explicit stacks; topological sort; Dijkstra; union-find; the arena pattern | ready |
+| 12 | [Advanced structures for DSA](05-data-structures/12_advanced_structures_for_dsa.md) | Stretch | markdown | bit tricks and bitsets; prefix sums; difference arrays; Fenwick tree; segment tree; DP tables | ready |
+| 13 | [Choosing the right structure](05-data-structures/13_choosing_the_right_structure.md) | Core | markdown | decision guide; complete Python→Rust DSA cheat sheet; borrow-checker pitfalls in DSA code | ready |
+
 ## Track files
 
-- [`interview.md`](interview.md) — 43 interview questions (ownership to PyO3) with collapsible answers, each linked to the lesson that teaches it
+- [`interview.md`](interview.md) — 55 interview questions (ownership to PyO3, plus data structures for DSA) with collapsible answers, each linked to the lesson that teaches it
 - `code/` — Cargo workspace: `examples` (one per lesson), `exercises` (with tests), `solutions`, and `projects/` (reference crates for the three projects)
 
 ## Sources and further study

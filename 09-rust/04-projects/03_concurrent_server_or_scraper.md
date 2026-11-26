@@ -390,4 +390,4 @@ Connection tasks send a request and `.await` the reply on the `oneshot`. The own
 - [Redis serialization protocol specification](https://redis.io/docs/latest/develop/reference/protocol-spec/) — the real protocol that line protocols like this one imitate.
 - [Asynchronous Programming in Rust](https://rust-lang.github.io/async-book/) — the official async book, for what `async`/`await` compile to.
 
-**Next:** test yourself with the [Rust interview bank](../interview.md), then go back to any lesson its answers point to.
+**Next:** [05-data-structures · lesson 01 — Complexity and DSA in Rust](../05-data-structures/01_complexity_and_dsa_in_rust.md).

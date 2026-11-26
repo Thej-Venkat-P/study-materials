@@ -1,0 +1,158 @@
+//! DS lesson 08 — Heaps and priority queues (exercises).
+
+#![allow(clippy::ptr_arg)] // LeetCode hands us owned `Vec`s; we keep its exact signatures
+#![allow(dead_code)] // the stubs below leave some struct fields unused until you write the bodies
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+/// LeetCode 703 — Kth Largest Element in a Stream: a min-heap that never holds more than `k` items.
+pub struct KthLargest {
+    k: usize,
+    heap: BinaryHeap<Reverse<i32>>, // the k largest values seen; the smallest of them is on top
+}
+
+impl KthLargest {
+    pub fn new(k: i32, nums: Vec<i32>) -> Self {
+        let mut me = KthLargest {
+            k: k as usize,
+            heap: BinaryHeap::new(),
+        };
+        for x in nums {
+            me.add(x);
+        }
+        me
+    }
+
+    pub fn add(&mut self, val: i32) -> i32 {
+        todo!("push Reverse(val); pop when len > k; peek is the answer")
+    }
+}
+
+/// LeetCode 295 — Find Median from Data Stream: two heaps around the middle.
+pub struct MedianFinder {
+    low: BinaryHeap<i32>,           // the smaller half, largest on top
+    high: BinaryHeap<Reverse<i32>>, // the larger half, smallest on top
+}
+
+impl Default for MedianFinder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl MedianFinder {
+    pub fn new() -> Self {
+        MedianFinder {
+            low: BinaryHeap::new(),
+            high: BinaryHeap::new(),
+        }
+    }
+
+    pub fn add_num(&mut self, num: i32) {
+        todo!("push to low, move low top to high, rebalance so low.len() >= high.len()")
+    }
+
+    pub fn find_median(&self) -> f64 {
+        todo!("low top, or the mean of both tops")
+    }
+}
+
+/// Merge `k` sorted vectors into one sorted vector with a min-heap of the current heads.
+pub fn merge_k_sorted(lists: Vec<Vec<i32>>) -> Vec<i32> {
+    todo!("a min-heap of Reverse((value, list, position))")
+}
+
+pub struct Solution;
+
+impl Solution {
+    /// LeetCode 1046 — Last Stone Weight.
+    pub fn last_stone_weight(stones: Vec<i32>) -> i32 {
+        todo!("BinaryHeap::from(stones); smash the two largest")
+    }
+
+    /// LeetCode 347 — Top K Frequent Elements (any order).
+    pub fn top_k_frequent(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        todo!("count, then a min-heap of Reverse((count, value)) capped at k")
+    }
+
+    /// LeetCode 743 — Network Delay Time: Dijkstra from `k` (1-based); `-1` if some node is unreachable.
+    pub fn network_delay_time(times: Vec<Vec<i32>>, n: i32, k: i32) -> i32 {
+        todo!("Dijkstra with BinaryHeap<Reverse<(dist, node)>> and stale-entry skipping")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn last_stone_weight_cases() {
+        assert_eq!(Solution::last_stone_weight(vec![2, 7, 4, 1, 8, 1]), 1);
+        assert_eq!(Solution::last_stone_weight(vec![1]), 1);
+        assert_eq!(Solution::last_stone_weight(vec![3, 3]), 0);
+        assert_eq!(Solution::last_stone_weight(vec![]), 0);
+    }
+
+    #[test]
+    fn kth_largest_stream() {
+        let mut k = KthLargest::new(3, vec![4, 5, 8, 2]);
+        assert_eq!(k.add(3), 4);
+        assert_eq!(k.add(5), 5);
+        assert_eq!(k.add(10), 5);
+        assert_eq!(k.add(9), 8);
+        assert_eq!(k.add(4), 8);
+        let mut one = KthLargest::new(1, vec![]);
+        assert_eq!(one.add(-3), -3);
+        assert_eq!(one.add(-2), -2);
+    }
+
+    #[test]
+    fn top_k_frequent_cases() {
+        let mut got = Solution::top_k_frequent(vec![1, 1, 1, 2, 2, 3], 2);
+        got.sort();
+        assert_eq!(got, vec![1, 2]);
+        assert_eq!(Solution::top_k_frequent(vec![7], 1), vec![7]);
+        let mut got = Solution::top_k_frequent(vec![4, 4, 4, 5, 5, 6, 6, 6, 6], 1);
+        got.sort();
+        assert_eq!(got, vec![6]);
+    }
+
+    #[test]
+    fn merge_k_sorted_cases() {
+        assert_eq!(
+            merge_k_sorted(vec![vec![1, 4, 7], vec![2, 5], vec![0, 3, 6, 9]]),
+            vec![0, 1, 2, 3, 4, 5, 6, 7, 9]
+        );
+        assert_eq!(merge_k_sorted(vec![vec![], vec![1], vec![]]), vec![1]);
+        assert!(merge_k_sorted(vec![]).is_empty());
+        assert_eq!(merge_k_sorted(vec![vec![2, 2], vec![2]]), vec![2, 2, 2]);
+    }
+
+    #[test]
+    fn median_stream() {
+        let mut m = MedianFinder::new();
+        m.add_num(1);
+        assert_eq!(m.find_median(), 1.0);
+        m.add_num(2);
+        assert_eq!(m.find_median(), 1.5);
+        m.add_num(3);
+        assert_eq!(m.find_median(), 2.0);
+        m.add_num(-5);
+        assert_eq!(m.find_median(), 1.5);
+        m.add_num(100);
+        assert_eq!(m.find_median(), 2.0);
+    }
+
+    #[test]
+    fn network_delay_cases() {
+        let times = vec![vec![2, 1, 1], vec![2, 3, 1], vec![3, 4, 1]];
+        assert_eq!(Solution::network_delay_time(times, 4, 2), 2);
+        assert_eq!(Solution::network_delay_time(vec![vec![1, 2, 1]], 2, 1), 1);
+        assert_eq!(Solution::network_delay_time(vec![vec![1, 2, 1]], 2, 2), -1);
+        // a shorter path found later must win: 1 -> 3 is 10 directly but 2 via node 2
+        let times = vec![vec![1, 3, 10], vec![1, 2, 1], vec![2, 3, 1]];
+        assert_eq!(Solution::network_delay_time(times, 3, 1), 2);
+        assert_eq!(Solution::network_delay_time(vec![], 1, 1), 0);
+    }
+}

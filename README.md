@@ -16,7 +16,7 @@ A self-contained course for revising and learning from the ground up: Python, co
 | 06 | [Deep learning](06-deep-learning/README.md) | Backprop from scratch, PyTorch, CNNs, RNNs, attention, transformers, VAEs, GANs | planned |
 | 07 | [Generative AI](07-gen-ai/README.md) | LLMs, BERT/GPT/MoE, training and alignment, inference, RAG, agents, image generation, multimodal, dated frontier log | pilot digest ready |
 | 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and LeetCode practice lists | pilot lesson ready |
-| 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | **ready** (30 lessons + 3 projects) |
+| 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | **ready** (43 lessons + 3 projects) |
 | 10 | [System design](10-system-design/README.md) | Building blocks, 14 case studies, assignments | pilot lesson ready |
 | 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
 

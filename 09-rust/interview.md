@@ -1,10 +1,10 @@
 # Rust interview questions — from ownership to PyO3
 
-**09 · Rust › Interview bank** · 43 questions · Level: Core · updated: 2026-11-13
+**09 · Rust › Interview bank** · 55 questions · Level: Core · updated: 2026-11-26
 
 **How to use this.** Read a question and answer it **aloud** before opening the answer, as if an interviewer were waiting. For "does this compile?" questions, decide first and then compare; the compiler's real message is quoted. Each answer ends with the lesson that teaches the topic: if your answer was shaky, revisit that lesson and run its example. Every code snippet below was compiled with Rust 1.99 (edition 2024) while writing this bank; the error codes are the real ones.
 
-**Groups:** [Ownership](#ownership) (Q1–Q5) · [Borrowing](#borrowing) (Q6–Q10) · [Lifetimes](#lifetimes) (Q11–Q14) · [Traits and generics](#traits-and-generics) (Q15–Q20) · [Closures and iterators](#closures-and-iterators) (Q21–Q22) · [Send and Sync](#send-and-sync) (Q23–Q25) · [Smart pointers](#smart-pointers) (Q26–Q29) · [Errors](#errors) (Q30–Q32) · [Async](#async) (Q33–Q35) · [Unsafe and FFI](#unsafe-and-ffi) (Q36–Q38) · [Performance](#performance) (Q39–Q41) · [Python interop](#python-interop) (Q42–Q43) · [Where to practise](#where-to-practise)
+**Groups:** [Ownership](#ownership) (Q1–Q5) · [Borrowing](#borrowing) (Q6–Q10) · [Lifetimes](#lifetimes) (Q11–Q14) · [Traits and generics](#traits-and-generics) (Q15–Q20) · [Closures and iterators](#closures-and-iterators) (Q21–Q22) · [Send and Sync](#send-and-sync) (Q23–Q25) · [Smart pointers](#smart-pointers) (Q26–Q29) · [Errors](#errors) (Q30–Q32) · [Async](#async) (Q33–Q35) · [Unsafe and FFI](#unsafe-and-ffi) (Q36–Q38) · [Performance](#performance) (Q39–Q41) · [Python interop](#python-interop) (Q42–Q43) · [Data structures for DSA](#data-structures-for-dsa) (Q44–Q55) · [Where to practise](#where-to-practise)
 
 ---
 
@@ -582,6 +582,116 @@ Lesson: [Rust and Python interop](03-advanced/08_rust_and_python_interop.md)
 Each call converts arguments and results between Python objects and Rust types, and collections are **copied**, so many tiny calls can be slower than staying in Python; pass whole batches or zero-copy buffers (NumPy arrays, `bytes`, Arrow) and loop in Rust. For CPU-bound Rust code, **release the GIL** around the work (`py.detach(|| ...)`, called `allow_threads` before PyO3 0.26) so Python threads can run it in parallel; the closure may not touch Python objects, and the compiler enforces that. Keep core logic in plain Rust, test it with `cargo test`, and test the Python-facing layer with pytest.
 
 Lesson: [Rust and Python interop](03-advanced/08_rust_and_python_interop.md)
+</details>
+
+## Data structures for DSA
+
+**Q44. What does each std collection cost, and how do you choose in a LeetCode problem?**
+
+<details><summary>Answer</summary>
+
+`Vec`: index O(1), push O(1) amortised, insert or remove in the middle O(n). `VecDeque`: O(1) at both ends. `HashMap`/`HashSet`: O(1) average, random order. `BTreeMap`/`BTreeSet`: O(log n), sorted, with `range`. `BinaryHeap`: push and pop O(log n), peek O(1). Choose by the operations the problem needs (lookup by key, nearest at or before, smallest next, push and pop at an end), not by the story; then check the O() against the input size (10^5 elements rules out O(n^2)).
+
+Lesson: [Complexity and DSA in Rust](05-data-structures/01_complexity_and_dsa_in_rust.md), [Choosing the right structure](05-data-structures/13_choosing_the_right_structure.md)
+</details>
+
+**Q45. How do `usize` and `i32` interact in LeetCode solutions, and what goes wrong?**
+
+<details><summary>Answer</summary>
+
+LeetCode signatures use `i32`; indices must be `usize`, and Rust never converts silently, so you cast with `as` at the boundary. Subtracting on a `usize` below zero panics in debug builds and wraps in release (`r - 1` on row 0). Do arithmetic that may go negative in `i64`/`isize`, or use `checked_sub`, `abs_diff` and `checked_add_signed`. Sums of many `i32` values overflow: accumulate in `i64`.
+
+Lesson: [Complexity and DSA in Rust](05-data-structures/01_complexity_and_dsa_in_rust.md), [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md)
+</details>
+
+**Q46. What is the Rust equivalent of Python's `bisect_left` and `bisect_right`?**
+
+<details><summary>Answer</summary>
+
+`slice::partition_point(|x| x < target)` returns the first index whose element is not less than the target, which is `bisect_left`; with `<= target` it is `bisect_right`. `binary_search` returns `Result<usize, usize>`: `Ok(i)` for a hit (any one of equal elements) and `Err(i)` for the insertion point. Both need a sorted slice, and both are O(log n). Keeping a `Vec` sorted costs O(n) per insert because of the shift.
+
+Lesson: [Binary search and sorted vecs](05-data-structures/03_binary_search_and_sorted_vecs.md)
+</details>
+
+**Q47. Why is `HashMap` iteration order unspecified, and how do you get a stable order?**
+
+<details><summary>Answer</summary>
+
+The default hasher (SipHash 1-3) is seeded randomly per map to resist hash-flooding attacks, so the layout, and with it the iteration order, differs between runs. For a stable order sort the keys before printing or comparing, use `BTreeMap` (sorted), or keep insertion order with `IndexMap` (a crate) or a `Vec` of keys plus a `HashMap` of positions. A faster custom `Hasher` through `BuildHasherDefault` trades the attack resistance for speed.
+
+Lesson: [HashMap and HashSet internals](05-data-structures/05_hashmap_and_hashset_internals.md)
+</details>
+
+**Q48. How do you answer floor and ceiling queries, and what can `std` not do?**
+
+<details><summary>Answer</summary>
+
+`BTreeMap::range(..=x).next_back()` is the floor (greatest key at or below `x`) and `range(x..).next()` the ceiling, both O(log n); use `Excluded` bounds for strictly below or above. `first_key_value`, `pop_first` and `split_off` cover the ends. `std` has no rank/select (the k-th smallest, or the position of a key): combine a Fenwick tree over compressed values, or use a crate.
+
+Lesson: [BTreeMap and BTreeSet](05-data-structures/06_btreemap_and_btreeset_sorted_containers.md)
+</details>
+
+**Q49. Implement a min-heap in Rust. What do you do for floats or structs?**
+
+<details><summary>Answer</summary>
+
+`BinaryHeap` is a max-heap, so push `Reverse(x)` (or `Reverse((priority, item))`: tuples compare field by field, so the priority goes first). A struct needs `Ord`, `PartialOrd`, `Eq`, `PartialEq` implemented consistently, usually by comparing one field. `f64` is not `Ord` because of NaN; wrap it with a `total_cmp` comparison or use `OrderedFloat` (a crate). There is no decrease-key: push a new entry and skip stale ones when they pop.
+
+Lesson: [Heaps and priority queues](05-data-structures/08_heaps_and_priority_queues.md)
+</details>
+
+**Q50. Why is a linked list hard in Rust, and how do you reverse one?**
+
+<details><summary>Answer</summary>
+
+A node must own the next node, so LeetCode's list is `Option<Box<ListNode>>` and a `Box` list can never have a cycle or a second owner. Shared or doubly linked structures need `Rc<RefCell<…>>` with `Weak`, or an index arena. To reverse: loop with `prev` and `cur`; `cur = node.next.take()` detaches the rest, `node.next = prev` re-points, `prev = Some(node)`. `Option::take` is the tool because you cannot move out of a borrow and leave a hole. O(n) time, O(1) space.
+
+Lesson: [Linked lists in Rust](05-data-structures/09_linked_lists_in_rust.md)
+</details>
+
+**Q51. Explain LeetCode's `Option<Rc<RefCell<TreeNode>>>`, and how you would write your own tree instead.**
+
+<details><summary>Answer</summary>
+
+`Rc` shares ownership, `RefCell` allows mutation through the shared pointer with run-time borrow checks (a violation panics), `Option` marks a missing child. Reading is `node.borrow().val`, descending is `.clone()` of the child (a counter bump, not a deep copy). For your own tree prefer `Option<Box<Node>>` (single owner, compile-time checks) or an arena `Vec<Node>` with `usize` links, which also gives parent pointers without `Weak`.
+
+Lesson: [Trees in Rust](05-data-structures/10_trees_in_rust.md)
+</details>
+
+**Q52. How do you traverse a tree or graph iteratively, and why would you?**
+
+<details><summary>Answer</summary>
+
+Replace the call stack with a `Vec` stack for depth-first order, or a `VecDeque` queue for breadth-first order; for inorder, walk left pushing nodes, pop and visit, then go right. Rust has no recursion-depth exception: a chain of a few hundred thousand nodes can overflow the thread's stack and abort the process, so unbounded depth needs an explicit stack. In BFS, read `queue.len()` once per level to process a level at a time.
+
+Lesson: [Trees in Rust](05-data-structures/10_trees_in_rust.md), [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md)
+</details>
+
+**Q53. Write Dijkstra in Rust. What are the common mistakes?**
+
+<details><summary>Answer</summary>
+
+Adjacency list `Vec<Vec<(usize, i64)>>`, `dist: Vec<Option<i64>>` and a `BinaryHeap<Reverse<(i64, usize)>>` (distance first). Pop the smallest; skip it if `d > dist[u]` (a stale entry); relax each edge, pushing improved distances. O((V + E) log V). Mistakes: forgetting `Reverse`, putting the node before the distance in the tuple, using `i32` sums that overflow, negative weights (use Bellman-Ford), and not skipping stale entries.
+
+Lesson: [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md), [Heaps and priority queues](05-data-structures/08_heaps_and_priority_queues.md)
+</details>
+
+**Q54. What is the arena pattern, and when do you use it instead of `Rc<RefCell<…>>`?**
+
+<details><summary>Answer</summary>
+
+Store all nodes in a `Vec` and link them with indices (`usize` or a newtype). It removes per-node allocation, cannot leak through cycles, makes parent links and graphs trivial and drops in one go. Use it for graphs, doubly linked lists, LRU caches and trees with parents. Hazards: an index is only valid for its own arena and can go stale after removals, and two `&mut` into one `Vec` conflict (copy values out, keep indices, `split_at_mut` or `get_disjoint_mut`).
+
+Lesson: [Graphs, union-find and arenas](05-data-structures/11_graphs_union_find_and_arenas.md), [Linked lists in Rust](05-data-structures/09_linked_lists_in_rust.md)
+</details>
+
+**Q55. Which borrow-checker errors do DSA programs hit most, and what are the fixes?**
+
+<details><summary>Answer</summary>
+
+Mutating a `Vec` while iterating it (E0502): collect the changes first, loop by index, or use `retain`. Reading a `HashMap` entry and then inserting (E0502): copy or clone the value out first, or use the entry API. Moving a `String` out of a `Vec` by index (E0507): borrow, `clone`, `mem::take` or `swap_remove`. Two `&mut` into one `Vec` (E0499): `swap`, `split_at_mut` or `get_disjoint_mut`. A memo borrowed across a recursive `&mut self` call: return early from a copied value before recursing. Store indices, not references, inside structures.
+
+Lesson: [Choosing the right structure](05-data-structures/13_choosing_the_right_structure.md)
 </details>
 
 ## Where to practise

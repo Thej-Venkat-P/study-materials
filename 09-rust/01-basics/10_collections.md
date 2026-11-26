@@ -548,5 +548,6 @@ pub fn group_by_len(words: &[&str]) -> BTreeMap<usize, Vec<String>> {
 - [std docs — HashMap Entry](https://doc.rust-lang.org/std/collections/hash_map/enum.Entry.html) — the entry API methods.
 - [std docs — Vec](https://doc.rust-lang.org/std/vec/struct.Vec.html) — every method, plus a note on capacity and reallocation.
 - [Rust error index — E0277](https://doc.rust-lang.org/error_codes/E0277.html) — a missing trait implementation (here: `str` indexed by an integer).
+- [Data structures for DSA, lesson 01 — Complexity and DSA in Rust](../05-data-structures/01_complexity_and_dsa_in_rust.md) — go deeper: the cost of every std collection, LeetCode's Rust conventions, and the 13-lesson section that follows.
 
 **Next:** [lesson 11 — Error handling](11_error_handling.md).
