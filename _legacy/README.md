@@ -16,7 +16,7 @@ Study from the new tracks listed in the [root README](../README.md), not from he
 | ~~`03-data-science/math-foundations`~~ | `03-math/` — **deleted 2026-11-21** (track complete; still in git history) |
 | ~~`02-python/for-data-science`, `03-data-science/*` (other sub-folders)~~ | `04-data-science/` — **deleted 2026-11-22** (track complete; still in git history) |
 | ~~`04-machine-learning/*`~~ | `05-machine-learning/` — **deleted 2026-11-28** (track complete; still in git history) |
-| `05-deep-learning/*` | `06-deep-learning/` |
+| ~~`05-deep-learning/*`~~ | `06-deep-learning/` — **deleted 2026-11-28** (track complete; still in git history) |
 | `06-gen-ai/*` | `07-gen-ai/` |
 | `07-dsa` | `08-dsa/` |
 | *(none — new)* | `09-rust/` |
