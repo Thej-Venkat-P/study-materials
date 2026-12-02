@@ -208,3 +208,31 @@ def test_links_with_parentheses_in_the_target():
         ("Python", "https://en.wikipedia.org/wiki/Python_(programming_language)"),
         ("b", "b.md"),
     ]
+
+
+def test_arxiv_lookup_retries_after_a_throttled_response(monkeypatch):
+    import check_links
+
+    atom = (
+        '<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
+        "<id>http://arxiv.org/abs/1706.03762v7</id><title>Attention Is All You Need</title>"
+        "</entry></feed>"
+    )
+
+    class Response:
+        text = atom
+
+        def __init__(self, status):
+            self.status = status
+
+        def raise_for_status(self):
+            if self.status != 200:
+                raise RuntimeError(f"HTTP {self.status}")
+
+    replies = iter([Response(403), Response(200)])
+    chk = check_links.Checker(refresh=True, max_age_days=30)
+    monkeypatch.setattr(chk.session, "get", lambda *a, **k: next(replies))
+    monkeypatch.setattr(check_links.time, "sleep", lambda s: None)
+    chk.arxiv(["1706.03762"])
+    assert chk.cache["arxiv:1706.03762"]["status"] == "OK"
+    assert chk.cache["arxiv:1706.03762"]["detail"] == "Attention Is All You Need"

@@ -47,6 +47,7 @@ ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})(?:v\d+)?", 
 LEETCODE_RE = re.compile(r"leetcode\.com/problems/([a-z0-9-]+)", re.I)
 UA = "Mozilla/5.0 (compatible; study-materials-link-check/1.0)"
 STOP = {"with", "from", "that", "this", "your", "into", "over", "using", "paper", "arxiv", "the", "and", "for"}
+ARXIV_RETRY_WAITS = (0, 10, 30)  # seconds before each attempt of one arXiv API batch
 
 
 def words(text: str) -> set[str]:
@@ -109,17 +110,25 @@ class Checker:
         todo = [i for i in ids if not self._fresh(f"arxiv:{i}")]
         for start in range(0, len(todo), 40):
             batch = todo[start:start + 40]
-            self._polite("export.arxiv.org", 3.0)
-            try:
-                r = self.session.get(
-                    "https://export.arxiv.org/api/query",
-                    params={"id_list": ",".join(batch), "max_results": len(batch)},
-                    timeout=30,
-                )
-                r.raise_for_status()
-            except Exception as exc:  # noqa: BLE001
+            r, error = None, None
+            for wait in ARXIV_RETRY_WAITS:  # the API throttles with 403/429/503 now and then: back off and retry
+                if wait:
+                    time.sleep(wait)
+                self._polite("export.arxiv.org", 3.0)
+                try:
+                    r = self.session.get(
+                        "https://export.arxiv.org/api/query",
+                        params={"id_list": ",".join(batch), "max_results": len(batch)},
+                        timeout=30,
+                    )
+                    r.raise_for_status()
+                    error = None
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    error = exc
+            if error is not None:
                 for i in batch:
-                    self._store(f"arxiv:{i}", "UNVERIFIED", f"arXiv API error: {exc}")
+                    self._store(f"arxiv:{i}", "UNVERIFIED", f"arXiv API error: {error}")
                 continue
             ns = {"a": "http://www.w3.org/2005/Atom"}
             found = {}
