@@ -123,6 +123,18 @@ def silent_error_cells(lesson: Path) -> list[int]:
     return bad
 
 
+PLACEHOLDER = re.compile(r"\b(TBD|FIXME)\b")  # case-sensitive: words a draft leaves for later
+
+
+def placeholder_text(lesson: Path) -> list[str]:
+    """Unfinished prose ("TBD", "FIXME") in a lesson's markdown, e.g. left by a fill script that stopped early."""
+    if lesson.suffix == ".ipynb":
+        prose = [c.source for c in nbformat.read(lesson, as_version=4).cells if c.cell_type == "markdown"]
+    else:
+        prose = [lesson.read_text(encoding="utf-8", errors="ignore")]
+    return [m.group(0) for text in prose for m in re.finditer(r".{0,40}" + PLACEHOLDER.pattern + r".{0,40}", text)]
+
+
 def contact_sheet(lesson: Path) -> str:
     """Tile every image output of the notebook into one PNG."""
     from PIL import Image
@@ -186,6 +198,10 @@ def main() -> int:
         if not step("solutions", "tools/check_solutions.py", rel):
             return 1
     if rel.startswith("09-rust/") and not step("rust", "tools/check_rust.py"):
+        return 1
+    unfinished = placeholder_text(lesson)
+    if unfinished:
+        print(f"── placeholders\nFAIL  unfinished text in the lesson: {unfinished[:3]}")
         return 1
     leaks = leaked_paths(lesson)
     if leaks:

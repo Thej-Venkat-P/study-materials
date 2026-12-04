@@ -244,3 +244,40 @@ def test_check_solutions_runs_cells_without_its_own_future_imports():
     ns: dict = {}
     check_solutions.run("def f(x: int) -> int:\n    return x\nann = f.__annotations__['x']", ns)
     assert ns["ann"] is int  # a real type, as in the notebook — not the string 'int'
+
+
+def test_runner_fails_on_an_error_raised_while_drawing_a_figure(tmp_path):
+    import run_notebooks
+
+    path = tmp_path / "draw_error.ipynb"
+    nb = nbformat.v4.new_notebook()
+    nb.cells = [  # the cell body runs; the bad mathtext only fails when the inline backend draws the figure
+        nbformat.v4.new_code_cell("import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_title(r'$\\badcommand$')")
+    ]
+    nbformat.write(nb, path)
+    status, _secs, detail = run_notebooks.run_one(path, cell_timeout=60, save=False)
+    assert status == "FAIL" and "code cell 1" in detail and "ValueError" in detail
+
+
+def test_unexpected_errors_ignores_cells_tagged_raises_exception():
+    import run_notebooks
+
+    cell = nbformat.v4.new_code_cell("1/0")
+    cell.outputs = [nbformat.v4.new_output("error", ename="ZeroDivisionError", evalue="division by zero", traceback=[])]
+    nb = nbformat.v4.new_notebook(cells=[cell])
+    assert "ZeroDivisionError" in run_notebooks.unexpected_errors(nb)
+    cell.metadata["tags"] = ["raises-exception"]
+    assert run_notebooks.unexpected_errors(nb) == ""
+
+
+def test_ship_flags_placeholder_prose_but_not_code(tmp_path):
+    import ship
+
+    nb = nbformat.v4.new_notebook()
+    nb.cells = [nbformat.v4.new_markdown_cell("Results: TBD."), nbformat.v4.new_code_cell("# TBD in code is fine")]
+    path = tmp_path / "x.ipynb"
+    nbformat.write(nb, path)
+    assert len(ship.placeholder_text(path)) == 1
+    md = tmp_path / "y.md"
+    md.write_text("# Title\nA lorem ipsum junk document and a tbd lowercase word are fine.\n")
+    assert ship.placeholder_text(md) == []

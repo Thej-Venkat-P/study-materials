@@ -5,7 +5,8 @@
     python tools/run_notebooks.py 01-python/01-basics # a folder
     python tools/run_notebooks.py path/to/lesson.ipynb --no-save
 
-A notebook FAILs if any cell raises, and is SLOW if it takes longer than --budget seconds
+A notebook FAILs if any cell raises (also while its figure is drawn after the cell ran;
+cells tagged "raises-exception" may raise), and is SLOW if it takes longer than --budget seconds
 (default 120, the lesson standard). Exit code is 1 if anything failed or was slow.
 """
 
@@ -49,6 +50,23 @@ def find_notebooks(targets: list[str]) -> list[Path]:
     return sorted(found)
 
 
+def unexpected_errors(nb: nbformat.NotebookNode) -> str:
+    """An error output in a cell not tagged "raises-exception". nbclient only fails a cell whose own
+    code raises; an error raised afterwards, while IPython draws the cell's figure (a post-execute
+    hook), is saved as an error output in a cell that otherwise counts as having run fine."""
+    n = 0
+    for cell in nb.cells:
+        if cell.cell_type != "code":
+            continue
+        n += 1
+        if "raises-exception" in cell.get("metadata", {}).get("tags", []):
+            continue
+        for out in cell.get("outputs", []):
+            if out.get("output_type") == "error":
+                return f"code cell {n} has an error output: {out.get('ename')}: {out.get('evalue', '')}"[:300]
+    return ""
+
+
 def run_one(path: Path, cell_timeout: int, save: bool) -> tuple[str, float, str]:
     nb = nbformat.read(path, as_version=4)
     # Local IPC sockets (no TCP port, no "unencrypted TCP" warning). The socket prefix must be an
@@ -78,6 +96,8 @@ def run_one(path: Path, cell_timeout: int, save: bool) -> tuple[str, float, str]
             km.shutdown_kernel(now=True)
         km.cleanup_resources()
     elapsed = time.perf_counter() - start
+    if error := unexpected_errors(nb):
+        return "FAIL", elapsed, f"{error} (raised while drawing the cell's output, e.g. its figure)"
     if save:
         nb.metadata["kernelspec"] = dict(KERNELSPEC)
         for cell in nb.cells:
