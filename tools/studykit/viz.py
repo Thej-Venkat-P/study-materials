@@ -99,6 +99,10 @@ def flowchart(
             lx, ly = (x1 + x2) / 2 + rad * dy / 2, (y1 + y2) / 2 - rad * dx / 2
             norm = math.hypot(dx, dy) or 1.0
             nx_, ny_ = -dy / norm, dx / norm
+            if rad:  # a bent edge: push the label outward, the way the arc bulges, so the labels of
+                # a pair a→b / b→a end up on opposite outer sides instead of meeting between the arcs
+                sign = -1.0 if rad > 0 else 1.0
+                nx_, ny_ = nx_ * sign, ny_ * sign
             ha = "left" if nx_ > 0.5 else ("right" if nx_ < -0.5 else "center")
             ax.text(lx + nx_ * 0.18, ly + ny_ * 0.18, label, fontsize=8.5, color=PALETTE["red"], ha=ha, va="center")
     xs = [s["xy"][0] for s in nodes.values()]

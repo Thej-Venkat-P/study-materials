@@ -170,3 +170,12 @@ def test_check_value_placeholder_inside_a_container_is_not_attempted(capsys):
     assert not check_value({"a": ...}, {"a": 1}, name="map")
     out = capsys.readouterr().out
     assert out.count("not attempted yet") == 2 and "✗" not in out
+
+
+def test_flowchart_labels_of_a_bent_edge_pair_sit_outside_the_arcs():
+    nodes = {"x": {"xy": (0, 0), "text": "x"}, "y": {"xy": (0, -3), "text": "y"}}
+    fig, ax = viz.flowchart(nodes, [("x", "y", "down", 0.3), ("y", "x", "up", 0.3)])
+    pos = {t.get_text(): t.get_position() for t in ax.texts if t.get_text() in ("down", "up")}
+    # the down arc bulges left and the up arc right; each label goes on its arc's outer side
+    assert pos["down"][0] < -0.45 and pos["up"][0] > 0.45
+    plt.close(fig)
