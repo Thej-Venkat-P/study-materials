@@ -109,7 +109,9 @@ def with_query(src: str, sql: str) -> str:
 def run(src: str, ns: dict) -> str:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        exec(compile(src, "<cell>", "exec"), ns)  # noqa: S102 - executing our own lesson code
+        # dont_inherit: this module's `from __future__ import annotations` must not leak into lesson
+        # code (it would turn annotations into strings, unlike in the notebook)
+        exec(compile(src, "<cell>", "exec", dont_inherit=True), ns)  # noqa: S102 - executing our own lesson code
     return buf.getvalue()
 
 

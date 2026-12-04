@@ -236,3 +236,11 @@ def test_arxiv_lookup_retries_after_a_throttled_response(monkeypatch):
     chk.arxiv(["1706.03762"])
     assert chk.cache["arxiv:1706.03762"]["status"] == "OK"
     assert chk.cache["arxiv:1706.03762"]["detail"] == "Attention Is All You Need"
+
+
+def test_check_solutions_runs_cells_without_its_own_future_imports():
+    import check_solutions
+
+    ns: dict = {}
+    check_solutions.run("def f(x: int) -> int:\n    return x\nann = f.__annotations__['x']", ns)
+    assert ns["ann"] is int  # a real type, as in the notebook — not the string 'int'
