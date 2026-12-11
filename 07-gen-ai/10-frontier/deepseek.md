@@ -25,7 +25,7 @@ timeline
     2025-11 : DeepSeekMath-V2 - self-verifying proofs
     2025-12 : DeepSeek-V3.2 - DeepSeek Sparse Attention : mHC - constrained hyper-connections
     2026-01 : Engram - conditional memory lookup
-    2026 : DeepSeek-V4 - 1M-token context, CSA plus HCA
+    2026-04 : DeepSeek-V4 - 1M-token context, CSA plus HCA
     2026-09 : DeepSeek-V4.1-Flash - extreme KV cache compression
 ```
 
@@ -49,7 +49,7 @@ flowchart LR
 - **Why it matters:** this layer design became the backbone of DeepSeek-V2, V3 and V4. Fine-grained plus shared experts is now a common pattern in large open MoE models.
 - **Reported results:** DeepSeekMoE 16B matches LLaMA2 7B with about 40 % of the computation; a 145B prototype matches DeepSeek 67B with 28.5 % of the computation.
 - **Links:** [paper (arXiv 2401.06066)](https://arxiv.org/abs/2401.06066)
-- **Related lessons:** Gen AI › Architectures › Mixture of experts (planned).
+- **Related lessons:** Gen AI › Architectures › [Mixture of experts](../02-architectures/07_mixture_of_experts.ipynb).
 
 ### DeepSeekMath — and the birth of GRPO
 
@@ -61,7 +61,7 @@ flowchart LR
 - **Why it matters:** GRPO became the standard RL algorithm for reasoning models — it powers DeepSeek-R1 and many open replications.
 - **Reported results:** 51.7 % on the MATH benchmark for a 7B model without tools (60.9 % with self-consistency over 64 samples).
 - **Links:** [paper (arXiv 2402.03300)](https://arxiv.org/abs/2402.03300)
-- **Related lessons:** Gen AI › Training and alignment › RL for reasoning (planned).
+- **Related lessons:** Gen AI › Training and alignment › [RL for reasoning](../03-training-and-alignment/06_rl_for_reasoning.ipynb).
 
 ### DeepSeek-V2 — Multi-head Latent Attention shrinks the KV cache
 
@@ -71,7 +71,7 @@ flowchart LR
 - **Why it matters:** a dramatically smaller cache means longer contexts and bigger batches on the same hardware. MLA (with DeepSeekMoE) made DeepSeek's later models cheap to serve, and other teams have since tried converting existing models to MLA.
 - **Reported results:** 236B total parameters, 21B active per token, 128K context. Compared with DeepSeek 67B: 42.5 % lower training cost, **93.3 % smaller KV cache**, 5.76× higher maximum generation throughput.
 - **Links:** [paper (arXiv 2405.04434)](https://arxiv.org/abs/2405.04434) · [code and weights](https://github.com/deepseek-ai/DeepSeek-V2)
-- **Related lessons:** Gen AI › Architectures › Attention variants and efficiency (planned); Inference › KV cache (planned).
+- **Related lessons:** Gen AI › Architectures › [Attention variants and efficiency](../02-architectures/06_attention_variants_and_efficiency.ipynb); Inference › [Inference fundamentals (KV cache)](../04-inference-and-serving/01_inference_fundamentals.ipynb).
 
 ### DeepSeek-V3 — frontier quality at a fraction of the training cost
 
@@ -85,7 +85,7 @@ flowchart LR
 - **Reported results:** 671B total / 37B active parameters; 14.8T training tokens; **2.788M H800 GPU-hours** for the full training run; no irrecoverable loss spikes or rollbacks.
 - **Caveats:** the GPU-hour figure covers the final training run, not prior research, ablations or data work. Comparing it with other labs' total spending is apples to oranges.
 - **Links:** [paper (arXiv 2412.19437)](https://arxiv.org/abs/2412.19437) · [code and weights](https://github.com/deepseek-ai/DeepSeek-V3)
-- **Related lessons:** Gen AI › Mixture of experts; Pretraining at scale; Speculative decoding (planned).
+- **Related lessons:** Gen AI › [Mixture of experts](../02-architectures/07_mixture_of_experts.ipynb); [Pretraining at scale](../03-training-and-alignment/01_pretraining_at_scale.ipynb); [Speculative decoding](../04-inference-and-serving/04_speculative_decoding.ipynb).
 
 ### DeepSeek-R1 — reasoning that emerges from reinforcement learning
 
@@ -98,7 +98,7 @@ flowchart LR
 - **Why it matters:** it made reasoning-model training reproducible, with open weights, and launched a wave of RL-with-verifiable-rewards (RLVR) research. "GRPO + verifiable rewards" is now a standard recipe.
 - **Reported results:** strong performance on maths, coding-competition and STEM benchmarks. The reasoning patterns transfer to smaller models through distillation.
 - **Links:** [paper (arXiv 2501.12948)](https://arxiv.org/abs/2501.12948) · [code and weights](https://github.com/deepseek-ai/DeepSeek-R1)
-- **Related lessons:** Gen AI › RL for reasoning; Distillation (planned).
+- **Related lessons:** Gen AI › [RL for reasoning](../03-training-and-alignment/06_rl_for_reasoning.ipynb); [Distillation and compression](../03-training-and-alignment/07_distillation_and_compression.ipynb).
 
 ### Native Sparse Attention (NSA) — sparse attention you can train from the start
 
@@ -108,7 +108,7 @@ flowchart LR
 - **Why it matters:** it established that trainable, hardware-aligned sparse attention can match full attention, and it paved the way for DeepSeek Sparse Attention in V3.2.
 - **Reported results:** matches or beats full attention on general, long-context and reasoning benchmarks. Substantial speed-ups on 64K-token sequences for decoding, forward and backward passes.
 - **Links:** [paper (arXiv 2502.11089)](https://arxiv.org/abs/2502.11089)
-- **Related lessons:** Gen AI › Attention variants and efficiency (planned).
+- **Related lessons:** Gen AI › [Attention variants and efficiency](../02-architectures/06_attention_variants_and_efficiency.ipynb).
 
 ### Open Infra Week — the training and serving plumbing, open-sourced
 
@@ -121,7 +121,7 @@ flowchart LR
   - **3FS:** a distributed file system for AI workloads.
 - **Why it matters:** rare, production-grade open code for the hardest parts of large-scale MoE training and serving. It's useful reading for anyone moving into LLM infrastructure.
 - **Links:** [index repository](https://github.com/deepseek-ai/open-infra-index)
-- **Related lessons:** Gen AI › Inference and serving (planned).
+- **Related lessons:** Gen AI › [Inference and serving](../04-inference-and-serving/01_inference_fundamentals.ipynb).
 
 ### DeepSeek-OCR — compressing long text into images
 
@@ -132,7 +132,7 @@ flowchart LR
 - **Reported results:** about **97 % decoding precision at under 10× compression**, about 60 % at 20×. On OmniDocBench it beats GOT-OCR2.0 with 100 vision tokens, and MinerU2.0 with under 800. It produces 200k+ pages of training data per day on one A100-40G.
 - **Caveats:** this is OCR fidelity, not proof that a language model *reasons* as well over image-compressed context.
 - **Links:** [paper (arXiv 2510.18234)](https://arxiv.org/abs/2510.18234) · [code and weights](https://github.com/deepseek-ai/DeepSeek-OCR)
-- **Related lessons:** Gen AI › Vision-language models (planned).
+- **Related lessons:** Gen AI › [Vision-language models](../09-multimodal-and-world-models/02_vision_language_models.ipynb).
 
 ### DeepSeekMath-V2 — proofs that check themselves
 
@@ -145,7 +145,7 @@ flowchart LR
 - **Why it matters:** it moves reasoning RL from "is the final number right?" towards "is every step right?" — needed for theorem proving and for open problems without answer keys.
 - **Reported results:** gold-level scores on IMO 2025 and CMO 2024, and 118/120 on Putnam 2024 with scaled test-time compute.
 - **Links:** [paper (arXiv 2511.22570)](https://arxiv.org/abs/2511.22570)
-- **Related lessons:** Gen AI › RL for reasoning (planned).
+- **Related lessons:** Gen AI › [RL for reasoning](../03-training-and-alignment/06_rl_for_reasoning.ipynb).
 
 ### DeepSeek-V3.2 — sparse attention in production, plus scaled RL
 
@@ -158,7 +158,7 @@ flowchart LR
 - **Why it matters:** NSA-style ideas moved into a flagship model and its API pricing. The high-compute variant shows how much reasoning performance comes from post-training compute.
 - **Reported results:** comparable to GPT-5 overall. The high-compute **V3.2-Speciale** surpasses GPT-5, is on par with Gemini-3.0-Pro in reasoning, and reaches gold-medal level at IMO 2025 and IOI 2025.
 - **Links:** [paper (arXiv 2512.02556)](https://arxiv.org/abs/2512.02556)
-- **Related lessons:** Gen AI › Attention variants; Agents (planned).
+- **Related lessons:** Gen AI › [Attention variants and efficiency](../02-architectures/06_attention_variants_and_efficiency.ipynb); [Agents](../07-agents/01_what_are_agents.ipynb).
 
 ### mHC — making hyper-connections stable
 
@@ -168,7 +168,7 @@ flowchart LR
 - **Why it matters:** it's a change to the most basic wiring of the transformer — the residual connection — and it ships in DeepSeek-V4.
 - **Reported results:** effective for training at scale, with performance gains and better scalability than unconstrained hyper-connections.
 - **Links:** [paper (arXiv 2512.24880)](https://arxiv.org/abs/2512.24880)
-- **Related lessons:** Gen AI › Modern decoder transformer (planned); Deep learning › Training dynamics (planned).
+- **Related lessons:** Gen AI › [Modern decoder transformer](../02-architectures/01_modern_decoder_transformer.ipynb); Deep learning › [Training dynamics](../../06-deep-learning/06_training_dynamics.ipynb).
 
 ### Engram — conditional memory as a new axis of sparsity
 
@@ -183,11 +183,11 @@ flowchart LR
   - long-context retrieval: Multi-Query NIAH 84.2 → 97.0.
 - **Caveats:** not listed among the DeepSeek-V4 components (the V4 abstract names CSA/HCA, mHC and Muon). Treat it as a research line, not a shipped feature.
 - **Links:** [paper (arXiv 2601.07372)](https://arxiv.org/abs/2601.07372) · [code](https://github.com/deepseek-ai/Engram)
-- **Related lessons:** Gen AI › Mixture of experts; Efficient architectures digest (planned).
+- **Related lessons:** Gen AI › [Mixture of experts](../02-architectures/07_mixture_of_experts.ipynb); [Efficient architectures digest](efficient_architectures.md).
 
 ### DeepSeek-V4 — million-token context made routine
 
-- **Date:** 2026 (preview release) · **Added:** 2026-11-10 · **Last verified:** 2026-11-10
+- **Date:** 2026-04 (preview release; announced 2026-04-24, arXiv 2026-04-26) · **Added:** 2026-11-10 · **Last verified:** 2026-12-11
 - **Problem:** long-horizon agents need very long contexts, and at a million tokens both attention compute and KV-cache memory explode.
 - **Idea, in plain words:**
   - A **hybrid attention** design combining **Compressed Sparse Attention (CSA)** and **Heavily Compressed Attention (HCA)**: compress the past, then attend sparsely or over a much smaller compressed stream.
@@ -199,7 +199,7 @@ flowchart LR
   - At 1M tokens, V4-Pro needs **27 % of the single-token inference FLOPs and 10 % of the KV cache** of DeepSeek-V3.2.
 - **Caveats:** a "preview" release. Several pre-launch articles in early 2026 described different specs — rely on the technical report.
 - **Links:** [paper (arXiv 2606.19348)](https://arxiv.org/abs/2606.19348) · [weights](https://huggingface.co/collections/deepseek-ai/deepseek-v4)
-- **Related lessons:** Gen AI › Positional encodings and long context; Inference fundamentals (planned).
+- **Related lessons:** Gen AI › [Positional encodings and long context](../02-architectures/05_positional_encodings_and_long_context.ipynb); [Inference fundamentals](../04-inference-and-serving/01_inference_fundamentals.ipynb).
 
 ### DeepSeek-V4.1-Flash — KV cache down to under a kilobyte per token
 
@@ -216,7 +216,7 @@ flowchart LR
   - Global KV cache of **890 bytes per token**, about ¼ of V4-Flash's. Persistent cache about ⅛ of V4-Flash's.
   - Pre-trained on 45T multimodal tokens.
 - **Links:** [paper (arXiv 2609.19969)](https://arxiv.org/abs/2609.19969) · [weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
-- **Related lessons:** Gen AI › Quantization; Serving systems (planned).
+- **Related lessons:** Gen AI › [Quantization](../04-inference-and-serving/02_quantization.ipynb); [Serving systems](../04-inference-and-serving/03_serving_systems.ipynb).
 
 ## How to keep this digest current
 
