@@ -34,6 +34,7 @@ def test_style_forces_readable_white_background():
         lambda: viz.tree([3, 9, 20, None, None, 15, 7], highlight=[20]),
         lambda: viz.tree(("f(3)", [("f(2)", ["f(1)", "f(0)"]), "f(1)"]), dim=["f(1)"]),
         lambda: viz.tree([]),
+        lambda: viz.array_frames([3, 1, 2], [{"label": "before"}, {"values": [1, 3, 2], "mark": {0: "#FDE3C8", 1: "#FDE3C8"}, "label": "swap"}]),
         lambda: viz.dp_table([[0, 1, 2], [1, None, None]], row_labels="-a", col_labels="-ab", highlight=[(1, 1)], reads=[(0, 0), (0, 1), (1, 0)]),
         lambda: viz.dp_table([0, 1, float("inf")], path=[(0, 0)]),
     ],
@@ -184,3 +185,8 @@ def test_flowchart_labels_of_a_bent_edge_pair_sit_outside_the_arcs():
     # the down arc bulges left and the up arc right; each label goes on its arc's outer side
     assert pos["down"][0] < -0.45 and pos["up"][0] > 0.45
     plt.close(fig)
+
+
+def test_array_frames_rejects_rows_of_the_wrong_length():
+    with pytest.raises(ValueError, match="expected 3"):
+        viz.array_frames([3, 1, 2], [{"values": [1, 2]}])

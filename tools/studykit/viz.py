@@ -132,6 +132,7 @@ def array_frames(
         ``mark``     {index: colour} extra cell colours
         ``note``     text to the right of the row (e.g. "sum = 9")
         ``label``    text to the left (default "step k")
+        ``values``   this row's values, same length (e.g. after a swap); default the shared ``values``
     """
     n, rows = len(values), len(frames)
     gap = 1.5
@@ -145,7 +146,10 @@ def array_frames(
         window = frame.get("window") or (None, None)
         lo, hi = window
         marks = frame.get("mark", {})
-        for i, v in enumerate(values):
+        row_values = frame.get("values", values)
+        if len(row_values) != n:
+            raise ValueError(f"frame {r + 1}: 'values' has {len(row_values)} items, expected {n}")
+        for i, v in enumerate(row_values):
             fc = "white"
             if lo is not None and lo <= i <= hi:
                 fc = FILL["window"]
@@ -474,6 +478,11 @@ def _tree_from_level_order(values: Sequence[Any]):
     return nodes, 0
 
 
+def _tree_node_w(text: str) -> float:
+    """Width of a tree node in data units: a circle for short labels, else a box sized to the text."""
+    return 0.68 if len(text) <= 3 else 0.13 * len(text) + 0.3
+
+
 def tree(
     root: Any,
     *,
@@ -491,6 +500,8 @@ def tree(
             (a leaf) — any tree, e.g. the calls of ``fib(4)``.
     Nodes whose label is in ``highlight`` are orange; nodes in ``dim`` are grey (pruned branches,
     memo hits). Labels are compared as strings, so ``highlight=[20]`` and ``["20"]`` both work.
+    Siblings get the width their own subtrees need. If ``figsize`` is smaller than the natural
+    size (or a wide tree hits the 16-inch cap), the text shrinks with the drawing.
     """
     hl, dm = {str(x) for x in highlight}, {str(x) for x in dim}
     labels: dict[int, str] = {}
@@ -513,25 +524,72 @@ def tree(
         place(top, 0)
     else:
         counter = iter(range(10**6))
-        leaf_x = iter(range(10**6))
 
         def build(node: Any, depth: int) -> int:
             nid = next(counter)
             label, children = node if isinstance(node, tuple) else (node, [])
             labels[nid] = str(label)
             kids[nid] = [build(c, depth + 1) for c in children]
-            if kids[nid]:
-                xs = [pos[c][0] for c in kids[nid]]
-                pos[nid] = ((min(xs) + max(xs)) / 2, -float(depth))
-            else:
-                pos[nid] = (float(next(leaf_x)), -float(depth))
+            pos[nid] = (0.0, -float(depth))
             return nid
 
-        build(root, 0)
+        top = build(root, 0)
+        gap = 0.3
+        span: dict[int, float] = {}
+
+        def need(nid: int) -> float:  # width a subtree needs: its own box or its children side by side
+            span[nid] = max(_tree_node_w(labels[nid]), sum(need(c) for c in kids[nid]) + gap * max(0, len(kids[nid]) - 1))
+            return span[nid]
+
+        def lay(nid: int, left: float) -> None:
+            children = kids[nid]
+            inner = sum(span[c] for c in children) + gap * max(0, len(children) - 1)
+            x = left + (span[nid] - inner) / 2
+            for c in children:
+                lay(c, x)
+                x += span[c] + gap
+            cx = (pos[children[0]][0] + pos[children[-1]][0]) / 2 if children else left + span[nid] / 2
+            pos[nid] = (cx, pos[nid][1])
+
+        need(top)
+        lay(top, 0.0)
     if not pos:
         fig, ax = _canvas(figsize or (4, 1.5), title)
         ax.text(0.5, 0.5, "(empty tree)", ha="center", va="center", transform=ax.transAxes)
         return fig, ax
+    if isinstance(root, list):  # in-order columns: one column per node, as wide as the widest box
+        sx = max(1.0, max(_tree_node_w(t) for t in labels.values()) + 0.3)
+        pos = {k: (x * sx, y) for k, (x, y) in pos.items()}
+    sy = 1.1
+    pos = {k: (x, y * sy) for k, (x, y) in pos.items()}
+    x_lo = min(pos[k][0] - _tree_node_w(t) / 2 for k, t in labels.items()) - 0.3
+    x_hi = max(pos[k][0] + _tree_node_w(t) / 2 for k, t in labels.items()) + 0.3
+    ys = [p[1] for p in pos.values()]
+    y_lo, y_hi = min(ys) - 0.6, max(ys) + 0.6
+    if figsize is None:
+        figsize = (min(16.0, max(4.0, (x_hi - x_lo) * 0.75 + 1)), max(2.0, (y_hi - y_lo) * 0.75 + 0.8))
+    # 0.75 in per unit is the natural scale; shrink the text with the drawing if the figure is smaller
+    scale = min(1.0, (figsize[0] - 1) / ((x_hi - x_lo) * 0.75), (figsize[1] - 0.8) / ((y_hi - y_lo) * 0.75))
+    font = 9 * max(0.45, scale)
+    fig, ax = _canvas(figsize, title)
+    for nid, children in kids.items():
+        for c in children:
+            ax.plot([pos[nid][0], pos[c][0]], [pos[nid][1], pos[c][1]], color=EDGE, lw=1, zorder=1)
+    for nid, text in labels.items():
+        fc = FILL["orange"] if text in hl else FILL["grey"] if text in dm else FILL["blue"]
+        tc = "#888888" if text in dm and text not in hl else "black"
+        if len(text) <= 3:
+            ax.add_patch(Circle(pos[nid], 0.34, fc=fc, ec=EDGE, lw=1.1, zorder=2))
+        else:
+            w = _tree_node_w(text)
+            x, y = pos[nid]
+            ax.add_patch(FancyBboxPatch((x - w / 2, y - 0.28), w, 0.56, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                        fc=fc, ec=EDGE, lw=1.1, zorder=2))
+        ax.text(*pos[nid], text, ha="center", va="center", fontsize=font, color=tc, zorder=3)
+    ax.set_xlim(x_lo, x_hi)
+    ax.set_ylim(y_lo, y_hi)
+    ax.set_aspect("equal")
+    return fig, ax
     widest = max(len(t) for t in labels.values())
     sx = max(1.0, 0.16 * widest + 0.5)  # horizontal spacing grows with the longest label
     sy = 1.1
