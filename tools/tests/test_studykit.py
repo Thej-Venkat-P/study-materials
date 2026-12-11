@@ -31,6 +31,11 @@ def test_style_forces_readable_white_background():
         lambda: viz.gantt([("P1", 0, 3, "P1"), ("P2", 3, 5), ("P1", 5, 6)]),
         lambda: viz.heap_diagram([1, 3, 2, 7, 4], highlight=[0]),
         lambda: viz.graph([("A", "B", 4), ("B", "C", 1), ("A", "C", 7)], highlight_edges=[("B", "C")]),
+        lambda: viz.tree([3, 9, 20, None, None, 15, 7], highlight=[20]),
+        lambda: viz.tree(("f(3)", [("f(2)", ["f(1)", "f(0)"]), "f(1)"]), dim=["f(1)"]),
+        lambda: viz.tree([]),
+        lambda: viz.dp_table([[0, 1, 2], [1, None, None]], row_labels="-a", col_labels="-ab", highlight=[(1, 1)], reads=[(0, 0), (0, 1), (1, 0)]),
+        lambda: viz.dp_table([0, 1, float("inf")], path=[(0, 0)]),
     ],
 )
 def test_viz_functions_return_a_figure(draw):

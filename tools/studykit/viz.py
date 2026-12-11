@@ -12,6 +12,8 @@ Functions:
     gantt           horizontal bars over time (CPU scheduling, project plans)
     heap_diagram    an array-backed binary heap as a tree plus its array
     graph           a small graph via networkx, with optional highlights
+    tree            a binary tree (LeetCode level order) or a nested recursion tree
+    dp_table        a dynamic-programming table with the cell being filled and its inputs
 """
 
 from __future__ import annotations
@@ -450,4 +452,165 @@ def graph(
     nx.draw_networkx_labels(G, layout, ax=ax, font_size=10)
     if weighted:
         nx.draw_networkx_edge_labels(G, layout, edge_labels=nx.get_edge_attributes(G, "weight"), ax=ax, font_size=8)
+    return fig, ax
+
+
+# --------------------------------------------------------------------------- trees
+def _tree_from_level_order(values: Sequence[Any]):
+    """LeetCode level order ([3, 9, 20, None, None, 15, 7]) → {id: (label, left_id, right_id)}."""
+    if not values or values[0] is None:
+        return {}, None
+    nodes: dict[int, list[Any]] = {0: [values[0], None, None]}
+    queue, i, next_id = [0], 1, 1
+    while queue and i < len(values):
+        parent = queue.pop(0)
+        for side in (1, 2):
+            if i < len(values) and values[i] is not None:
+                nodes[next_id] = [values[i], None, None]
+                nodes[parent][side] = next_id
+                queue.append(next_id)
+                next_id += 1
+            i += 1
+    return nodes, 0
+
+
+def tree(
+    root: Any,
+    *,
+    highlight: Sequence[Any] = (),
+    dim: Sequence[Any] = (),
+    title: str | None = None,
+    figsize: tuple[float, float] | None = None,
+):
+    """Draw a rooted tree: a binary tree in LeetCode level order, or a nested recursion tree.
+
+    ``root`` is either
+        a list in LeetCode level order, ``[3, 9, 20, None, None, 15, 7]`` — a binary tree; a lone
+            child is drawn on its own side (x = in-order position), or
+        a nested node ``(label, [child, ...])`` where a child is another node or a bare label
+            (a leaf) — any tree, e.g. the calls of ``fib(4)``.
+    Nodes whose label is in ``highlight`` are orange; nodes in ``dim`` are grey (pruned branches,
+    memo hits). Labels are compared as strings, so ``highlight=[20]`` and ``["20"]`` both work.
+    """
+    hl, dm = {str(x) for x in highlight}, {str(x) for x in dim}
+    labels: dict[int, str] = {}
+    kids: dict[int, list[int]] = {}
+    pos: dict[int, tuple[float, float]] = {}
+    if isinstance(root, list):
+        nodes, top = _tree_from_level_order(root)
+        order = iter(range(len(nodes)))
+
+        def place(nid: int | None, depth: int) -> None:
+            if nid is None:
+                return
+            label, left, right = nodes[nid]
+            place(left, depth + 1)
+            labels[nid] = str(label)
+            kids[nid] = [c for c in (left, right) if c is not None]
+            pos[nid] = (float(next(order)), -float(depth))
+            place(right, depth + 1)
+
+        place(top, 0)
+    else:
+        counter = iter(range(10**6))
+        leaf_x = iter(range(10**6))
+
+        def build(node: Any, depth: int) -> int:
+            nid = next(counter)
+            label, children = node if isinstance(node, tuple) else (node, [])
+            labels[nid] = str(label)
+            kids[nid] = [build(c, depth + 1) for c in children]
+            if kids[nid]:
+                xs = [pos[c][0] for c in kids[nid]]
+                pos[nid] = ((min(xs) + max(xs)) / 2, -float(depth))
+            else:
+                pos[nid] = (float(next(leaf_x)), -float(depth))
+            return nid
+
+        build(root, 0)
+    if not pos:
+        fig, ax = _canvas(figsize or (4, 1.5), title)
+        ax.text(0.5, 0.5, "(empty tree)", ha="center", va="center", transform=ax.transAxes)
+        return fig, ax
+    widest = max(len(t) for t in labels.values())
+    sx = max(1.0, 0.16 * widest + 0.5)  # horizontal spacing grows with the longest label
+    sy = 1.1
+    pos = {k: (x * sx, y * sy) for k, (x, y) in pos.items()}
+    xs, ys = [p[0] for p in pos.values()], [p[1] for p in pos.values()]
+    if figsize is None:
+        figsize = (min(16.0, max(4.0, (max(xs) - min(xs)) * 0.75 + 2)), max(2.0, (max(ys) - min(ys)) * 0.75 + 1.6))
+    fig, ax = _canvas(figsize, title)
+    for nid, children in kids.items():
+        for c in children:
+            ax.plot([pos[nid][0], pos[c][0]], [pos[nid][1], pos[c][1]], color=EDGE, lw=1, zorder=1)
+    for nid, text in labels.items():
+        fc = FILL["orange"] if text in hl else FILL["grey"] if text in dm else FILL["blue"]
+        tc = "#888888" if text in dm and text not in hl else "black"
+        if len(text) <= 3:
+            ax.add_patch(Circle(pos[nid], 0.34, fc=fc, ec=EDGE, lw=1.1, zorder=2))
+        else:
+            w = 0.13 * len(text) + 0.3
+            x, y = pos[nid]
+            ax.add_patch(FancyBboxPatch((x - w / 2, y - 0.28), w, 0.56, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                        fc=fc, ec=EDGE, lw=1.1, zorder=2))
+        ax.text(*pos[nid], text, ha="center", va="center", fontsize=9, color=tc, zorder=3)
+    pad = 0.13 * widest / 2 + 0.6
+    ax.set_xlim(min(xs) - pad, max(xs) + pad)
+    ax.set_ylim(min(ys) - 0.6, max(ys) + 0.6)
+    ax.set_aspect("equal")
+    return fig, ax
+
+
+# --------------------------------------------------------------------------- DP tables
+def dp_table(
+    grid: Sequence[Any],
+    *,
+    row_labels: Sequence[Any] | None = None,
+    col_labels: Sequence[Any] | None = None,
+    highlight: Sequence[tuple[int, int]] = (),
+    reads: Sequence[tuple[int, int]] = (),
+    path: Sequence[tuple[int, int]] = (),
+    title: str | None = None,
+    figsize: tuple[float, float] | None = None,
+):
+    """Draw a dynamic-programming table (2-D list, or a 1-D list drawn as one row).
+
+    ``None`` cells are drawn empty (not computed yet). Cells are ``(row, col)``:
+        ``highlight`` orange — the cell being filled,
+        ``reads``     blue, with an arrow into each highlighted cell — the cells its formula uses,
+        ``path``      green — a traceback path (e.g. the LCS or the edit script).
+    """
+    rows = [list(r) for r in grid] if grid and isinstance(grid[0], (list, tuple)) else [list(grid)]
+    n_r, n_c = len(rows), max((len(r) for r in rows), default=0)
+    cell = 0.8
+    if figsize is None:
+        figsize = (max(4.0, n_c * cell * 0.9 + 2.2), max(1.6, n_r * cell * 0.9 + 1.4))
+    fig, ax = _canvas(figsize, title)
+    hl, rd, pt = set(map(tuple, highlight)), set(map(tuple, reads)), set(map(tuple, path))
+
+    def centre(r: int, c: int) -> tuple[float, float]:
+        return c * cell + cell / 2, -r * cell + cell / 2
+
+    for r, row in enumerate(rows):
+        for c, v in enumerate(row):
+            fc = (FILL["orange"] if (r, c) in hl else FILL["blue"] if (r, c) in rd
+                  else FILL["green"] if (r, c) in pt else "white")
+            ax.add_patch(Rectangle((c * cell, -r * cell), cell, cell, fc=fc, ec=EDGE, lw=1))
+            if v is not None:
+                text = "∞" if v == math.inf else "-∞" if v == -math.inf else _fmt(v)
+                ax.text(*centre(r, c), text, ha="center", va="center", fontsize=9)
+    for c, lab in enumerate(col_labels or []):
+        ax.text(c * cell + cell / 2, cell + 0.12, str(lab), ha="center", va="bottom", fontsize=9, color="#555555")
+    for r, lab in enumerate(row_labels or []):
+        ax.text(-0.15, -r * cell + cell / 2, str(lab), ha="right", va="center", fontsize=9, color="#555555")
+    for src in rd:
+        for dst in hl:
+            # an arrow along a row or column that skips cells would cross their numbers: bend it
+            skips = (src[0] == dst[0] and abs(src[1] - dst[1]) > 1) or (src[1] == dst[1] and abs(src[0] - dst[0]) > 1)
+            ax.add_patch(FancyArrowPatch(centre(*src), centre(*dst), arrowstyle="-|>", mutation_scale=10,
+                                         connectionstyle=f"arc3,rad={-0.45 if skips else 0}",
+                                         color=PALETTE["blue"], lw=1.2, shrinkA=9, shrinkB=9, zorder=4))
+    ax.set_xlim(-1.0, n_c * cell + 0.3)
+    ax.set_ylim(-(n_r - 1) * cell - 0.3, cell + 0.6)
+    ax.set_aspect("equal")
     return fig, ax
