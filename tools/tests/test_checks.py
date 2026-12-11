@@ -281,3 +281,20 @@ def test_ship_flags_placeholder_prose_but_not_code(tmp_path):
     md = tmp_path / "y.md"
     md.write_text("# Title\nA lorem ipsum junk document and a tbd lowercase word are fine.\n")
     assert ship.placeholder_text(md) == []
+
+
+def test_link_cache_does_not_reuse_api_errors():
+    import datetime as dt
+
+    import check_links
+
+    chk = check_links.Checker(refresh=False, max_age_days=30)
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    chk.cache = {
+        "arxiv:1706.03762": {"status": "UNVERIFIED", "detail": "arXiv API error: timeout", "checked": now},
+        "arxiv:2010.11929": {"status": "OK", "detail": "An Image is Worth 16x16 Words", "checked": now},
+        "url:https://blocked.example": {"status": "UNVERIFIED", "detail": "HTTP 403", "checked": now},
+    }
+    assert chk._fresh("arxiv:1706.03762") is None  # asked again on the next run
+    assert chk._fresh("arxiv:2010.11929")["status"] == "OK"
+    assert chk._fresh("url:https://blocked.example")["status"] == "UNVERIFIED"  # bot-blocked sites stay cached

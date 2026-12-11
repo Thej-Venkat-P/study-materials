@@ -92,6 +92,8 @@ class Checker:
         hit = self.cache.get(key)
         if not hit or self.refresh:
             return None
+        if hit.get("status") == "UNVERIFIED" and key.startswith(("arxiv:", "leetcode:")):
+            return None  # an API error or timeout is transient: ask again instead of reusing it for 30 days
         if dt.datetime.now() - dt.datetime.fromisoformat(hit["checked"]) > self.max_age:
             return None
         return hit
@@ -119,7 +121,7 @@ class Checker:
                     r = self.session.get(
                         "https://export.arxiv.org/api/query",
                         params={"id_list": ",".join(batch), "max_results": len(batch)},
-                        timeout=30,
+                        timeout=60,  # the API sometimes takes 15–30 s for one batch
                     )
                     r.raise_for_status()
                     error = None
