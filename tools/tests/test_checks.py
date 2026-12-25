@@ -298,3 +298,16 @@ def test_link_cache_does_not_reuse_api_errors():
     assert chk._fresh("arxiv:1706.03762") is None  # asked again on the next run
     assert chk._fresh("arxiv:2010.11929")["status"] == "OK"
     assert chk._fresh("url:https://blocked.example")["status"] == "UNVERIFIED"  # bot-blocked sites stay cached
+
+
+def test_ship_flags_failed_self_checks_but_not_unattempted_ones(tmp_path):
+    import ship
+
+    nb = nbformat.v4.new_notebook()
+    for text in ("✓ LC 1: all 4 checks passed.\n", "… two_sum: not attempted yet\n", "✗ LC 79: 4/5 checks passed.\n"):
+        cell = nbformat.v4.new_code_cell("print('a ✗ in the source is fine')")
+        cell.outputs = [nbformat.v4.new_output("stream", name="stdout", text=text)]
+        nb.cells.append(cell)
+    path = tmp_path / "01_x.ipynb"
+    nbformat.write(nb, path)
+    assert ship.failed_checks(path) == ["✗ LC 79: 4/5 checks passed."]

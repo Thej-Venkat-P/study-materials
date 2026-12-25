@@ -9,6 +9,7 @@
 Steps, stopping at the first one that fails:
   1. build      percent draft → notebook (only when a draft is given)
   2. run        execute top to bottom and save the outputs      (notebooks; run_notebooks.py)
+                no self-check may print ✗ in the saved outputs
   3. solutions  every hidden solution must pass its check       (notebooks; check_solutions.py)
   4. rust       fmt, clippy, build, examples, solution tests    (lessons under 09-rust; check_rust.py)
   5. privacy    no home directory or login name saved in the lesson
@@ -123,6 +124,14 @@ def silent_error_cells(lesson: Path) -> list[int]:
     return bad
 
 
+def failed_checks(lesson: Path) -> list[str]:
+    """Self-check lines that failed ("✗ …") in the saved outputs. An unsolved exercise prints "…", so a
+    "✗" means a worked example or its test case is wrong."""
+    nb = nbformat.read(lesson, as_version=4)
+    texts = [out.get("text", "") for cell in nb.cells if cell.cell_type == "code" for out in cell.get("outputs", [])]
+    return [line for text in texts for line in text.splitlines() if line.startswith("✗")]
+
+
 PLACEHOLDER = re.compile(r"\b(TBD|FIXME)\b")  # case-sensitive: words a draft leaves for later
 
 
@@ -194,6 +203,10 @@ def main() -> int:
         if silent:
             print(f"── error cells\nFAIL  code cell(s) {silent} are tagged raises-exception but raised nothing — "
                   "fix the demo (or remove the tag).")
+            return 1
+        failed = failed_checks(lesson)
+        if failed:
+            print(f"── self-checks\nFAIL  {len(failed)} check(s) fail in the saved outputs, e.g. {failed[0]!r} — fix the example or its test case.")
             return 1
         if not step("solutions", "tools/check_solutions.py", rel):
             return 1
