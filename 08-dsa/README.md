@@ -12,7 +12,7 @@ Data structures and algorithms as a small set of reusable **patterns**. Each les
 ## Map of the track
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Foundations: how to practise, complexity"] --> B["Arrays and scans: prefix sums, hashing, two pointers, sliding window, binary search, sorting"]
     B --> C["Linear structures: linked lists, stacks, queues, monotonic structures"]
     C --> D["Recursion and trees: backtracking, trees, BSTs, heaps, tries"]

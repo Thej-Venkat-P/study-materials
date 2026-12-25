@@ -46,7 +46,7 @@ Every later lesson in this track teaches one family of patterns, with a visual s
 | **E**valuate | How good is it? | Time and space complexity, trade-offs, what you would improve |
 
 ```mermaid
-flowchart LR
+flowchart TD
     U["Understand: restate, examples, edge cases"] --> M["Match: which pattern?"]
     M --> P["Plan: pseudocode and target complexity"]
     P --> I["Implement: code the plan"]
