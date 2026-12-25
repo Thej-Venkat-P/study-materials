@@ -15,7 +15,7 @@ A self-contained course for revising and learning from the ground up: Python, co
 | 05 | [Machine learning](05-machine-learning/README.md) | Models from scratch and with scikit-learn, evaluation, tuning, MLOps, ML system design | **ready** (29 lessons + interview bank) |
 | 06 | [Deep learning](06-deep-learning/README.md) | Backprop from scratch, PyTorch, CNNs, RNNs, attention, transformers, VAEs, GANs | **ready** (19 lessons + interview bank) |
 | 07 | [Generative AI](07-gen-ai/README.md) | LLMs, BERT/GPT/MoE, training and alignment, inference, RAG, agents, image generation, multimodal, dated frontier log | **ready** (55 lessons + interview bank + 9 frontier digests) |
-| 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and LeetCode practice lists | pilot lesson ready |
+| 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and Python templates, 296 tracked LeetCode problems (NeetCode 150, Blind 75, Grind 75), the same patterns in Rust | **ready** (25 lessons + interview bank + problem tracker) |
 | 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | **ready** (43 lessons + 3 projects) |
 | 10 | [System design](10-system-design/README.md) | Building blocks, 14 case studies, assignments | pilot lesson ready |
 | 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
