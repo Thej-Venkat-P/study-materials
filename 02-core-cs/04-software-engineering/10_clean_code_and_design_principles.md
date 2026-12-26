@@ -269,7 +269,7 @@ unknown model kind: 'median'; choose from ['max', 'mean']
 
 ### Observer: tell whoever is interested
 
-**Problem:** when something happens (a model finishes training), several unrelated parts must react (save to a registry, send an alert), and the source should not know them. **Solution:** subscribers register callbacks for named events; the source *publishes*. This is the idea behind event systems, GUI callbacks and message queues (system design track).
+**Problem:** when something happens (a model finishes training), several unrelated parts must react (save to a registry, send an alert), and the source should not know them. **Solution:** subscribers register callbacks for named events; the source *publishes*. This is the idea behind event systems, GUI callbacks and [message queues](../../10-system-design/01-fundamentals/09_message_queues_and_streaming.md) (system design track).
 
 ```python
 class EventBus:

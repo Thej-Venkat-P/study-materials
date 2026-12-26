@@ -406,7 +406,7 @@ Computing `AVG(rating)` and `COUNT(*)` per page view is a heavy aggregate repeat
 - Add `review_count` and `rating_sum` columns on `products` (a running sum avoids recomputing; the average is `rating_sum / review_count`).
 - Update them **in the same transaction** that inserts, edits or deletes a review (or via a trigger), so they cannot drift.
 - Add a periodic job that recomputes them from `reviews` and fixes any discrepancy.
-- Alternatively cache the figures (lesson 04 of the system design track) with a short TTL if slight staleness is acceptable.
+- Alternatively cache the figures ([caching lesson](../../10-system-design/01-fundamentals/04_caching.md) of the system design track) with a short TTL if slight staleness is acceptable.
 
 Trade-off: five extra writes per second and a little extra code, in exchange for a constant-time page read.
 </details>

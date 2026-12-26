@@ -231,7 +231,7 @@ Consequences for cloud design:
 - **Co-locate** a service with its database in the same region (and ideally the same zone for latency-critical paths), but keep replicas in other zones for availability.
 - **Move data to the user** with CDNs and regional replicas, or move compute to the data: sending a 1 TB dataset over a 1 Gbit/s link takes over two hours; processing it where it lives is cheaper.
 - **Egress costs money.** Traffic between zones, between regions and out to the internet is typically billed per gigabyte (as of November 2026 pricing differs by provider and region; check the price list), while traffic inside a zone is often free. Chatty cross-zone designs can cost more than the servers.
-- **Tail latency.** A request that fans out to 100 backends is as slow as its slowest one, so the 99th percentile of each part matters (this is a core idea in the system-design track, `10-system-design`).
+- **Tail latency.** A request that fans out to 100 backends is as slow as its slowest one, so the 99th percentile of each part matters (this is a core idea of the system design track, see [observability](../../10-system-design/01-fundamentals/13_observability.md)).
 - **Bandwidth is not latency** (lesson 01): a bigger link does not shorten a round trip.
 
 ## Visualize it

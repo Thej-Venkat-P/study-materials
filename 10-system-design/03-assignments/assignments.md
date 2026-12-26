@@ -1,6 +1,6 @@
 # System design assignments
 
-updated: 2026-11-10 · One assignment per fundamentals lesson and case study, added as the lessons are written.
+updated: 2026-12-26 · One assignment for each of the 19 fundamentals lessons (SD-00 to SD-18), and eight full design problems that combine several lessons (DP-01 to DP-08).
 
 ## How to use these
 
@@ -10,97 +10,43 @@ updated: 2026-11-10 · One assignment per fundamentals lesson and case study, ad
 4. **Stuck?** Open one **hint** at a time.
 5. **Compare** with the **reference outline**. There are many good designs: check that you covered the same *concerns*, not that you made the same choices.
 
-## SD-04 · Caching for a product catalogue
+## Lesson assignments
 
-**Lesson:** [04 — Caching](../01-fundamentals/04_caching.md) · **Lab:** [caching lab](../01-fundamentals/04_caching_lab.ipynb) · ~45 min · Level: Core
+Do each one right after its lesson. The scenario is always a new one, so the lesson's own example doesn't give the answer away.
 
-**Prompt.** An online shop has 10 million products. Product pages receive **50,000 reads per second** at peak, and there are about **200 product updates per second** (mostly price and stock changes). Each page needs:
-- the product's details (name, description, image URLs — about 2 KB);
-- its price;
-- an "in stock" indicator.
+| # | Assignment | Practises | Time | Level |
+|---|---|---|---|---|
+| SD-00 | [Run the framework on a meeting-room booking service](SD-00_how_to_approach_system_design.md) | [00 — How to approach system design](../01-fundamentals/00_how_to_approach_system_design.md) | 60 min | Core |
+| SD-01 | [Size a platform for smart electricity meters](SD-01_estimation_and_latency_numbers.md) | [01 — Estimation and latency numbers](../01-fundamentals/01_estimation_and_latency_numbers.md) | 45 min | Core |
+| SD-02 | [Keep an exam-results portal alive on results day](SD-02_scalability_availability_reliability.md) | [02 — Scalability, availability and reliability](../01-fundamentals/02_scalability_availability_reliability.md) | 45 min | Core |
+| SD-03 | [Design the front door of a telemedicine platform](SD-03_load_balancing_and_proxies.md) | [03 — Load balancing and proxies](../01-fundamentals/03_load_balancing_and_proxies.md) | 45 min | Core |
+| SD-04 | [Caching for a product catalogue](SD-04_caching.md) | [04 — Caching](../01-fundamentals/04_caching.md) | 45 min | Core |
+| SD-05 | [Shipping a game update to five million players](SD-05_cdn_and_edge.md) | [05 — CDN and edge](../01-fundamentals/05_cdn_and_edge.md) | 45 min | Core |
+| SD-06 | [Choosing the data stores for a parcel service](SD-06_databases_in_system_design.md) | [06 — Databases in system design](../01-fundamentals/06_databases_in_system_design.md) | 45 min | Core |
+| SD-07 | [Partitioning the activity data of 30 million fitness bands](SD-07_replication_partitioning_consistent_hashing.md) | [07 — Replication, partitioning and consistent hashing](../01-fundamentals/07_replication_partitioning_consistent_hashing.md) | 50 min | Core |
+| SD-08 | [Gift cards in three regions](SD-08_consistency_cap_and_consensus.md) | [08 — Consistency, CAP and consensus](../01-fundamentals/08_consistency_cap_and_consensus.md) | 50 min | Core |
+| SD-09 | [Delivering hospital lab results to six systems](SD-09_message_queues_and_streaming.md) | [09 — Message queues and streaming](../01-fundamentals/09_message_queues_and_streaming.md) | 60 min | Core |
+| SD-10 | [A public booking API for car parks](SD-10_api_design.md) | [10 — API design](../01-fundamentals/10_api_design.md) | 60 min | Core |
+| SD-11 | [Fair limits for a weather-data API](SD-11_rate_limiting.md) | [11 — Rate limiting](../01-fundamentals/11_rate_limiting.md) | 45 min | Core |
+| SD-12 | [Comparing flight prices with 20 slow partners](SD-12_resilience_patterns.md) | [12 — Resilience patterns](../01-fundamentals/12_resilience_patterns.md) | 60 min | Core |
+| SD-13 | [Watching the login path of an online bank](SD-13_observability.md) | [13 — Observability](../01-fundamentals/13_observability.md) | 50 min | Core |
+| SD-14 | [Sharing documents between companies without leaking one](SD-14_security_fundamentals.md) | [14 — Security fundamentals](../01-fundamentals/14_security_fundamentals.md) | 60 min | Core |
+| SD-15 | [One data platform for a supermarket chain](SD-15_storage_and_data_platforms.md) | [15 — Storage and data platforms](../01-fundamentals/15_storage_and_data_platforms.md) | 60 min | Core |
+| SD-16 | [A live readership dashboard for a news site](SD-16_batch_and_stream_processing.md) | [16 — Batch and stream processing](../01-fundamentals/16_batch_and_stream_processing.md) | 60 min | Stretch |
+| SD-17 | [Search on a job-ads site](SD-17_search_systems.md) | [17 — Search systems](../01-fundamentals/17_search_systems.md) | 45 min | Stretch |
+| SD-18 | [Splitting the monolith of a travel-booking site](SD-18_microservices_and_architecture_patterns.md) | [18 — Microservices and architecture patterns](../01-fundamentals/18_microservices_and_architecture_patterns.md) | 60 min | Core |
 
-Targets:
-- **Latency:** page data p99 under 50 ms; a database query takes up to 30 ms at p99.
-- **Freshness:** prices shown may be at most **60 seconds** old, and the stock indicator at most **5 seconds** old.
-- **Checkout:** stock must be **exact**.
+## Design problems
 
-**Deliver:**
-- what you cache, and where;
-- the read and write paths;
-- how each field stays fresh enough;
-- sizing;
-- what happens when the cache is cold, slow or down;
-- what you would monitor.
+These are complete interview questions without a lesson of their own. Start them when you have read the fundamentals and a few [case studies](../README.md#02-case-studies). The [interview bank](../interview.md#mock-interview-plan) puts six of them into a mock-interview plan with interruptions and a scoring sheet.
 
-**Rubric — a strong answer:**
-
-- [ ] Restates the requirements with numbers: a 250:1 read:write ratio, freshness per field, exact stock at checkout.
-- [ ] Estimates cache memory (10 M × 2 KB ≈ 20 GB in total, much smaller for the hot set) and the database load at the expected hit ratio.
-- [ ] Serves images and static assets from a CDN, product data from a distributed cache, and considers an in-process cache for the hottest products.
-- [ ] Uses cache-aside reads with TTLs chosen **per field** — long for details, ≤ 60 s for price, ≤ 5 s (or not cached) for stock.
-- [ ] Invalidates on write (update the database, then delete the key) — ideally driven by change events — with the TTL as a safety net.
-- [ ] Reads stock from the source of truth at checkout (an atomic reservation), never from the cache.
-- [ ] Handles the stampede, hot-key, penetration, avalanche and cold-start cases.
-- [ ] Explains the behaviour when the cache fails (fallback with load shedding or a circuit breaker), and names the metrics: hit ratio, evictions, latency, database QPS.
-
-**Hints**
-
-<details><summary>Hint 1</summary>
-
-Split the page data by how fresh it must be. Details, price and stock have very different requirements — they don't need the same TTL, or even the same cache entry.
-</details>
-
-<details><summary>Hint 2</summary>
-
-Work out the database load at 90 % and at 99 % hit ratio: 50,000 × 0.10 = 5,000 queries/s versus 500. Which one can a single database handle comfortably — and what happens during a cold start?
-</details>
-
-<details><summary>Hint 3</summary>
-
-200 updates per second is tiny next to 50,000 reads — but who tells the cache that a price changed? Think about the write path, and about a stream of database change events.
-</details>
-
-**Reference outline**
-
-<details><summary>Reference outline (open after your attempt)</summary>
-
-1. **Requirements.**
-   - 50k reads/s and 200 writes/s.
-   - Details can be hours stale, price ≤ 60 s, stock ≤ 5 s on the page.
-   - Checkout needs exact stock.
-2. **Layers.**
-   - A CDN serves images, JS/CSS and — for anonymous users — optionally a short-TTL rendered page.
-   - A Redis (or Memcached) cluster holds product data, split by volatility: `product:{id}` (details and price, TTL 60 s) and `stock:{id}` (TTL 5 s). A stock change then doesn't evict the whole product, and the app fetches both with one `MGET` or a pipeline.
-   - A tiny in-process LRU (1–2 s TTL) on each app server absorbs the hottest products.
-3. **Sizing.**
-   - 20 GB holds everything; the hot 20 % is about 4 GB, and stock flags add about 0.5 GB.
-   - A three-shard cluster with replicas gives memory headroom and failover.
-   - Expect a 90–98 % hit ratio, i.e. 1,000–5,000 database reads/s. Size the database (with read replicas) for the 5,000 plus cold-start bursts.
-4. **Read path.** Cache-aside: on a miss, read the database (a replica is fine for details and price), then `SET` with the TTL plus ±10 % jitter.
-5. **Write path.**
-   - Writes go to the primary database.
-   - A change-data-capture stream (for example Debezium → Kafka) feeds a consumer that deletes `product:{id}` or `stock:{id}`. TTLs catch anything missed.
-   - For bulk catalogue imports, use versioned keys or a staged warm-up.
-6. **Checkout.** Reserve stock atomically in the database or an inventory service: `UPDATE … SET stock = stock - 1 WHERE id = ? AND stock > 0`. Never decide from the cache.
-7. **Failure modes.**
-   - **Stampede on a hot product:** a single-flight lock, and serve the stale copy meanwhile.
-   - **Hot keys:** the local cache, plus key replicas.
-   - **Penetration (unknown IDs):** cache "not found" for about 30 s and validate IDs.
-   - **Avalanche:** TTL jitter.
-   - **Cold start:** pre-warm the top-N products from analytics before shifting traffic.
-8. **Cache outage.** The database can't take 50k reads/s. Put a circuit breaker and rate limiting on the fallback path, and degrade gracefully (e.g. hide the stock badge) instead of failing pages.
-9. **Monitoring.**
-   - Hit ratio per key type, evictions, memory, p99 latency, database QPS.
-   - Periodic sampling that compares cached values with the database, to measure real staleness.
-
-Main trade-offs to mention:
-- separate keys vs one object (fewer bytes invalidated vs an extra lookup);
-- CDC-driven invalidation vs application-level deletes (more robust vs simpler);
-- serving stale data during a rebuild vs making users wait.
-</details>
-
-**More practice:**
-
-- [System Design Primer — interview questions with solutions](https://github.com/donnemartin/system-design-primer#system-design-interview-questions-with-solutions) — several designs lean heavily on caching (Pastebin, Twitter timeline, web crawler).
-- [InfoQ — Building a global caching system at Netflix](https://www.infoq.com/articles/netflix-global-cache/) — how Netflix's EVCache replicates cached data across regions.
-- [Scaling Memcache at Facebook (NSDI '13)](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala) — the leases and invalidation pipeline behind a huge read-heavy system.
+| # | Problem | Combines lessons | Time | Difficulty |
+|---|---|---|---|---|
+| DP-01 | [Pastebin: text that disappears on time](DP-01_pastebin.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [05](../01-fundamentals/05_cdn_and_edge.md), [06](../01-fundamentals/06_databases_in_system_design.md), [14](../01-fundamentals/14_security_fundamentals.md), [15](../01-fundamentals/15_storage_and_data_platforms.md) | 45 min | easier |
+| DP-02 | [Photo sharing: heavy pictures, light feeds and honest counters](DP-02_photo_sharing_instagram.md) | [04](../01-fundamentals/04_caching.md), [05](../01-fundamentals/05_cdn_and_edge.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [15](../01-fundamentals/15_storage_and_data_platforms.md) | 60 min | medium |
+| DP-03 | [File sync: the same folder on every device, and nobody's work lost](DP-03_file_sync_dropbox.md) | [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [10](../01-fundamentals/10_api_design.md), [14](../01-fundamentals/14_security_fundamentals.md), [15](../01-fundamentals/15_storage_and_data_platforms.md) | 60 min | hard |
+| DP-04 | [Collaborative editor: a hundred people typing into one text](DP-04_collaborative_editor_google_docs.md) | [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [12](../01-fundamentals/12_resilience_patterns.md) | 60 min | hard |
+| DP-05 | [Ticket booking (Ticketmaster)](DP-05_ticket_booking_ticketmaster.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [05](../01-fundamentals/05_cdn_and_edge.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [10](../01-fundamentals/10_api_design.md), [12](../01-fundamentals/12_resilience_patterns.md) | 60 min | medium |
+| DP-06 | [Game leaderboard](DP-06_game_leaderboard.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [16](../01-fundamentals/16_batch_and_stream_processing.md) | 50 min | medium |
+| DP-07 | [Metrics and logging system](DP-07_metrics_and_logging_system.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [13](../01-fundamentals/13_observability.md), [15](../01-fundamentals/15_storage_and_data_platforms.md), [17](../01-fundamentals/17_search_systems.md) | 60 min | hard |
+| DP-08 | [Food delivery](DP-08_food_delivery.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [10](../01-fundamentals/10_api_design.md) | 60 min | medium |

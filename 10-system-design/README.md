@@ -1,11 +1,46 @@
 # 10 · System design
 
-> **Status: being rebuilt.** Lessons marked *planned* aren't written yet. Progress is tracked in the [root README](../README.md), and every lesson follows the [lesson format](../README.md#how-lessons-work).
+> **Status: complete (2026-12-26).** All 19 fundamentals lessons (six with a lab), 14 case studies, 27 assignments and the interview bank (52 questions) are written and checked. Every lesson follows the [lesson format](../README.md#how-lessons-work); the labs run offline in seconds.
 
-A repeatable interview method, the building blocks (with simulations that make the numbers tangible), 14 end-to-end case studies, and assignments with rubrics and reference links.
+System design is the skill of turning a vague wish ("build something like WhatsApp") into a structure of servers, data stores and queues that you can defend with numbers. This track teaches a method that works for every question, the building blocks with their prices and limits, and 14 systems designed from the first question to the trade-offs. The assignments let you do the same on your own, and score yourself.
 
-**Prerequisites:** [Databases](../02-core-cs/01-databases/README.md) and [networking](../02-core-cs/03-networking/README.md).
-**Format:** Markdown with mermaid diagrams, plus notebook labs for estimation, caching, hashing, rate limiting and latency.
+**Prerequisites:** [Databases](../02-core-cs/01-databases/README.md) and [networking](../02-core-cs/03-networking/README.md). For case study 08 also [tries](../08-dsa/17_tries.ipynb), for 13 the [machine learning track](../05-machine-learning/README.md), for 14 the [Gen AI track](../07-gen-ai/README.md).
+**Format:** Markdown with mermaid diagrams, plus notebook labs for estimation, caching, consistent hashing, rate limiting, retries and tail latency.
+
+**Start here:** [How to approach system design](01-fundamentals/00_how_to_approach_system_design.md), then the fundamentals in order. After each lesson, do [its assignment](03-assignments/assignments.md) with a timer. Mix in the case studies as in the plan below, and always try the problem yourself **before** you read the solution.
+
+## Map of the track
+
+```mermaid
+flowchart TD
+    A["Method: seven steps,<br/>estimates (00, 01)"] --> B["Grow: scaling,<br/>load balancing, caching,<br/>CDN (02–05)"]
+    B --> C["Data: databases,<br/>partitioning,<br/>consistency (06–08)"]
+    B --> D["Connect: queues,<br/>API design (09, 10)"]
+    C --> E["Survive: rate limits,<br/>resilience, observability,<br/>security (11–14)"]
+    D --> E
+    E --> F["Larger parts: storage,<br/>streams, search,<br/>microservices (15–18)"]
+    F --> G["14 case studies"]
+    G --> H["8 design problems<br/>and mock interviews"]
+```
+
+*Reading the diagram:* the numbers are the lessons. Each block is a group of tools that solves one kind of problem. You don't have to wait for the end of the chain: the first case study fits right after lesson 04.
+
+## Study plan: 6 weeks at 11–13 hours a week
+
+| Week | Lessons, each with its assignment | Case studies and problems |
+|---|---|---|
+| 1 | 00–04: method, estimates, scaling, load balancing, caching | 01 URL shortener |
+| 2 | 05–08: CDN, databases, partitioning, consistency | 03 Key–value store |
+| 3 | 09–12: queues, API design, rate limiting, resilience | 02 Rate limiter, 04 News feed |
+| 4 | 13–15 and 18: observability, security, storage, microservices | 05 Chat, 06 Notifications |
+| 5 | 16–17 (stretch): streams, search | 07 Video, 10 Ride sharing, 11 Payments; [mock interviews](interview.md#mock-interview-plan) 1 and 2 |
+| 6 | review with the [interview bank](interview.md) | 08 Autocomplete, 09 Crawler, 13 Recommendations, 14 LLM platform; mocks 3 and 4 |
+
+Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two hardest problems ([DP-03 File sync](03-assignments/DP-03_file_sync_dropbox.md) and [DP-04 Collaborative editor](03-assignments/DP-04_collaborative_editor_google_docs.md)), and case study 12 (stretch).
+
+**Only three weeks, about 8 hours each?** Read lessons 00, 01, 02, 04, 06, 07, 08, 09, 10 and 11, work through case studies 01, 02, 04, 10 and 11, and do mocks 1, 2 and 4. From the other lessons, read the recap and the interview corner.
+
+**Which block for which problem?** The interview bank has a [decision tree](interview.md#what-is-overloaded-and-what-helps) that starts from the symptom, and a page of [numbers to know by heart](interview.md#numbers-to-know-by-heart).
 
 ## Curriculum
 
@@ -13,58 +48,59 @@ A repeatable interview method, the building blocks (with simulations that make t
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 00 | How to approach system design | Core | markdown | framework; what interviewers assess; time management; communication | planned |
-| 01 | Estimation and latency numbers | Core | markdown + lab | powers of two; latency numbers; QPS/storage/bandwidth; peak vs average | planned |
-| 02 | Scalability availability reliability | Core | markdown | vertical vs horizontal; statelessness; availability math (series/parallel); SLI/SLO/SLA; redundancy | planned |
-| 03 | Load balancing and proxies | Core | markdown | L4 vs L7; algorithms; health checks; sticky sessions; reverse proxies; API gateways; global LB (mermaid) | planned |
+| 00 | [How to approach system design](01-fundamentals/00_how_to_approach_system_design.md) | Core | markdown | framework; what interviewers assess; time management; communication | ready |
+| 01 | [Estimation and latency numbers](01-fundamentals/01_estimation_and_latency_numbers.md) · [lab](01-fundamentals/01_estimation_and_latency_numbers_lab.ipynb) | Core | markdown + lab | powers of two; latency numbers; QPS/storage/bandwidth; peak vs average | ready |
+| 02 | [Scalability, availability and reliability](01-fundamentals/02_scalability_availability_reliability.md) | Core | markdown | vertical vs horizontal; statelessness; availability math (series/parallel); SLI/SLO/SLA; redundancy | ready |
+| 03 | [Load balancing and proxies](01-fundamentals/03_load_balancing_and_proxies.md) | Core | markdown | L4 vs L7; algorithms; health checks; sticky sessions; reverse proxies; API gateways; global load balancing | ready |
 | 04 | [Caching](01-fundamentals/04_caching.md) · [lab](01-fundamentals/04_caching_lab.ipynb) | Core | markdown + lab | where to cache; cache-aside, read-through, write-through, write-back; eviction; invalidation; stampedes; hot keys | ready |
-| 05 | CDN and edge | Core | markdown | push vs pull; cache keys/TTLs; edge compute; media delivery | planned |
-| 06 | Databases in system design | Core | markdown | SQL vs NoSQL decision matrix; access patterns; denormalisation; read replicas; polyglot persistence (→ DB track) | planned |
-| 07 | Replication partitioning consistent hashing | Core | markdown + lab | replication lag; range/hash/directory partitioning; hot spots; rebalancing | planned |
-| 08 | Consistency CAP and consensus | Core | markdown | consistency models; CAP/PACELC; quorums; leader election; Raft intuition; 2PC vs sagas; Lamport/vector clocks | planned |
-| 09 | Message queues and streaming | Core | markdown | queues vs pub/sub vs logs; the Kafka model (diagram); delivery semantics; idempotent consumers; backpressure; DLQs; CDC/outbox | planned |
-| 10 | API design | Core | markdown | REST conventions; offset vs cursor pagination; versioning; idempotency keys; gRPC/GraphQL trade-offs; webhooks | planned |
-| 11 | Rate limiting | Core | markdown + lab | token/leaky bucket; fixed/sliding window; sliding log; distributed limiting with Redis | planned |
-| 12 | Resilience patterns | Core | markdown | timeouts; retries with backoff + jitter (lab plot); circuit breakers (state diagram); bulkheads; load shedding; graceful degradation | planned |
-| 13 | Observability | Core | markdown | logs/metrics/traces; RED/USE; tail latency (lab: p50/p95/p99 visual); SLO alerting; error budgets | planned |
-| 14 | Security fundamentals | Core | markdown | authN vs authZ; sessions vs JWT; OAuth2/OIDC flows (mermaid); encryption; secrets; OWASP Top 10 briefly; multi-tenancy | planned |
-| 15 | Storage and data platforms | Core | markdown | block/file/object storage; blob design; lake vs warehouse vs lakehouse (Delta/Iceberg); OLTP vs OLAP; columnar | planned |
-| 16 | Batch and stream processing | Stretch | markdown | MapReduce; Spark DAGs; Flink/Kafka Streams; windows and watermarks; lambda vs kappa | planned |
-| 17 | Search systems | Stretch | markdown | inverted index (visual); BM25 link; Elasticsearch shards/replicas; typeahead basics | planned |
-| 18 | Microservices and architecture patterns | Core | markdown | monolith vs microservices vs modular monolith; service discovery; BFF; sidecars/mesh; event sourcing/CQRS; sagas; strangler fig | planned |
+| 05 | [CDN and edge](01-fundamentals/05_cdn_and_edge.md) | Core | markdown | push vs pull; cache keys/TTLs; edge compute; media delivery | ready |
+| 06 | [Databases in system design](01-fundamentals/06_databases_in_system_design.md) | Core | markdown | SQL vs NoSQL decision matrix; access patterns; denormalisation; read replicas; polyglot persistence | ready |
+| 07 | [Replication, partitioning and consistent hashing](01-fundamentals/07_replication_partitioning_consistent_hashing.md) · [lab](01-fundamentals/07_replication_partitioning_consistent_hashing_lab.ipynb) | Core | markdown + lab | replication lag; range/hash/directory partitioning; hot spots; rebalancing; the consistent-hash ring | ready |
+| 08 | [Consistency, CAP and consensus](01-fundamentals/08_consistency_cap_and_consensus.md) | Core | markdown | consistency models; CAP/PACELC; quorums; leader election; Raft intuition; 2PC vs sagas; Lamport/vector clocks | ready |
+| 09 | [Message queues and streaming](01-fundamentals/09_message_queues_and_streaming.md) | Core | markdown | queues vs pub/sub vs logs; the Kafka model; delivery semantics; idempotent consumers; backpressure; DLQs; CDC/outbox | ready |
+| 10 | [API design](01-fundamentals/10_api_design.md) | Core | markdown | REST conventions; offset vs cursor pagination; versioning; idempotency keys; gRPC/GraphQL trade-offs; webhooks | ready |
+| 11 | [Rate limiting](01-fundamentals/11_rate_limiting.md) · [lab](01-fundamentals/11_rate_limiting_lab.ipynb) | Core | markdown + lab | token/leaky bucket; fixed/sliding window; sliding log; distributed limiting with Redis | ready |
+| 12 | [Resilience patterns](01-fundamentals/12_resilience_patterns.md) · [lab](01-fundamentals/12_resilience_patterns_lab.ipynb) | Core | markdown + lab | timeouts; retries with backoff and jitter; circuit breakers; bulkheads; load shedding; graceful degradation | ready |
+| 13 | [Observability](01-fundamentals/13_observability.md) · [lab](01-fundamentals/13_observability_lab.ipynb) | Core | markdown + lab | logs/metrics/traces; RED/USE; tail latency (p50, p95, p99); SLO alerting; error budgets | ready |
+| 14 | [Security fundamentals](01-fundamentals/14_security_fundamentals.md) | Core | markdown | authN vs authZ; sessions vs JWT; OAuth2/OIDC flows; encryption; secrets; OWASP Top 10; multi-tenancy | ready |
+| 15 | [Storage and data platforms](01-fundamentals/15_storage_and_data_platforms.md) | Core | markdown | block/file/object storage; blob design; lake vs warehouse vs lakehouse (Delta/Iceberg); OLTP vs OLAP; columnar | ready |
+| 16 | [Batch and stream processing](01-fundamentals/16_batch_and_stream_processing.md) | Stretch | markdown | MapReduce; Spark DAGs; Flink/Kafka Streams; windows and watermarks; lambda vs kappa | ready |
+| 17 | [Search systems](01-fundamentals/17_search_systems.md) | Stretch | markdown | inverted index; BM25 ranking; Elasticsearch shards/replicas; typeahead basics | ready |
+| 18 | [Microservices and architecture patterns](01-fundamentals/18_microservices_and_architecture_patterns.md) | Core | markdown | monolith vs microservices vs modular monolith; service discovery; BFF; sidecars/mesh; event sourcing/CQRS; sagas; strangler fig | ready |
 
 ### 02-case-studies
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | URL shortener | Core | markdown |  | planned |
-| 02 | Rate limiter service | Core | markdown |  | planned |
-| 03 | Distributed key value store and cache | Core | markdown |  | planned |
-| 04 | News feed | Core | markdown | fan-out on write vs read; the celebrity problem | planned |
-| 05 | Chat and messaging | Core | markdown | WebSockets; presence; ordering; receipts | planned |
-| 06 | Notification system | Core | markdown |  | planned |
-| 07 | Video streaming platform | Core | markdown | upload/transcode pipeline; adaptive bitrate; CDN (Netflix/YouTube) | planned |
-| 08 | Search autocomplete | Core | markdown |  | planned |
-| 09 | Web crawler | Core | markdown |  | planned |
-| 10 | Ride sharing and geospatial | Core | markdown | geohash/quadtree; matching | planned |
-| 11 | Payment system | Core | markdown | ledgers; idempotency; reconciliation | planned |
-| 12 | Distributed job scheduler | Stretch | markdown |  | planned |
-| 13 | ML system recommendations | Core | markdown | candidate generation → ranking → re-ranking; feature store; online/offline | planned |
-| 14 | LLM application platform | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | planned |
+| 01 | [URL shortener](02-case-studies/01_url_shortener.md) | Core | markdown | unique short codes (counter ranges, hashing, random); 301 vs 302; read-heavy caching; expiry and abuse | ready |
+| 02 | [Rate limiter service](02-case-studies/02_rate_limiter_service.md) | Core | markdown | exact vs fast counting; token leases; fail open or closed; hot customers; several regions | ready |
+| 03 | [Distributed key–value store and cache](02-case-studies/03_distributed_key_value_store_and_cache.md) | Core | markdown | quorums; version vectors; hinted handoff and repair; LSM storage engine; what changes for a cache | ready |
+| 04 | [News feed](02-case-studies/04_news_feed.md) | Core | markdown | fan-out on write vs read; the celebrity problem | ready |
+| 05 | [Chat and messaging](02-case-studies/05_chat_and_messaging.md) | Core | markdown | WebSockets; presence; ordering; receipts | ready |
+| 06 | [Notification system](02-case-studies/06_notification_system.md) | Core | markdown | priorities; preferences and quiet hours; provider failures and duplicates; push as a hint; campaigns | ready |
+| 07 | [Video streaming platform](02-case-studies/07_video_streaming_platform.md) | Core | markdown | upload/transcode pipeline; adaptive bitrate; CDN | ready |
+| 08 | [Search autocomplete](02-case-studies/08_search_autocomplete.md) | Core | markdown | latency budget; precomputed lists vs tries; counting pipeline; trends; replicate or shard | ready |
+| 09 | [Web crawler](02-case-studies/09_web_crawler.md) | Core | markdown | frontier with politeness; robots.txt; Bloom filter for seen addresses; near-duplicates; traps; revisit plan | ready |
+| 10 | [Ride sharing and geospatial](02-case-studies/10_ride_sharing_and_geospatial.md) | Core | markdown | geohash/quadtree; matching | ready |
+| 11 | [Payment system](02-case-studies/11_payment_system.md) | Core | markdown | ledgers; idempotency; reconciliation | ready |
+| 12 | [Distributed job scheduler](02-case-studies/12_distributed_job_scheduler.md) | Stretch | markdown | finding due jobs; leases, heartbeats and fencing; at-least-once runs; time zones; missed runs | ready |
+| 13 | [ML system: recommendations](02-case-studies/13_ml_system_recommendations.md) | Core | markdown | candidate generation → ranking → re-ranking; feature store; online/offline | ready |
+| 14 | [LLM application platform](02-case-studies/14_llm_application_platform.md) | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | ready |
 
 ### 03-assignments
 
-| # | Lesson | Level | Format | Topics | Status |
+| # | Assignments | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| — | [Assignments](03-assignments/assignments.md) | Core | markdown |  | started (SD-04) |
+| SD-00 … SD-18 | [Lesson assignments](03-assignments/assignments.md#lesson-assignments) | Core (16, 17: Stretch) | markdown | one new scenario per fundamentals lesson; rubric, hint ladder, reference outline | ready |
+| DP-01 … DP-08 | [Design problems](03-assignments/assignments.md#design-problems) | Core | markdown | Pastebin, photo sharing, file sync, collaborative editor, ticket booking, leaderboard, metrics and logging, food delivery | ready |
 
 ## Track files
 
-- `interview.md` — interview questions with collapsible answers *(planned)*
+- [`interview.md`](interview.md) — 52 questions that connect several lessons (basic → intermediate → advanced), 24 trade-off flashcards, the numbers to know, phrases that help or hurt, and a plan for six mock interviews with a scoring sheet
 
 ## Sources and further study
 
-Links are checked online before the track is marked complete.
+All links were checked online in December 2026.
 
 - [System Design Primer](https://github.com/donnemartin/system-design-primer)
 - [ByteByteGo blog](https://blog.bytebytego.com/)

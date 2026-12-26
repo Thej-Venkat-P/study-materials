@@ -306,7 +306,7 @@ flowchart LR
     PG -->|"change events"| ES
 ```
 
-The cost is real: more systems to operate, back up and monitor; **data must be kept in sync** (usually the relational database is the **source of truth** and the others are derived copies, updated by change events — see the system-design track on messaging and caching); and there is no transaction across stores. **Rule of thumb:** each additional database must earn its place with a measured need. Plenty of successful products run entirely on PostgreSQL plus a cache.
+The cost is real: more systems to operate, back up and monitor; **data must be kept in sync** (usually the relational database is the **source of truth** and the others are derived copies, updated by change events — see the system design track on [messaging](../../10-system-design/01-fundamentals/09_message_queues_and_streaming.md) and [caching](../../10-system-design/01-fundamentals/04_caching.md)); and there is no transaction across stores. **Rule of thumb:** each additional database must earn its place with a measured need. Plenty of successful products run entirely on PostgreSQL plus a cache.
 
 ## Visualize it
 

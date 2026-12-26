@@ -31,7 +31,7 @@ flowchart LR
     S4 --> S5["6. Replicated partitions<br/>across regions"]
 ```
 
-Climb the ladder **one rung at a time**, only when measurements show the current rung is exhausted. Each step adds operational complexity and removes a convenience (single-node transactions, simple joins). This lesson is at the **database level**; the wider architecture — load balancers, queues, CDNs, service boundaries — is covered in the system-design track of this course.
+Climb the ladder **one rung at a time**, only when measurements show the current rung is exhausted. Each step adds operational complexity and removes a convenience (single-node transactions, simple joins). This lesson is at the **database level**; the wider architecture — load balancers, queues, CDNs, service boundaries — is covered in the [system design track](../../10-system-design/README.md) of this course.
 
 ## 1. Replication basics
 
@@ -228,7 +228,7 @@ sequenceDiagram
 Before replicas and shards, cheaper measures usually buy a lot:
 
 - **Connection pooling.** Opening a database connection is slow and each connection costs memory (PostgreSQL uses a process per connection). A pooler (PgBouncer, ProxySQL, the pool built into your driver) keeps a few hundred connections open and multiplexes thousands of clients over them. A common first cause of "the database is down" is simply too many connections.
-- **Caching in front of the database.** A cache such as Redis or Memcached answers hot reads from memory. Patterns — cache-aside, write-through, expiry, invalidation — and their pitfalls are in the caching lesson of the system-design track.
+- **Caching in front of the database.** A cache such as Redis or Memcached answers hot reads from memory. Patterns — cache-aside, write-through, expiry, invalidation — and their pitfalls are in the [caching lesson](../../10-system-design/01-fundamentals/04_caching.md) of the system design track.
 - **Read replicas** for reporting and read-heavy endpoints (with the lag caveats of section 2).
 - **Query and index tuning** (lesson 10) — often the cheapest 10x.
 - **Archiving and partitioning old data** within one server (declarative table partitioning in PostgreSQL), which is a single-node cousin of sharding: smaller indexes, easy drop of old partitions.

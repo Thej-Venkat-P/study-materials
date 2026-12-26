@@ -1,9 +1,9 @@
 # Caching — trading freshness and memory for speed
 
-**10 · System design › Fundamentals · Lesson 04** · ~75 min · Level: Core · Prerequisites: lessons 01–03 of the [system design track](../README.md) (estimation, scalability, load balancing) · updated: 2026-11-10
+**10 · System design › Fundamentals · Lesson 04** · ~75 min · Level: Core · Prerequisites: [estimation](01_estimation_and_latency_numbers.md), [scalability](02_scalability_availability_reliability.md), [load balancing](03_load_balancing_and_proxies.md) · updated: 2026-11-10
 
 > **Companion lab:** [`04_caching_lab.ipynb`](04_caching_lab.ipynb) — simulate LRU/LFU/FIFO caches on realistic traffic, size a cache from its hit-ratio curve, and watch a cache stampede happen (and get fixed).
-> **Assignment:** [SD-04 · Caching for a product catalogue](../03-assignments/assignments.md#sd-04--caching-for-a-product-catalogue).
+> **Assignment:** [SD-04 · Caching for a product catalogue](../03-assignments/SD-04_caching.md).
 
 ## What you'll learn
 
@@ -309,4 +309,4 @@ Without protection, about 50,000 × 0.2 = 10,000 requests miss during each rebui
 - [System Design Primer — Cache](https://github.com/donnemartin/system-design-primer#cache) — a compact summary of cache layers and update strategies, with further links.
 - [Optimal Probabilistic Cache Stampede Prevention (VLDB 2015)](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf) — the maths behind refreshing keys early, at random, before they expire.
 
-**Next:** lesson 05 — CDN and edge (coming in the system design track build).
+**Next:** [lesson 05 — CDN and edge](05_cdn_and_edge.md).

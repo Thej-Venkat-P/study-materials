@@ -285,7 +285,7 @@ sequenceDiagram
 | notify another system of an event | **Webhook** | no polling |
 | a quick and dirty "is it done?" | **polling** | needs nothing special |
 
-Real systems mix them: a REST or GraphQL edge for clients, gRPC between services, a message queue behind them (system design track), WebSockets or SSE for live pieces, and webhooks to and from partners.
+Real systems mix them: a REST or GraphQL edge for clients, gRPC between services, a [message queue](../../10-system-design/01-fundamentals/09_message_queues_and_streaming.md) behind them (system design track), WebSockets or SSE for live pieces, and webhooks to and from partners.
 
 ## Visualize it
 

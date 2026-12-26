@@ -284,7 +284,7 @@ And the cheapest fix of all for the lost update: let the **database** do the ari
 
 A related pattern is a **job queue**: `SELECT … FOR UPDATE SKIP LOCKED LIMIT 1` lets many workers each grab a different unlocked row instead of waiting (PostgreSQL 9.5+, MySQL 8.0+).
 
-Transactions across *several databases or services* (a payment service and an inventory service) can't use one `COMMIT`; they need **two-phase commit** or **sagas** — covered in the system design track and in lesson 15 (replication and sharding, not yet written).
+Transactions across *several databases or services* (a payment service and an inventory service) can't use one `COMMIT`; they need **two-phase commit** or **sagas** — covered in the system design track ([consistency, CAP and consensus](../../10-system-design/01-fundamentals/08_consistency_cap_and_consensus.md)) and in [lesson 15](15_replication_sharding_and_scaling.md) (replication and sharding).
 
 ## Visualize it
 

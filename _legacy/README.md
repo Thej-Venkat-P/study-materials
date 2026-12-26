@@ -20,5 +20,5 @@ Study from the new tracks listed in the [root README](../README.md), not from he
 | ~~`06-gen-ai/*`~~ | `07-gen-ai/` — **deleted 2026-12-11** (track complete; still in git history) |
 | ~~`07-dsa`~~ | `08-dsa/` — **deleted 2026-12-26** (track complete; still in git history) |
 | *(none — new)* | `09-rust/` |
-| `08-system-design` | `10-system-design/` |
+| ~~`08-system-design`~~ | `10-system-design/` — **deleted 2026-12-26** (track complete; still in git history) |
 | `interviews/*` | `11-interview-prep/` |

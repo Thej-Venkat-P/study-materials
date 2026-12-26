@@ -9,3 +9,5 @@ https://www.cloudflare.com/learning/  # verified 2026-11-20 — web search lists
 https://web.stanford.edu/~boyd/vmls/  # verified 2026-11-21 — web search lists the official book page (Boyd & Vandenberghe, Cambridge 2018, free PDF); web.stanford.edu resets scripted connections
 https://dl.acm.org/doi/10.1145/2382577.2382579  # verified 2026-11-22 — web search: DOI resolves to Kaufman, Rosset, Perlich & Stitelman, "Leakage in data mining", ACM TKDD 6(4), 2012 (ACM answers scripts with 403)
 https://arxiv.org/abs/2304.12210  # verified 2026-11-26 — the abstract page's title is "A Cookbook of Self-Supervised Learning" (the arXiv API export.arxiv.org timed out twice)
+https://www.uber.com/us/en/blog/microservice-architecture/  # verified 2026-12-26 — web search lists "Introducing Domain-Oriented Microservice Architecture" (Uber blog; answers scripts with 406)
+https://www.uber.com/us/en/blog/ubers-rate-limiting-system/  # verified 2026-12-26 — web search lists "Uber's Rate Limiting System", 12 February 2026 (Uber blog; answers scripts with 406)
