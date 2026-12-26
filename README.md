@@ -19,12 +19,14 @@ A self-contained course for revising and learning from the ground up: Python, co
 | 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | **ready** (43 lessons + 3 projects) |
 | 10 | [System design](10-system-design/README.md) | A method for every design question, building blocks with labs, 14 case studies, 27 assignments with rubrics | **ready** (19 lessons + 14 case studies + interview bank) |
 | 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
+| 12 | [Cybersecurity](12-cybersecurity/README.md) | Protecting yourself, your systems and your code: cryptography, web, hardening, detection, legal hacking practice, AI security, with optional Docker labs | **ready** (34 lessons + practice roadmap + interview bank) |
 
 ## Study paths
 
 - **A. Data science → ML → Gen AI:** 01 Python (basics, intermediate) → 03 Math → 04 Data science → 05 ML → 06 DL → 07 Gen AI.
 - **B. Interviews (CS side):** 01 Python (incl. data structures) → 08 DSA → 02 Core CS (databases first) → 10 System design → 11 Interview prep.
 - **C. Rust:** after 01 Python basics → 09 Rust.
+- **D. Security:** 01 Python basics → 02 Core CS (operating systems, networking) → 12 Cybersecurity. Its AI section also needs 07 Gen AI.
 
 Paths A and B work well in parallel (for example, A on weekdays and B on weekends).
 

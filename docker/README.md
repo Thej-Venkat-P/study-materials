@@ -72,3 +72,7 @@ docker compose down -v       # wipe seeded DB volume and re-init next up
 - Jupyter token/password are empty for local study only — **do not expose to the public internet**.
 - First `up --build` downloads images and installs Python deps, including PyTorch (can take several minutes).
 - Plots render inline in JupyterLab (no matplotlib backend override).
+
+## Security labs
+
+The [cybersecurity track](../12-cybersecurity/README.md) has its own, separate stack in [`docker/security-labs/`](security-labs/README.md): a toolbox, a practice target, OWASP Juice Shop and a workbench with compiler and debugger. The containers sit in an internal network without internet access. Start it right before a lab and remove it afterwards; the commands are in its README.

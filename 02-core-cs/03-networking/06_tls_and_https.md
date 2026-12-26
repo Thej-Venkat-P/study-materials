@@ -383,5 +383,6 @@ Encrypted: user to CDN, CDN to load balancer. **Plain**: load balancer to server
 - [Let's Encrypt — How It Works](https://letsencrypt.org/how-it-works/) — how automated certificate issuance with ACME proves domain control.
 - [High Performance Browser Networking: Transport Layer Security (TLS)](https://hpbn.co/transport-layer-security-tls/) — the performance cost of TLS, session resumption and certificate-chain tuning.
 - [RFC 8555 — Automatic Certificate Management Environment (ACME)](https://www.rfc-editor.org/rfc/rfc8555) — the protocol behind free automated certificates.
+- In this repository: [Public-key cryptography and PKI](../../12-cybersecurity/02-cryptography/03_public_key_crypto_and_pki.ipynb) builds signatures and a certificate chain step by step, and [Network attacks and defenses](../../12-cybersecurity/04-systems-and-network-security/03_network_attacks_and_defenses.ipynb) shows what HSTS prevents.
 
 **Next:** [lesson 07 — APIs](07_apis_rest_grpc_graphql_websockets.md).

@@ -1,0 +1,78 @@
+# Security labs for track 12-cybersecurity. Start only when a lesson asks for it, and clean up afterwards (see README.md).
+#
+#   docker compose up -d --build                    toolbox + practice target
+#   docker compose --profile juice up -d            also OWASP Juice Shop on http://127.0.0.1:3000
+#   docker compose --profile workbench up -d --build workbench    only the compiler and debugger (no network at all)
+#   docker compose exec toolbox bash                open a shell in the toolbox
+#   docker compose --profile "*" down --rmi all --volumes    remove everything again
+#
+# Safety: "lab" is an internal network without a route to the internet, to your home network or to your computer.
+# Juice Shop sits there too. The small forwarder "juice-door" makes it reachable from this computer only (127.0.0.1).
+
+name: security-labs
+
+services:
+  toolbox:
+    build: ./toolbox
+    init: true
+    command: ["sleep", "infinity"]
+    networks: [lab]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+
+  target:
+    build: ./target
+    init: true
+    hostname: target
+    networks: [lab]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 128m
+    pids_limit: 64
+
+  juice-shop:
+    image: bkimminich/juice-shop
+    profiles: [juice]
+    networks: [lab]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+
+  juice-door:           # an isolated container can't publish a port, so this one passes the browser's connections on
+    build: ./target
+    init: true
+    command: ["python", "-u", "/srv/forward.py"]
+    profiles: [juice]
+    depends_on: [juice-shop]
+    networks: [lab, browser]
+    ports:
+      - "127.0.0.1:3000:3000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 128m
+    pids_limit: 64
+
+  workbench:            # compiler and debugger for lesson 06/05; the C files of the lesson are visible in ~/src, read-only
+    build: ./workbench
+    init: true
+    command: ["sleep", "infinity"]
+    profiles: [workbench]
+    network_mode: none
+    volumes:
+      - ./workbench/src:/home/student/src:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+
+networks:
+  lab:
+    internal: true
+    driver_opts:      # also no address on your computer, so the containers can't reach services that run on it
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  browser:              # only for juice-door: an internal network can't publish a port
+    driver: bridge

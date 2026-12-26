@@ -30,5 +30,9 @@ requests>=2.32
 beautifulsoup4>=4.13
 pyarrow>=21
 
+# Cryptography lessons (track 12): authenticated encryption, certificates, password hashing
+cryptography>=51
+argon2-cffi>=25
+
 # Local helper package used by the lessons (tools/studykit)
 -e ./tools
