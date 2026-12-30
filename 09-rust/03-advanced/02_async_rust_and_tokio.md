@@ -17,7 +17,7 @@
 
 ## Big picture
 
-Lesson 01 gave each job its own **thread**. Threads are great for computation, but they are heavy for *waiting*: a server with 10 000 connected clients does not want 10 000 operating-system threads, each with its own stack, doing nothing but waiting for bytes to arrive. **Async** solves this by letting one thread juggle many jobs: when a job has to wait, it says "wake me when the data is here" and the thread moves on to another job.
+[Lesson 01](01_concurrency_threads_and_channels.md) gave each job its own **thread**. Threads are great for computation, but they are heavy for *waiting*: a server with 10 000 connected clients does not want 10 000 operating-system threads, each with its own stack, doing nothing but waiting for bytes to arrive. **Async** solves this by letting one thread juggle many jobs: when a job has to wait, it says "wake me when the data is here" and the thread moves on to another job.
 
 An everyday picture: a single waiter in a café. A thread-per-customer café hires one waiter for each table, and most of them stand idle. An async café has one waiter who takes an order, hands it to the kitchen, and while the kitchen works, serves the next table. The waiter is never idle while there is something to do, and never *blocks* waiting at one table.
 
@@ -209,7 +209,7 @@ println!("  3 sleeps of 30 ms took under 90 ms: {}", start.elapsed() < Duration:
   3 sleeps of 30 ms took under 90 ms: true
 ```
 
-**What just happened:** three tasks each slept 30 ms *at the same time*, so the total was about 30 ms, not 90. We awaited the handles in order, so the results come back in order too. `h.await` returns a `Result`: `Err` if the task panicked or was cancelled, just like `join()` on a thread in lesson 01. (The example prints `true` for a threshold test rather than the exact time, because exact times differ on every run.)
+**What just happened:** three tasks each slept 30 ms *at the same time*, so the total was about 30 ms, not 90. We awaited the handles in order, so the results come back in order too. `h.await` returns a `Result`: `Err` if the task panicked or was cancelled, just like `join()` on a thread in [lesson 01](01_concurrency_threads_and_channels.md). (The example prints `true` for a threshold test rather than the exact time, because exact times differ on every run.)
 
 Tasks have two rules, and the compiler enforces both. First, a spawned task may outlive the function that created it, so it cannot borrow local variables:
 
@@ -335,7 +335,7 @@ println!("  join error is a panic: {}", boom.await.unwrap_err().is_panic());
 
 ## 6. Channels and limits
 
-Tasks usually need to talk. `tokio::sync::mpsc` is the async cousin of the channel from lesson 01: `send(..).await` and `recv().await` wait *without blocking the thread*. The channel here is **bounded**: with a buffer of 2, a fast producer pauses when the buffer is full, which is called **back-pressure** and protects the program from unbounded memory growth. A **`Semaphore`** hands out a fixed number of permits; it is the standard way to say "at most N of these at once".
+Tasks usually need to talk. `tokio::sync::mpsc` is the async cousin of the channel from [lesson 01](01_concurrency_threads_and_channels.md): `send(..).await` and `recv().await` wait *without blocking the thread*. The channel here is **bounded**: with a buffer of 2, a fast producer pauses when the buffer is full, which is called **back-pressure** and protects the program from unbounded memory growth. A **`Semaphore`** hands out a fixed number of permits; it is the standard way to say "at most N of these at once".
 
 ```rust
 let (tx, mut rx) = mpsc::channel::<u32>(2);
@@ -687,7 +687,7 @@ pub async fn max_concurrency(tasks: usize, limit: usize) -> usize {
 }
 ```
 
-The permit `_permit` lives until the end of the task body, so at most `limit` tasks are between `acquire` and the end at once. Each task clones its own `Arc`s before `async move`, the pattern from lesson 01. The atomics are the counters from lesson 01 too; `fetch_max` records the high-water mark safely.
+The permit `_permit` lives until the end of the task body, so at most `limit` tasks are between `acquire` and the end at once. Each task clones its own `Arc`s before `async move`, the pattern from [lesson 01](01_concurrency_threads_and_channels.md). The atomics are the counters from lesson 01 too; `fetch_max` records the high-water mark safely.
 </details>
 
 ## Recap

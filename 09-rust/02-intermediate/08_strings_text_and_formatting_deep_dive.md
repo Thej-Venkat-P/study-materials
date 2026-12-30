@@ -30,7 +30,7 @@ This lesson also covers the other half of "strings": turning values into text (`
 
 ## 1. Bytes, `char`s and graphemes
 
-A Rust `String` owns a growable buffer of bytes that is always **valid UTF-8**; a `&str` is a borrowed view of such bytes (lesson 03). The method `len()` returns the number of **bytes**; `chars().count()` returns the number of `char`s. A `char` is one Unicode *scalar value* (a code point, up to 4 bytes in UTF-8), written with single quotes.
+A Rust `String` owns a growable buffer of bytes that is always **valid UTF-8**; a `&str` is a borrowed view of such bytes ([lesson 03](../01-basics/03_compound_types_and_strings_intro.md)). The method `len()` returns the number of **bytes**; `chars().count()` returns the number of `char`s. A `char` is one Unicode *scalar value* (a code point, up to 4 bytes in UTF-8), written with single quotes.
 
 ```rust
 for text in ["hello", "héllo", "नमस्ते", "😀"] {
@@ -144,7 +144,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ## 3. `String`, `&str` and `char` methods
 
-You will use a small toolbox again and again. Most live on `str` (and work on `String` through deref coercion, lesson 06); the ones that modify need an owned `String`.
+You will use a small toolbox again and again. Most live on `str` (and work on `String` through deref coercion, [lesson 06](06_smart_pointers_and_interior_mutability.md)); the ones that modify need an owned `String`.
 
 ```rust
 let line = "  Ada Lovelace, 1815  ";

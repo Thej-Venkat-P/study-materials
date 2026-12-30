@@ -135,7 +135,7 @@ A system call is more expensive than a normal function call because the CPU must
 | `os.getppid()` (one very cheap system call) | ≈ 120 ns |
 | `os.pread(fd, 1, 0)` (system call that reads from the page cache) | ≈ 280 ns |
 
-Your numbers will differ, but the *ordering* will not: a system call costs several times a plain call, and one that touches a file costs more again. This is why programs read files in large chunks (4 KB to 1 MB) rather than one byte at a time: **fewer, bigger system calls**. (Lesson 09 returns to this with buffering and the page cache.)
+Your numbers will differ, but the *ordering* will not: a system call costs several times a plain call, and one that touches a file costs more again. This is why programs read files in large chunks (4 KB to 1 MB) rather than one byte at a time: **fewer, bigger system calls**. ([Lesson 09](09_storage_file_systems_and_io.md) returns to this with buffering and the page cache.)
 
 ## 4. Interrupts, exceptions and traps
 
@@ -144,7 +144,7 @@ The kernel is not always running: most of the time a user program is. How does t
 | Event | Triggered by | Example | Synchronous? |
 |---|---|---|---|
 | **Interrupt** | Hardware, from *outside* the CPU | A key was pressed; the network card received a packet; the **timer** fired | No (can arrive at any instruction) |
-| **Exception / fault** | The running instruction itself went wrong | Divide by zero; access to an invalid address; a **page fault** (lesson 08) | Yes |
+| **Exception / fault** | The running instruction itself went wrong | Divide by zero; access to an invalid address; a **page fault** ([lesson 08](08_virtual_memory.md)) | Yes |
 | **Trap** (system call) | The program asks on purpose | The `syscall` instruction | Yes |
 
 The most important interrupt is the **timer interrupt**. The hardware timer fires many times a second. When it does, the kernel runs, even if the user program is in an endless loop, and can decide to **preempt** it: give the CPU to someone else. Without it, a program that never made a system call could keep the CPU forever. This is the foundation of the scheduling lesson (04).
@@ -156,7 +156,7 @@ Linux counts interrupts per CPU in `/proc/interrupts`. These are the architectur
 | `LOC` | Local timer interrupts | ≈ 1.0 billion |
 | `CAL` | Function-call interrupts (one CPU asking another to run code) | ≈ 155 million |
 | `RES` | Rescheduling interrupts (one CPU asking another to reschedule) | ≈ 14 million |
-| `TLB` | TLB shootdowns (memory-mapping changes; lesson 07) | ≈ 124 million |
+| `TLB` | TLB shootdowns (memory-mapping changes; [lesson 07](07_memory_management.md)) | ≈ 124 million |
 
 **What just happened:** about one billion timer interrupts in 646,000 seconds is roughly 1,560 per second for the machine, or about 130 per CPU per second. The kernel was interrupted that often just to keep time and give other programs a turn. (Linux can skip the timer on idle CPUs, so the rate varies with load.)
 
@@ -184,7 +184,7 @@ sequenceDiagram
 Before the OS runs, something has to load it. The order on a typical modern PC:
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Power on"] --> B["Firmware: UEFI or BIOS<br/>tests hardware, finds a boot device"]
     B --> C["Bootloader: for example GRUB<br/>loads kernel and initial RAM disk"]
     C --> D["Kernel starts<br/>sets up memory, CPUs, drivers"]
@@ -224,7 +224,7 @@ The rest of the track and most ML/data work happen in a **shell**: a program tha
 | count | `wc -l f` | lines (`-w` words, `-c` bytes) |
 | search text | `grep pattern f` | `-i` ignore case, `-r` recurse, `-c` count |
 | sort / count unique | `sort f`, `uniq -c` | `uniq` only collapses *adjacent* equal lines |
-| list processes | `ps -o pid,ppid,stat,comm` | lesson 02 uses it a lot |
+| list processes | `ps -o pid,ppid,stat,comm` | [lesson 02](02_processes.md) uses it a lot |
 | permissions | `ls -l`, `chmod`, `chown` | the first column is the permission string |
 
 Standard streams and **pipes**: every process starts with three open descriptors: **0** standard input, **1** standard output, **2** standard error. The shell can rewire them: `>` sends descriptor 1 to a file, `2>` sends descriptor 2, `|` connects one program's output to the next one's input.

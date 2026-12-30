@@ -28,7 +28,7 @@ A **priority queue** hands you the most important item next, whatever order the 
 | build from n items | O(n log n) | O(n log n) | **O(n)** |
 | all items in order | already sorted | iterate | `into_sorted_vec`, O(n log n) |
 
-If you only ever need "the best item next", the heap is the cheapest tool. If you also need the *second* best without removing the best, ranges, or removal of arbitrary items, use a `BTreeSet` (lesson 06). Heaps power top-k queries, merging sorted streams, schedulers, Dijkstra's algorithm and the running median.
+If you only ever need "the best item next", the heap is the cheapest tool. If you also need the *second* best without removing the best, ranges, or removal of arbitrary items, use a `BTreeSet` ([lesson 06](06_btreemap_and_btreeset_sorted_containers.md)). Heaps power top-k queries, merging sorted streams, schedulers, Dijkstra's algorithm and the running median.
 
 ## From Python
 
@@ -323,7 +323,7 @@ while let Some(Reverse((v, i, pos))) = heap.pop() {
   merged = [0, 1, 2, 3, 4, 5, 6, 7, 9]
 ```
 
-**What just happened:** the three heads 1, 2 and 0 started in the heap; 0 came out first and was replaced by its list's next item (3), and so on until every list was drained. The tuple `(value, list, position)` orders by value first; the other two fields ride along so you know where to continue, and they break ties (any consistent order is fine). This is Python's `heapq.merge`, and the same shape merges `k` sorted linked lists (lesson 09) and `k` sorted files.
+**What just happened:** the three heads 1, 2 and 0 started in the heap; 0 came out first and was replaced by its list's next item (3), and so on until every list was drained. The tuple `(value, list, position)` orders by value first; the other two fields ride along so you know where to continue, and they break ties (any consistent order is fine). This is Python's `heapq.merge`, and the same shape merges `k` sorted linked lists ([lesson 09](09_linked_lists_in_rust.md)) and `k` sorted files.
 
 ## 8. Two heaps: the running median
 
@@ -350,7 +350,7 @@ if high.len() > low.len() { low.push(high.pop().unwrap().0); }   // 4. rebalance
 
 ## 9. Dijkstra preview
 
-**Dijkstra's algorithm** finds the shortest distance from one node to all others in a graph whose edges have non-negative weights. It repeatedly takes the unvisited node with the smallest known distance (a priority queue!) and relaxes its outgoing edges. Lesson 11 develops graphs fully; here is the heap part.
+**Dijkstra's algorithm** finds the shortest distance from one node to all others in a graph whose edges have non-negative weights. It repeatedly takes the unvisited node with the smallest known distance (a priority queue!) and relaxes its outgoing edges. [Lesson 11](11_graphs_union_find_and_arenas.md) develops graphs fully; here is the heap part.
 
 There is no `decrease_key` in `BinaryHeap`. When a shorter path to a node is found, you **push a new entry** and leave the old, longer one inside. When an old entry is popped later, `d > dist[u]` reveals that it is **stale** and you skip it.
 
@@ -545,12 +545,12 @@ impl Solution {
     }
 }
 ```
-Count with a `HashMap` (lesson 05), then keep a capped min-heap of `(count, value)`: whenever it grows past `k` the least frequent entry leaves. O(n log k).
+Count with a `HashMap` ([lesson 05](05_hashmap_and_hashset_internals.md)), then keep a capped min-heap of `(count, value)`: whenever it grows past `k` the least frequent entry leaves. O(n log k).
 </details>
 
 ### Exercise 4 — Merge k sorted vectors (medium)
 
-`merge_k_sorted(lists: Vec<Vec<i32>>) -> Vec<i32>`: merge `k` sorted vectors (some may be empty) into one sorted vector in O(n log k). This is the vector version of [LeetCode 23](https://leetcode.com/problems/merge-k-sorted-lists/) (Hard), which does the same with linked lists (lesson 09).
+`merge_k_sorted(lists: Vec<Vec<i32>>) -> Vec<i32>`: merge `k` sorted vectors (some may be empty) into one sorted vector in O(n log k). This is the vector version of [LeetCode 23](https://leetcode.com/problems/merge-k-sorted-lists/) (Hard), which does the same with linked lists ([lesson 09](09_linked_lists_in_rust.md)).
 
 <details><summary>Solution</summary>
 

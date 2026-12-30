@@ -361,7 +361,7 @@ flowchart TD
     class C,D,F,H,I tester
 ```
 
-**Reading the diagram:** the technical part is one box, "Test, with a log". Everything around it makes the difference between a break-in and a service. There are two loops. The upper one goes back to the owner's decision whenever something unexpected happens. The lower one repeats until the hole is really closed: a report without a re-test is a list of hopes. Lesson 03 walks through the lower half, with a complete report.
+**Reading the diagram:** the technical part is one box, "Test, with a log". Everything around it makes the difference between a break-in and a service. There are two loops. The upper one goes back to the owner's decision whenever something unexpected happens. The lower one repeats until the hole is really closed: a report without a re-test is a list of hopes. [Lesson 03](03_web_exploitation_walkthrough.ipynb) walks through the lower half, with a complete report.
 
 ## Common mistakes
 

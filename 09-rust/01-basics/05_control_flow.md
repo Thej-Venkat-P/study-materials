@@ -12,13 +12,13 @@
 - Build ranges (`0..5`, `1..=5`) and combine them with `.rev()`, `.step_by()` and `.enumerate()`.
 - Use `break` with a value, `continue`, and **loop labels** to leave nested loops.
 - Read the compiler errors for a non-`bool` condition, mismatched `if` branches and a non-exhaustive `match`.
-- Write a first `match` over numbers and ranges (the full story is lesson 09).
+- Write a first `match` over numbers and ranges (the full story is [lesson 09](09_enums_and_pattern_matching.md)).
 
 ## Big picture
 
 Control flow decides **which code runs, and how many times**. Python programmers already know the ideas — `if`, `while`, `for`, `break`, `continue`. Rust keeps all of them, and makes three changes that matter:
 
-1. `if` is an **expression** (lesson 04): it produces a value, so it replaces Python's `x if c else y`.
+1. `if` is an **expression** ([lesson 04](04_functions_and_expressions.md)): it produces a value, so it replaces Python's `x if c else y`.
 2. The condition must be a real `bool`. There is no "truthy" or "falsy": `if 0` and `if ""` do not compile.
 3. `for` loops over anything that can produce a sequence of items (an *iterator*), and the most common source is a **range**.
 
@@ -60,7 +60,7 @@ println!("  grades: {} {} {}", grade(95), grade(85), grade(40));
 ```
 
 **What just happened:**
-- `if temperature > 30 { "hot" } else { "mild" }` is one expression. Its value is the last expression of whichever branch ran (no semicolon — lesson 04), and `let` stores it in `feel`. This is Rust's version of Python's conditional expression.
+- `if temperature > 30 { "hot" } else { "mild" }` is one expression. Its value is the last expression of whichever branch ran (no semicolon — [lesson 04](04_functions_and_expressions.md)), and `let` stores it in `feel`. This is Rust's version of Python's conditional expression.
 - `grade` is a **closure** (a small unnamed function stored in a variable; a later lesson explains them). Treat it as a function for now. Its body is only an `if … else if … else` chain, and because the chain is the last expression, it is the returned value.
 - Every branch must produce the **same type**: all `char` here. That rule is the subject of the next two errors.
 
@@ -244,7 +244,7 @@ println!("  len of 3..8 = {}, empty 5..5 = {}", (3..8).len(), (5..5).is_empty())
 
 **What just happened:**
 - `0..5` and `1..=5` are values of their own. `a..b` excludes `b`; `a..=b` includes it. The "half-open" form means `0..n` has exactly `n` items and `a..b` has `b - a`.
-- `.collect()` gathers the items into a `Vec` (a growable list, lesson 10); the type annotation `Vec<i32>` tells it what to build.
+- `.collect()` gathers the items into a `Vec` (a growable list, [lesson 10](10_collections.md)); the type annotation `Vec<i32>` tells it what to build.
 - `.rev()` runs a range backwards and `.step_by(n)` takes every n-th item. They are **methods on the range**, so a descending loop is `(1..=5).rev()`, not `5..1`.
 - `3..8` has 5 items, and `5..5` is empty. A range whose start is above its end is also empty, not reversed: `for i in 5..1 { … }` runs zero times and `(5..1).collect::<Vec<i32>>()` is `[]`. (The same as `range(5, 1)` in Python.)
 
@@ -269,7 +269,7 @@ for (index, word) in words.iter().enumerate() {
   #2: c
 ```
 
-**What just happened:** `for word in words` visits each item of the array (lesson 03). To get the position as well, call `.iter().enumerate()`, which yields `(index, item)` pairs that the `for` pattern `(index, word)` unpacks — exactly like Python's `for index, word in enumerate(words)`. (`.iter()` borrows the items instead of consuming them; lessons 06 and 07 explain why that matters.)
+**What just happened:** `for word in words` visits each item of the array ([lesson 03](03_compound_types_and_strings_intro.md)). To get the position as well, call `.iter().enumerate()`, which yields `(index, item)` pairs that the `for` pattern `(index, word)` unpacks — exactly like Python's `for index, word in enumerate(words)`. (`.iter()` borrows the items instead of consuming them; lessons 06 and 07 explain why that matters.)
 
 Choose `for` whenever you are visiting items or counting — it cannot run off the end or forget to increment a counter.
 
@@ -313,7 +313,7 @@ println!("  first pair with product 42: {pair:?}");
   first pair with product 42: Some((6, 7))
 ```
 
-**What just happened:** the loops try `a = 1, b = 1..9`, then `a = 2`, and so on. The first product equal to 42 is `6 * 7`. Without the label, `break` would only end the inner loop and the outer loop would carry on. `Some((6, 7))` is an `Option` — "a value, or nothing" — Rust's replacement for `None`/a value in Python; lesson 09 teaches it. The variable starts as `None` (no pair found) and is set when one is found. Python has no labels; you would use a flag variable, a function with `return`, or `for … else`.
+**What just happened:** the loops try `a = 1, b = 1..9`, then `a = 2`, and so on. The first product equal to 42 is `6 * 7`. Without the label, `break` would only end the inner loop and the outer loop would carry on. `Some((6, 7))` is an `Option` — "a value, or nothing" — Rust's replacement for `None`/a value in Python; [lesson 09](09_enums_and_pattern_matching.md) teaches it. The variable starts as `None` (no pair found) and is set when one is found. Python has no labels; you would use a flag variable, a function with `return`, or `for … else`.
 
 ```mermaid
 flowchart TD
@@ -377,7 +377,7 @@ help: ensure that all possible cases are being handled by adding a match arm wit
   |
 ```
 
-**How to read it:** a `u8` can be 0 to 255. The arms cover 1, 2 and 3, so the compiler names exactly what is missing: `0` and `4` up to the maximum. Adding `_ => …` fixes it. This is called **exhaustiveness checking**, and it is one of Rust's best features: lesson 09 shows how it protects you when you add a new variant to an `enum`.
+**How to read it:** a `u8` can be 0 to 255. The arms cover 1, 2 and 3, so the compiler names exactly what is missing: `0` and `4` up to the maximum. Adding `_ => …` fixes it. This is called **exhaustiveness checking**, and it is one of Rust's best features: [lesson 09](09_enums_and_pattern_matching.md) shows how it protects you when you add a new variant to an `enum`.
 
 ## From Python
 
@@ -440,7 +440,7 @@ let mut found = None;
 | `for … else` | no equivalent | use a flag, a function, or a labelled `break` |
 | `break` out of two loops | `break 'outer;` | labels start with `'` |
 | `match` (3.10+) | `match` | in Rust all cases must be covered |
-| `x := y` in a condition | `if let`, `while let` | lesson 09 |
+| `x := y` in a condition | `if let`, `while let` | [lesson 09](09_enums_and_pattern_matching.md) |
 
 **The mental-model shift.** In Python, control-flow keywords are *statements* that you must combine with assignments to get a result (`x = …` in each branch, a flag plus `break`). In Rust they are *expressions*: `let x = if …`, `let x = loop { … break v; }`, `let x = match …`. The value flows out of the construct, which is why branches have to agree on a type.
 
@@ -585,7 +585,7 @@ pub fn collatz_steps(mut n: u64) -> u32 {
     steps
 }
 ```
-The parameter is `mut` because the loop changes it (lesson 04). The path for 6 is 6, 3, 10, 5, 16, 8, 4, 2, 1: eight steps.
+The parameter is `mut` because the loop changes it ([lesson 04](04_functions_and_expressions.md)). The path for 6 is 6, 3, 10, 5, 16, 8, 4, 2, 1: eight steps.
 </details>
 
 ### Exercise 4 — first power of two above (medium)

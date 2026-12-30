@@ -241,7 +241,7 @@ Three consequences:
 | a folder such as `/` or `/etc` as a volume | the container changes the files of the host |
 | `network_mode: host` | no network of its own; reaches services that listen only locally |
 
-The same goes for people. On Linux, members of the group `docker` can become root on this computer ([Docker](https://docs.docker.com/engine/install/linux-postinstall/)). In lesson 02 you would have to put this group on the audit list. **Rootless mode** is an alternative: Docker itself runs as a normal user.
+The same goes for people. On Linux, members of the group `docker` can become root on this computer ([Docker](https://docs.docker.com/engine/install/linux-postinstall/)). In [lesson 02](02_privilege_escalation_and_hardening.ipynb) you would have to put this group on the audit list. **Rootless mode** is an alternative: Docker itself runs as a normal user.
 
 ## 6. Weak and hardened, side by side
 
@@ -356,7 +356,7 @@ The database has no `cap_drop: [ALL]`. The official image starts as root, prepar
 
 ### A test that fails for the weak file
 
-As in lesson 02, we turn the rules into a program. It reads compose files with the package PyYAML:
+As in [lesson 02](02_privilege_escalation_and_hardening.ipynb), we turn the rules into a program. It reads compose files with the package PyYAML:
 
 ```python
 import sys, yaml
@@ -628,7 +628,7 @@ The backup program should write new files into `foxglove-backups`, and never del
 }
 ```
 
-One risk is left: `PutObject` can **overwrite** an old copy with a new file of the same name. The policy can't prevent that. For this you need *versioning* or a time lock on the bucket (lesson 04: "out of reach").
+One risk is left: `PutObject` can **overwrite** an old copy with a new file of the same name. The policy can't prevent that. For this you need *versioning* or a time lock on the bucket ([lesson 04](04_malware_and_ransomware.md): "out of reach").
 </details>
 
 ### Exercise 3 — an alarm for public buckets (medium)

@@ -26,7 +26,7 @@ An analogy: a **shared notebook with an unlimited undo**, where every page you e
 | "It worked on my machine last week" | A commit identifies the exact code that ran |
 | Fear of experiments | A branch is cheap; throw it away if it fails |
 
-Later lessons depend on this one: tests run on every commit (lesson 08), the CI pipeline starts from a commit (lesson 09), and data science work needs it for reproducibility (lesson 06).
+Later lessons depend on this one: tests run on every commit ([lesson 08](08_testing_and_quality.md)), the CI pipeline starts from a commit ([lesson 09](09_ci_cd_and_devops.md)), and data science work needs it for reproducibility ([lesson 06](06_data_science_project_lifecycle.md)).
 
 ## 1. What git stores: commits and the DAG
 
@@ -234,7 +234,7 @@ Tips that prevent most conflicts: keep branches **short-lived**, merge or rebase
 
 ## 4. Branching strategies
 
-A **branching strategy** is a team agreement on which branches exist, how long they live and how code reaches production. The choice is mostly about how often you release (lesson 09).
+A **branching strategy** is a team agreement on which branches exist, how long they live and how code reaches production. The choice is mostly about how often you release ([lesson 09](09_ci_cd_and_devops.md)).
 
 ```mermaid
 flowchart TD
@@ -272,7 +272,7 @@ For a data team of two to ten people shipping notebooks, pipelines and a model s
 
 ## 5. Pull requests and code review
 
-A **pull request** (PR; **merge request** on GitLab) proposes merging a branch into another and opens a discussion. Alongside automated checks (lesson 09), a human **code review** is how a team spreads knowledge, catches defects and keeps the design consistent. Google's engineering guide frames the goal as improving the overall health of the code over time, not achieving perfection.
+A **pull request** (PR; **merge request** on GitLab) proposes merging a branch into another and opens a discussion. Alongside automated checks ([lesson 09](09_ci_cd_and_devops.md)), a human **code review** is how a team spreads knowledge, catches defects and keeps the design consistent. Google's engineering guide frames the goal as improving the overall health of the code over time, not achieving perfection.
 
 **For the author**
 
@@ -478,7 +478,7 @@ Your five-person data team ships a model API weekly and keeps having broken `mai
 
 <details><summary>Solution</summary>
 
-Branches: GitHub flow with short-lived branches off `main`, `main` protected (no direct pushes). PRs: under about 300 changed lines, one purpose, a template asking what/why/how tested. Required checks before review: tests, a linter and formatter, and a data-validation test (lesson 08); merging is blocked while red. Review: one approval from a teammate (two for model or schema changes), a team agreement to respond within one working day, with a nit/blocking convention. Squash merge for a readable history. Metric: **review turnaround time** (time from opening to merge) and the **percentage of `main` commits that fail the build**; both should fall within a month. If they do not, the PRs are probably still too big.
+Branches: GitHub flow with short-lived branches off `main`, `main` protected (no direct pushes). PRs: under about 300 changed lines, one purpose, a template asking what/why/how tested. Required checks before review: tests, a linter and formatter, and a data-validation test ([lesson 08](08_testing_and_quality.md)); merging is blocked while red. Review: one approval from a teammate (two for model or schema changes), a team agreement to respond within one working day, with a nit/blocking convention. Squash merge for a readable history. Metric: **review turnaround time** (time from opening to merge) and the **percentage of `main` commits that fail the build**; both should fall within a month. If they do not, the PRs are probably still too big.
 </details>
 
 ## Recap

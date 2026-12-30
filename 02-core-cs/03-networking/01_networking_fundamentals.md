@@ -22,8 +22,8 @@ An everyday analogy is the postal service. You write a letter (the message), put
 | Layer of the problem | Question it answers | Where this course covers it |
 |---|---|---|
 | Physical and link | How do bits cross one cable or Wi-Fi hop? | this lesson (overview) |
-| Network (IP) | How does a packet find a machine across many networks? | lesson 02 |
-| Transport (TCP, UDP) | How do two programs exchange data reliably, or quickly? | lesson 03 |
+| Network (IP) | How does a packet find a machine across many networks? | [lesson 02](02_ip_addressing_and_routing.md) |
+| Transport (TCP, UDP) | How do two programs exchange data reliably, or quickly? | [lesson 03](03_tcp_and_udp.md) |
 | Application (DNS, HTTP) | What do the programs actually say to each other? | lessons 04 and 05 |
 | Security (TLS) | How do we keep the conversation private and authentic? | [lesson 06](06_tls_and_https.md) |
 
@@ -46,9 +46,9 @@ flowchart LR
     S2 --> B["Server"]
 ```
 
-*Reading the diagram:* there are two possible routes between the laptop and the server (through Router 2 or Router 3). Packet switching lets consecutive packets of one conversation take either route, and lets another conversation use the same routers at the same time. A router is a device that looks at a packet's destination address and decides which outgoing link to use; lesson 02 explains how.
+*Reading the diagram:* there are two possible routes between the laptop and the server (through Router 2 or Router 3). Packet switching lets consecutive packets of one conversation take either route, and lets another conversation use the same routers at the same time. A router is a device that looks at a packet's destination address and decides which outgoing link to use; [lesson 02](02_ip_addressing_and_routing.md) explains how.
 
-Each router uses **store-and-forward**: it receives a whole packet, checks it, then sends it onwards. If packets arrive faster than the outgoing link can send them, they wait in a **queue** (a buffer). If the buffer is full, the router **drops** a packet. Dropping is not a bug; it is how the network says "slow down", and TCP (lesson 03) listens for it.
+Each router uses **store-and-forward**: it receives a whole packet, checks it, then sends it onwards. If packets arrive faster than the outgoing link can send them, they wait in a **queue** (a buffer). If the buffer is full, the router **drops** a packet. Dropping is not a bug; it is how the network says "slow down", and TCP ([lesson 03](03_tcp_and_udp.md)) listens for it.
 
 **Why share links?** Statistical multiplexing. Suppose a 1 Mbit/s link, and every user needs 100 kbit/s while active but is active only 10% of the time. Circuit switching must reserve a slice per user, so it supports 10 users. With packet switching, 35 users can share the link: the chance that more than 10 of them are active at the same instant is about 0.04% (a binomial calculation, the classic example in Kurose and Ross). Almost always there is enough capacity, and the 3.5x gain in users is free. The price: when too many are active at once, packets queue up or are dropped. A circuit gives a guarantee; packets give efficiency.
 
@@ -69,7 +69,7 @@ Two devices you will see everywhere:
 
 A **host** is any machine that sends or receives data (laptop, phone, server). When you load a web page, your host sends data through a switch or Wi-Fi access point, then your home router, then your internet provider's routers, possibly several carriers, and finally the server's own LAN. Every one of those devices is a **hop**.
 
-**What just happened:** nothing to run, but the vocabulary matters. "Same LAN" means "reachable without a router, using MAC addresses". "Different network" means "a router has to be involved, using IP addresses". Lesson 02 builds on exactly this split.
+**What just happened:** nothing to run, but the vocabulary matters. "Same LAN" means "reachable without a router, using MAC addresses". "Different network" means "a router has to be involved, using IP addresses". [Lesson 02](02_ip_addressing_and_routing.md) builds on exactly this split.
 
 ## 3. Bandwidth, latency, throughput
 
@@ -112,7 +112,7 @@ sequenceDiagram
 
 ### Bandwidth-delay product
 
-The **bandwidth-delay product (BDP)** is `bandwidth x RTT`. It is the amount of data that can be "in flight" (sent but not yet acknowledged) on the path, like the volume of the pipe. For a 100 Mbit/s path with a 50 ms RTT: 100,000,000 bit/s x 0.05 s = 5,000,000 bit = **625,000 bytes**. A sender that waits for an acknowledgement after every 64 KB can send only 64 KB per 50 ms, about 10 Mbit/s: one tenth of the link. That is why a fast link can feel slow, and it is the reason TCP's window size (lesson 03) matters.
+The **bandwidth-delay product (BDP)** is `bandwidth x RTT`. It is the amount of data that can be "in flight" (sent but not yet acknowledged) on the path, like the volume of the pipe. For a 100 Mbit/s path with a 50 ms RTT: 100,000,000 bit/s x 0.05 s = 5,000,000 bit = **625,000 bytes**. A sender that waits for an acknowledgement after every 64 KB can send only 64 KB per 50 ms, about 10 Mbit/s: one tenth of the link. That is why a fast link can feel slow, and it is the reason TCP's window size ([lesson 03](03_tcp_and_udp.md)) matters.
 
 **What just happened:** the numbers above were computed by hand (and double-checked in Python while writing this lesson). The rules to remember: transmission delay = size / bandwidth; propagation delay = distance / speed; RTT is twice the one-way propagation plus everything else; BDP = bandwidth x RTT.
 
@@ -226,7 +226,7 @@ sequenceDiagram
 
 - **Confusing bandwidth with latency.** "We bought a faster line" fixes big downloads, not slow first bytes. Ask whether the work is bytes (bandwidth) or round trips (latency).
 - **Mixing bits and bytes.** A "100 Mbit/s" connection downloads at most 12.5 MB/s. Divide by 8, and then by a bit more for header overhead.
-- **Quoting bandwidth as if it were throughput.** Measured throughput is lower because of loss, queueing and the sender's own limits (the congestion window in lesson 03).
+- **Quoting bandwidth as if it were throughput.** Measured throughput is lower because of loss, queueing and the sender's own limits (the congestion window in [lesson 03](03_tcp_and_udp.md)).
 - **Thinking a router reads your HTTP.** A normal router looks only at the IP header. Devices that inspect higher layers (firewalls, load balancers, proxies) are doing extra work on purpose.
 - **Treating OSI as the law.** The Internet follows the TCP/IP model; the seven OSI layers are a vocabulary. Protocols such as TLS and QUIC do not map cleanly to one OSI layer.
 - **Assuming packets arrive in order, exactly once.** IP gives no such promise: packets can be dropped, duplicated or reordered. Reliability is the transport layer's job (TCP), not IP's.
@@ -261,7 +261,7 @@ Application (HTTP, DNS, SSH), Transport (TCP, UDP, QUIC), Internet (IP, ICMP) an
 
 <details><summary>Answer</summary>
 
-Each layer adds its own header to the data from the layer above, producing segment, packet and frame; the receiver strips them in reverse. As a packet crosses routers, the Ethernet header (MAC addresses) is rewritten at every hop and the IP TTL decreases, but the source and destination IP addresses and the TCP/UDP header stay unchanged end to end (apart from devices like NAT that rewrite addresses deliberately, lesson 02).
+Each layer adds its own header to the data from the layer above, producing segment, packet and frame; the receiver strips them in reverse. As a packet crosses routers, the Ethernet header (MAC addresses) is rewritten at every hop and the IP TTL decreases, but the source and destination IP addresses and the TCP/UDP header stay unchanged end to end (apart from devices like NAT that rewrite addresses deliberately, [lesson 02](02_ip_addressing_and_routing.md)).
 </details>
 
 **Q5. A page loads quickly in the same city but slowly from another continent, even though the bandwidth is identical. Why?**
@@ -340,7 +340,7 @@ A team in Mumbai runs a service in a Virginia (US) data centre, roughly 13,000 k
 
 <details><summary>Solution</summary>
 
-(a) One way at 200,000 km/s: 13,000 / 200,000 = 65 ms; RTT at least **130 ms** (real paths are longer, so 200 ms or more is plausible). (b) Round trips: DNS 1 (if not cached at a nearby resolver), TCP 1, TLS 1, HTML 1, then 6 sequential fetches = about **10**; 10 x 130 ms = **1.3 s at the very least**, and several seconds in practice when RTT is 200+ ms, even though the 80 KB itself takes 6.4 ms at 100 Mbit/s. (c) In order: put a **CDN** in front (static content from a nearby edge, TLS terminated nearby); **reuse connections and fetch in parallel** (HTTP/2 or HTTP/3 multiplexing, lesson 05; preconnect hints); **reduce requests** by bundling and inlining critical resources, and consider a regional deployment of the dynamic part. Raising bandwidth is not on the list: the delay is round trips, not bytes.
+(a) One way at 200,000 km/s: 13,000 / 200,000 = 65 ms; RTT at least **130 ms** (real paths are longer, so 200 ms or more is plausible). (b) Round trips: DNS 1 (if not cached at a nearby resolver), TCP 1, TLS 1, HTML 1, then 6 sequential fetches = about **10**; 10 x 130 ms = **1.3 s at the very least**, and several seconds in practice when RTT is 200+ ms, even though the 80 KB itself takes 6.4 ms at 100 Mbit/s. (c) In order: put a **CDN** in front (static content from a nearby edge, TLS terminated nearby); **reuse connections and fetch in parallel** (HTTP/2 or HTTP/3 multiplexing, [lesson 05](05_http.md); preconnect hints); **reduce requests** by bundling and inlining critical resources, and consider a regional deployment of the dynamic part. Raising bandwidth is not on the list: the delay is round trips, not bytes.
 </details>
 
 ## Recap
@@ -361,6 +361,6 @@ A team in Mumbai runs a service in a Virginia (US) data centre, roughly 13,000 k
 - [RFC 791 — Internet Protocol](https://www.rfc-editor.org/rfc/rfc791) — the original IPv4 specification: header fields, TTL, fragmentation.
 - [Wikipedia — OSI model](https://en.wikipedia.org/wiki/OSI_model) — the seven layers with the protocols and devices usually placed at each.
 - [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — a free guide that shows how layers appear when you write sockets code (used in [lesson 08](08_socket_programming_lab.ipynb)).
-- [MDN — Evolution of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP) — how the application layer grew on top of these foundations (a preview of lesson 05).
+- [MDN — Evolution of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP) — how the application layer grew on top of these foundations (a preview of [lesson 05](05_http.md)).
 
 **Next:** [lesson 02 — IP addressing and routing](02_ip_addressing_and_routing.md).

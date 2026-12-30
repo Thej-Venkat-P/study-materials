@@ -16,7 +16,7 @@
 
 ## Big picture
 
-Lesson 02 gave you single values: numbers, `bool`, `char`. Real programs need *groups*: a point with an x and a y, the twelve month lengths, a person's name. Python gives you `tuple`, `list` and `str` for this, and they all quietly manage their own memory. Rust splits the job more carefully, because the *size* of a value matters to the compiler:
+[Lesson 02](02_variables_types_and_mutability.md) gave you single values: numbers, `bool`, `char`. Real programs need *groups*: a point with an x and a y, the twelve month lengths, a person's name. Python gives you `tuple`, `list` and `str` for this, and they all quietly manage their own memory. Rust splits the job more carefully, because the *size* of a value matters to the compiler:
 
 | Need | Python | Rust | Size known at compile time? |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Lesson 02 gave you single values: numbers, `bool`, `char`. Real programs need *g
 
 A physical analogy: an **array** is an egg carton with exactly twelve slots; a **`Vec`** is a shelf you can keep adding boxes to; a **slice** is a sticky note saying "look at slots 3 to 5 of that carton" — it does not copy the eggs.
 
-This lesson is deliberately a *first look*. The question "who owns the memory behind a `String` or a `Vec`, and who frees it?" belongs to lesson 06 (ownership); here you only learn to *use* them.
+This lesson is deliberately a *first look*. The question "who owns the memory behind a `String` or a `Vec`, and who frees it?" belongs to [lesson 06](06_ownership.md) (ownership); here you only learn to *use* them.
 
 ## 1. Tuples
 
@@ -52,7 +52,7 @@ println!("the empty tuple, called unit: {nothing:?}");
   the empty tuple, called unit: ()
 ```
 
-**What just happened:** fields are read with a **dot and a position** (`person.0`, counting from 0), not with square brackets as in Python. The line `let (name, age, _height) = person;` is **destructuring**: it takes the tuple apart into three variables at once, like Python's `name, age, height = person`. A name starting with `_` tells the compiler "I know this is unused". The **empty tuple `()`** is called **unit**; it is the value of "nothing to return", and you will see it again in lesson 04. Tuples have a fixed length and positional fields, so they suit small, short-lived groups such as a function returning two values; when fields need names, lesson 08 introduces structs.
+**What just happened:** fields are read with a **dot and a position** (`person.0`, counting from 0), not with square brackets as in Python. The line `let (name, age, _height) = person;` is **destructuring**: it takes the tuple apart into three variables at once, like Python's `name, age, height = person`. A name starting with `_` tells the compiler "I know this is unused". The **empty tuple `()`** is called **unit**; it is the value of "nothing to return", and you will see it again in [lesson 04](04_functions_and_expressions.md). Tuples have a fixed length and positional fields, so they suit small, short-lived groups such as a function returning two values; when fields need names, [lesson 08](08_structs_and_methods.md) introduces structs.
 
 Printing a tuple needs the *debug* placeholder `{:?}`. With `{}` the compiler refuses:
 
@@ -99,7 +99,7 @@ println!("array of i32 x 4 takes {} bytes", size_of::<[i32; 4]>());
   array of i32 x 4 takes 16 bytes
 ```
 
-**What just happened:** `[0; 6]` is the repeat form (like Python's `[0] * 6`, but the 6 must be known when compiling). The array of four `i32` takes exactly 4 × 4 = 16 bytes — the elements sit side by side with no extra header, unlike a Python list of pointers to objects. `days[1]` indexes from 0 like Python. `.get(10)` returns `None` instead of failing, because it returns an `Option` (lesson 09).
+**What just happened:** `[0; 6]` is the repeat form (like Python's `[0] * 6`, but the 6 must be known when compiling). The array of four `i32` takes exactly 4 × 4 = 16 bytes — the elements sit side by side with no extra header, unlike a Python list of pointers to objects. `days[1]` indexes from 0 like Python. `.get(10)` returns `None` instead of failing, because it returns an `Option` ([lesson 09](09_enums_and_pattern_matching.md)).
 
 **Out-of-bounds indexing.** In Python you get `IndexError`. In Rust, indexing with `[]` past the end **panics** — the program stops with an exact message — and it never reads memory outside the array, which is what C would do. When the compiler can see the mistake, it refuses to build at all:
 
@@ -152,7 +152,7 @@ println!("total of whole array = {}, of the slice = {}", total(&days), total(par
   total of whole array = 120, of the slice = 59
 ```
 
-**What just happened:** the range `1..3` includes the start and excludes the end (as in Python's `1:3`); `..2` means "from the start", `2..` "to the end". The leading `&` means "borrow" — look, don't take; lesson 07 explains borrowing properly. The big difference from Python: `lst[1:3]` **copies** the elements into a new list; `&days[1..3]` copies nothing, it just remembers where the part starts and how long it is. The function `total` takes `&[i32]`, so one function serves a whole array, a part of it, or (soon) a `Vec`. `numbers.iter().sum()` adds the elements; iterators are the topic of the intermediate section — read it as "add them all up".
+**What just happened:** the range `1..3` includes the start and excludes the end (as in Python's `1:3`); `..2` means "from the start", `2..` "to the end". The leading `&` means "borrow" — look, don't take; [lesson 07](07_references_and_borrowing.md) explains borrowing properly. The big difference from Python: `lst[1:3]` **copies** the elements into a new list; `&days[1..3]` copies nothing, it just remembers where the part starts and how long it is. The function `total` takes `&[i32]`, so one function serves a whole array, a part of it, or (soon) a `Vec`. `numbers.iter().sum()` adds the elements; iterators are the topic of the intermediate section — read it as "add them all up".
 
 ```mermaid
 flowchart LR
@@ -346,7 +346,7 @@ println!("vec! macro: {squares:?}, contains 9? {}", squares.contains(&9));
   vec! macro: [1, 4, 9, 16], contains 9? true
 ```
 
-**What just happened:** `Vec::new()` makes an empty vector; its element type is inferred from the first `push` (here `i32`). `push` and `pop` work at the end, like Python's `append` and `pop()`; `pop` returns `Some(value)`, or `None` when the vector is empty, instead of raising an error. `vec![…]` is a macro that builds a vector from a list. `contains(&9)` takes a *reference* to the value (lesson 07 explains the `&`).
+**What just happened:** `Vec::new()` makes an empty vector; its element type is inferred from the first `push` (here `i32`). `push` and `pop` work at the end, like Python's `append` and `pop()`; `pop` returns `Some(value)`, or `None` when the vector is empty, instead of raising an error. `vec![…]` is a macro that builds a vector from a list. `contains(&9)` takes a *reference* to the value ([lesson 07](07_references_and_borrowing.md) explains the `&`).
 
 A vector that you want to change must be `mut`. If you forget:
 
@@ -371,7 +371,7 @@ help: consider changing this to be mutable
   |         +++
 ```
 
-**How to read it:** "cannot borrow as mutable, as it is not declared as mutable" is lesson 02's immutability rule applied to a collection. The fix is in the `help` section: `let mut`. A `Vec` has a whole lesson later in this section (collections), including the other collection types.
+**How to read it:** "cannot borrow as mutable, as it is not declared as mutable" is [lesson 02](02_variables_types_and_mutability.md)'s immutability rule applied to a collection. The fix is in the `help` section: `let mut`. A `Vec` has a whole lesson later in this section (collections), including the other collection types.
 
 ## 8. Formatting with `println!`
 
@@ -472,8 +472,8 @@ Reading the diagrams: whenever you see a slice or `&str`, think "pointer plus le
 - **Writing `s[0]` on a string (E0277).** UTF-8 characters vary in width. → `s.chars().nth(0)`, or a byte range such as `&s[0..1]` if you are sure of the boundary.
 - **Counting characters with `len()`.** It counts bytes: `"héllo".len()` is 6. → `s.chars().count()`.
 - **Slicing through a multi-byte character.** `&"héllo"[0..2]` panics. → Slice only at boundaries, or work with `chars()`.
-- **Declaring a function parameter as `String` when you only read it.** Callers must then give up their text (lesson 06). → Take `&str` for read-only text.
-- **Mixing element types in a `Vec` or array.** `vec![1, "two"]` is a compile error. → Use a tuple for mixed types (or an enum, lesson 09).
+- **Declaring a function parameter as `String` when you only read it.** Callers must then give up their text ([lesson 06](06_ownership.md)). → Take `&str` for read-only text.
+- **Mixing element types in a `Vec` or array.** `vec![1, "two"]` is a compile error. → Use a tuple for mixed types (or an enum, [lesson 09](09_enums_and_pattern_matching.md)).
 - **Expecting `a + b` to glue two `&str`s.** It is not defined for them. → Use `format!("{a}{b}")` or build a `String` with `push_str`.
 
 ## Interview corner
@@ -600,7 +600,7 @@ pub fn append_and_count(mut items: Vec<i32>, extra: i32) -> (Vec<i32>, usize) {
     (items, count)
 }
 ```
-Take the length *before* building the tuple: once `items` is placed in the tuple, it has moved there (the subject of lesson 06). Writing `(items, items.len())` is a compile error for that reason.
+Take the length *before* building the tuple: once `items` is placed in the tuple, it has moved there (the subject of [lesson 06](06_ownership.md)). Writing `(items, items.len())` is a compile error for that reason.
 </details>
 
 ## Recap

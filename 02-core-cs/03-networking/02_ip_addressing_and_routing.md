@@ -15,7 +15,7 @@
 
 ## Big picture
 
-Lesson 01 showed that the Internet moves **packets** hop by hop, and that routers forward them using **IP addresses**. This lesson is about those addresses and the forwarding rules.
+[Lesson 01](01_networking_fundamentals.md) showed that the Internet moves **packets** hop by hop, and that routers forward them using **IP addresses**. This lesson is about those addresses and the forwarding rules.
 
 An IP address plays the role of a postal address: structured so that a sorting office far away can send the letter in the right general direction without knowing the exact house. A postcode says "this region"; the street says "this part of the region". An IP address works the same way: the first bits identify a **network**, the remaining bits identify a **host** inside it. A router far away only needs to know which way to send traffic for "that network", not for each of the billions of hosts in it. That hierarchy is what keeps routing tables manageable.
 
@@ -132,12 +132,12 @@ sequenceDiagram
     NAT->>PC: src 203.0.113.9:443 to dst 192.168.1.20:51000
 ```
 
-*Reading the diagram:* the server only ever sees the router's public address and port `40001`. Many laptops behind the same router are told apart by their different **public port numbers** in the table. (Ports are explained in lesson 03; for now, a port says which program on a machine.) A packet arriving from the Internet with no matching table entry has nobody to be delivered to, so the router drops it. That is why NAT behaves like a one-way door.
+*Reading the diagram:* the server only ever sees the router's public address and port `40001`. Many laptops behind the same router are told apart by their different **public port numbers** in the table. (Ports are explained in [lesson 03](03_tcp_and_udp.md); for now, a port says which program on a machine.) A packet arriving from the Internet with no matching table entry has nobody to be delivered to, so the router drops it. That is why NAT behaves like a one-way door.
 
 What NAT costs:
 
 - **No inbound connections by default.** Outside hosts cannot start a conversation with a machine behind NAT unless you configure **port forwarding** or use tricks (hole punching, relays) as video calls do.
-- **Breaks the end-to-end principle** (lesson 01): the address the server sees is not the address the client has. Logs, rate limits and geolocation see the NAT's address, so many users can look like one.
+- **Breaks the end-to-end principle** ([lesson 01](01_networking_fundamentals.md)): the address the server sees is not the address the client has. Logs, rate limits and geolocation see the NAT's address, so many users can look like one.
 - **State in the middle:** the table has a limited size and entries time out, so long idle connections can silently die (which is why keep-alive messages exist).
 - **NAT is not a security mechanism**, though it blocks unsolicited inbound packets as a side effect; a firewall is the real tool.
 
@@ -205,7 +205,7 @@ Two small protocols make "plug in and it works" possible.
 3. **Request:** the client says "I will take that one" (also broadcast, so other servers know).
 4. **Acknowledge:** the server confirms and grants a **lease**, a time limit after which the client must renew.
 
-**ARP (Address Resolution Protocol, RFC 826)** solves the problem from lesson 01: on a LAN, frames are delivered by **MAC address**, but the host knows only the next hop's **IP address**. It **broadcasts** "who has 192.0.2.1? tell 192.0.2.50", and the owner replies with its MAC. The answer is cached in an **ARP table** for a while. (IPv6 uses Neighbor Discovery for the same job.)
+**ARP (Address Resolution Protocol, RFC 826)** solves the problem from [lesson 01](01_networking_fundamentals.md): on a LAN, frames are delivered by **MAC address**, but the host knows only the next hop's **IP address**. It **broadcasts** "who has 192.0.2.1? tell 192.0.2.50", and the owner replies with its MAC. The answer is cached in an **ARP table** for a while. (IPv6 uses Neighbor Discovery for the same job.)
 
 ```mermaid
 sequenceDiagram

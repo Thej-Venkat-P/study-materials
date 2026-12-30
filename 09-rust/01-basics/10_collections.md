@@ -16,7 +16,7 @@
 
 ## Big picture
 
-Arrays (lesson 03) have a fixed length known at compile time. Most programs need containers that **grow**, and Rust's standard library provides them. Their contents live on the **heap** (lesson 06), and each collection **owns** its items: dropping the collection drops every item.
+Arrays ([lesson 03](03_compound_types_and_strings_intro.md)) have a fixed length known at compile time. Most programs need containers that **grow**, and Rust's standard library provides them. Their contents live on the **heap** ([lesson 06](06_ownership.md)), and each collection **owns** its items: dropping the collection drops every item.
 
 An analogy: arrays are an **egg carton** (fixed slots). A `Vec` is a **bookshelf you can extend**; a `String` is a **bookshelf of letters**, with a twist about what "a letter" is; a `HashMap` is a **filing cabinet with labelled folders**.
 
@@ -59,7 +59,7 @@ println!("{:?}", &w[1..3]);  // a slice (lesson 07)
   slice w[1..3] = [2, 3]
 ```
 
-**What just happened:** `Vec::new()` creates an empty vector; the element type is inferred from the first `push` (here also written out). `v[i]` is the quick way to read and **panics** if `i` is out of range; `v.get(i)` returns `Option<&T>` (lesson 09), which is what you want for untrusted indices. `insert(0, 5)` puts 5 at the front and shifts everything right (O(n)); `remove(1)` then removed the 10, so the result is `[5, 20]`. A `Vec` is three words on the stack — pointer, length, capacity — just like `String` in lesson 06; when the capacity is used up, `push` allocates a bigger buffer and moves the items over.
+**What just happened:** `Vec::new()` creates an empty vector; the element type is inferred from the first `push` (here also written out). `v[i]` is the quick way to read and **panics** if `i` is out of range; `v.get(i)` returns `Option<&T>` ([lesson 09](09_enums_and_pattern_matching.md)), which is what you want for untrusted indices. `insert(0, 5)` puts 5 at the front and shifts everything right (O(n)); `remove(1)` then removed the 10, so the result is `[5, 20]`. A `Vec` is three words on the stack — pointer, length, capacity — just like `String` in [lesson 06](06_ownership.md); when the capacity is used up, `push` allocates a bigger buffer and moves the items over.
 
 The panic for a bad index looks like this (a real run):
 
@@ -69,7 +69,7 @@ index out of bounds: the len is 3 but the index is 5
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-(The thread id Rust prints after `'main'` is omitted.) **How to read it:** a *panic* stops the program (lesson 11) and says where and why. It is not an exception you can quietly ignore; prefer `.get()` when the index may be wrong.
+(The thread id Rust prints after `'main'` is omitted.) **How to read it:** a *panic* stops the program ([lesson 11](11_error_handling.md)) and says where and why. It is not an exception you can quietly ignore; prefer `.get()` when the index may be wrong.
 
 ## 2. Looping: borrow, mutate or consume
 
@@ -96,7 +96,7 @@ for n in nums { total += n; }   // nums moved into the loop
   total = 60 (nums is gone)
 ```
 
-If you use a vector after the consuming form with a non-`Copy` item type, you get the move error from lesson 06:
+If you use a vector after the consuming form with a non-`Copy` item type, you get the move error from [lesson 06](06_ownership.md):
 
 ```text
 error[E0382]: borrow of moved value: `names`
@@ -117,7 +117,7 @@ help: consider iterating over a slice of the `Vec<String>`'s content to avoid mo
     |              +
 ```
 
-**How to read it:** the `for` loop quietly calls `.into_iter()`, which takes ownership; the `help:` says to loop over `&names` instead. (A `note:` into the standard library's source is cut at the `...`.) And mutating the vector while borrowing it for a loop is the rule from lesson 07:
+**How to read it:** the `for` loop quietly calls `.into_iter()`, which takes ownership; the `help:` says to loop over `&names` instead. (A `note:` into the standard library's source is cut at the `...`.) And mutating the vector while borrowing it for a loop is the rule from [lesson 07](07_references_and_borrowing.md):
 
 ```text
 error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
@@ -209,7 +209,7 @@ thread 'main' panicked at l10_boundary.rs:3:18:
 end byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3 of string)
 ```
 
-Useful `String` / `&str` methods used above: `push` (one `char`), `push_str` (a `&str`), `format!` (build a new `String`), `to_uppercase`, `contains`, `split`, `trim`. Plain `&str` is a borrowed slice of a `String` or of a literal baked into the program (lesson 03).
+Useful `String` / `&str` methods used above: `push` (one `char`), `push_str` (a `&str`), `format!` (build a new `String`), `to_uppercase`, `contains`, `split`, `trim`. Plain `&str` is a borrowed slice of a `String` or of a literal baked into the program ([lesson 03](03_compound_types_and_strings_intro.md)).
 
 ## 4. `HashMap<K, V>`
 
@@ -232,7 +232,7 @@ println!("{old:?} {:?} {:?}", ages.get("asha"), ages.get("zed"));
   keys (sorted) = ["asha", "ben"]
 ```
 
-**What just happened:** `insert` returns the old value as an `Option` (`Some(30)` because `asha` already existed). `get` returns `Option<&V>`: `None` instead of Python's `KeyError`. `ages.get("asha")` takes a `&str` although the keys are `String`s, thanks to borrowing conversions. The map **owns** its keys and values: inserting a `String` moves it in (lesson 06). Iteration order is **unspecified** — it changes between runs on purpose, to resist hash-flooding attacks — so the example collects and `sort`s the keys before printing. Never depend on `HashMap` order; use `BTreeMap` for sorted output.
+**What just happened:** `insert` returns the old value as an `Option` (`Some(30)` because `asha` already existed). `get` returns `Option<&V>`: `None` instead of Python's `KeyError`. `ages.get("asha")` takes a `&str` although the keys are `String`s, thanks to borrowing conversions. The map **owns** its keys and values: inserting a `String` moves it in ([lesson 06](06_ownership.md)). Iteration order is **unspecified** — it changes between runs on purpose, to resist hash-flooding attacks — so the example collects and `sort`s the keys before printing. Never depend on `HashMap` order; use `BTreeMap` for sorted output.
 
 Indexing with `map["key"]` also exists but panics when the key is absent; use `get`.
 
@@ -248,7 +248,7 @@ for word in text.split_whitespace() {
 }
 ```
 
-`entry(word)` returns an `Entry` — "the slot for this key, occupied or vacant". `.or_insert(0)` fills a vacant slot with 0 and returns `&mut i32` pointing at the value either way, and `*… += 1` increments through the reference (lesson 07). The example then turns the map into a sorted vector:
+`entry(word)` returns an `Entry` — "the slot for this key, occupied or vacant". `.or_insert(0)` fills a vacant slot with 0 and returns `&mut i32` pointing at the value either way, and `*… += 1` increments through the reference ([lesson 07](07_references_and_borrowing.md)). The example then turns the map into a sorted vector:
 
 ```text
 == 5. the entry API: count words ==

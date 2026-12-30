@@ -20,7 +20,7 @@ A **project** is a temporary effort with a defined result, as opposed to ongoing
 
 An analogy: organising a family trip. You decide the destination and what must happen (scope), the dates (time), and the budget (cost). You list the tasks (book flights, passports, hotel). Some must happen in order (passports before flights), others can run in parallel. You think about what could go wrong (a flight is cancelled), tell the people affected (grandparents who need to know the plan), and agree who does what (you book the hotel, your sibling arranges the car). When something changes, you adjust the plan and tell everyone.
 
-This lesson covers the toolbox. Agile teams (lesson 02) use many of these tools in a lighter form: a backlog instead of a full WBS, a roadmap instead of a full Gantt chart, but still risks, stakeholders and reporting. A **predictive** (plan-driven) approach fixes scope early and manages change; an **adaptive** (agile) approach fixes time and cost and lets scope flex. Real organisations mix them, and you should be able to use both.
+This lesson covers the toolbox. Agile teams ([lesson 02](02_agile_and_scrum.md)) use many of these tools in a lighter form: a backlog instead of a full WBS, a roadmap instead of a full Gantt chart, but still risks, stakeholders and reporting. A **predictive** (plan-driven) approach fixes scope early and manages change; an **adaptive** (agile) approach fixes time and cost and lets scope flex. Real organisations mix them, and you should be able to use both.
 
 | Tool | Question it answers | Output |
 |---|---|---|
@@ -60,7 +60,7 @@ How different approaches use it:
 | Approach | Fixed | Flexible |
 |---|---|---|
 | Traditional (predictive) | Scope | Time and cost (change requests extend them) |
-| Agile (lesson 02) | Time (sprint length) and cost (team size) | Scope (reprioritised each sprint) |
+| Agile ([lesson 02](02_agile_and_scrum.md)) | Time (sprint length) and cost (team size) | Scope (reprioritised each sprint) |
 
 The practical value of the triangle is a **conversation**: when a stakeholder says "we need everything by the original date with the same team", you ask "which of the three can move?" and show what each choice costs.
 
@@ -84,7 +84,7 @@ flowchart TD
 
 *Reading the diagram:* the level-1 boxes split the whole project; the level-2 boxes are the work packages that the team estimates and assigns. If a task on someone's list does not appear in any box, either the WBS is incomplete or the task is out of scope, and you should find out which. A WBS has **no times and no order**: those come next.
 
-A WBS is what lets you answer "what is in the project?" and "have we forgotten anything?" It is the base for estimates (lesson 04), the schedule, the cost and the risk analysis. In an agile team the **backlog** plays a similar role, as an ordered, evolving list of stories under epics.
+A WBS is what lets you answer "what is in the project?" and "have we forgotten anything?" It is the base for estimates ([lesson 04](04_requirements_and_estimation.md)), the schedule, the cost and the risk analysis. In an agile team the **backlog** plays a similar role, as an ordered, evolving list of stories under epics.
 
 ## 3. Schedule: Gantt chart, dependencies and the critical path
 
@@ -128,7 +128,7 @@ What the critical path tells you to do:
 - **Watch the critical tasks closely**: a day lost here is a day lost on the project.
 - **Put effort where it helps**: speeding up a non-critical task saves nothing for the deadline. Shortening a critical task helps only until another path becomes critical.
 - **Ways to compress the schedule**: **crashing** (adding resources to critical tasks, which costs money and has diminishing returns) and **fast-tracking** (running tasks in parallel that were planned in sequence, which adds risk and rework). Cutting scope is often the cheapest option.
-- **Remember the limits**: the plan is only as good as the estimates (lesson 04), the dependency list and the resource availability (the classic CPM ignores that one person cannot do two tasks at once).
+- **Remember the limits**: the plan is only as good as the estimates ([lesson 04](04_requirements_and_estimation.md)), the dependency list and the resource availability (the classic CPM ignores that one person cannot do two tasks at once).
 
 Adaptive teams replace the detailed Gantt chart with a **roadmap** (themes by quarter) and a **release forecast** based on velocity or throughput (lessons 02 and 03). The reasons are the same: a detailed long-range schedule becomes false precision when requirements move. Still, the dependency thinking (what blocks what, what is the long pole?) is valuable in any approach, for example across teams.
 
@@ -155,7 +155,7 @@ A **risk** is an uncertain event that, if it happens, affects an objective. (An 
 | **Transfer** | Shift the impact to someone else | Insurance, a fixed-price contract for that part, a vendor service level agreement |
 | **Accept** | Do nothing now (**passive**), or set aside a **contingency** (time, money) | Small risk; keep a buffer of two days |
 
-Good habits: write risks **specifically** (not "the schedule might slip"), assign **one owner** each, review the top risks at every status meeting, and keep a **contingency** (a reserve for known risks) separate from **management reserve** (for unknown ones). Retire risks that have passed and add new ones as the project learns. Agile projects keep the same register, often reviewed in the Retrospective or in planning, with the **spike** as a favourite mitigation (lesson 01).
+Good habits: write risks **specifically** (not "the schedule might slip"), assign **one owner** each, review the top risks at every status meeting, and keep a **contingency** (a reserve for known risks) separate from **management reserve** (for unknown ones). Retire risks that have passed and add new ones as the project learns. Agile projects keep the same register, often reviewed in the Retrospective or in planning, with the **spike** as a favourite mitigation ([lesson 01](01_sdlc_models.md)).
 
 ## 5. Stakeholders and the RACI matrix
 
@@ -225,7 +225,7 @@ Some organisations score key results from 0 to 1 and treat 0.6 to 0.7 on a "stre
 | Nature | Often a stretch | Often a threshold or target |
 | Example | "Reduce support calls by 40%" | "Support first-response time under 1 hour" |
 
-Pitfalls (a recurring theme of this course): when a measure becomes a target, people optimise the measure rather than the goal (lines of code, number of tickets closed, velocity). Prefer **outcomes** over **outputs**, pair a measure with a counter-measure (speed with quality), and use measures to learn, not to punish. In engineering organisations a well-known set of delivery measures is the **DORA metrics** (lesson 09).
+Pitfalls (a recurring theme of this course): when a measure becomes a target, people optimise the measure rather than the goal (lines of code, number of tickets closed, velocity). Prefer **outcomes** over **outputs**, pair a measure with a counter-measure (speed with quality), and use measures to learn, not to punish. In engineering organisations a well-known set of delivery measures is the **DORA metrics** ([lesson 09](09_ci_cd_and_devops.md)).
 
 ## 8. Situations and responses
 
@@ -237,7 +237,7 @@ Pitfalls (a recurring theme of this course): when a measure becomes a target, pe
 
 **Two senior stakeholders want opposite things.** Do not choose silently. Bring them to the shared goal, show the trade-off on the triple constraint, make the decision owner explicit (the sponsor), and record the decision. If it is political, escalate with a clear question and a recommendation.
 
-**A team member is overloaded or blocked.** Check whether they are on the critical path, rebalance work, remove the blocker (that is the manager's or Scrum Master's job), and look at WIP (lesson 03): doing five things at once makes all of them late.
+**A team member is overloaded or blocked.** Check whether they are on the critical path, rebalance work, remove the blocker (that is the manager's or Scrum Master's job), and look at WIP ([lesson 03](03_kanban_and_lean.md)): doing five things at once makes all of them late.
 
 **Someone asks "are we on track?" and you do not know.** That is the signal that the plan lacks small measurable milestones. Define the next three checkpoints with observable evidence (a working demo, a passed test, a signed-off deliverable) and report against those.
 

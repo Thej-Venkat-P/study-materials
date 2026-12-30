@@ -16,7 +16,7 @@
 
 ## Big picture
 
-In lesson 01 a bare `T` could do nothing, and we added bounds such as `PartialOrd` to allow comparison. Those names are **traits**. A trait is a named set of methods — an *ability* or *contract*. A type that implements the trait promises to provide those methods.
+In [lesson 01](01_generics.md) a bare `T` could do nothing, and we added bounds such as `PartialOrd` to allow comparison. Those names are **traits**. A trait is a named set of methods — an *ability* or *contract*. A type that implements the trait promises to provide those methods.
 
 An analogy: a **driving licence**. The licence does not say *who* you are or what car you drive; it says what you are allowed to do. A function that needs "anyone who can drive" accepts a van driver and a taxi driver alike, and never has to ask which vehicle it is.
 
@@ -257,7 +257,7 @@ println!("{:?}", Point { x: 1, y: 2 } + Point { x: 10, y: 20 });
 **What just happened:**
 
 - `Display::fmt` receives a **formatter** and writes into it with `write!`; once it exists, `{}` works and `.to_string()` exists for free (a blanket implementation: `impl<T: Display> ToString for T`).
-- `From<Fahrenheit> for Celsius` defines a conversion. Implementing `From` gives you `Into` automatically, so `Fahrenheit(212.0).into()` works; the *annotation* `: Celsius` tells `into` the target. Rule: implement `From`, call `.into()`. (`From` is also what the `?` operator uses to convert errors, lesson 11.)
+- `From<Fahrenheit> for Celsius` defines a conversion. Implementing `From` gives you `Into` automatically, so `Fahrenheit(212.0).into()` works; the *annotation* `: Celsius` tells `into` the target. Rule: implement `From`, call `.into()`. (`From` is also what the `?` operator uses to convert errors, [lesson 11](../01-basics/11_error_handling.md).)
 - `Add` is how Rust overloads `+`: `a + b` is just `Add::add(a, b)`. `type Output` names the result type. The other operators have traits too: `Sub`, `Mul`, `Neg`, `Index`, `AddAssign` for `+=`, ...
 - `Default` has a one-line manual form as well: `impl Default for T { fn default() -> Self { … } }`, useful when the zero value is *not* all-zero (e.g. a port of 8080).
 
@@ -291,7 +291,7 @@ error[E0117]: only traits defined in the current crate can be implemented for ty
 
 ## 6. Trait objects: choosing the type at run time (a first look)
 
-A generic `Vec<T>` holds items of *one* type. What if you want a list mixing squares and circles? Use a **trait object**: `dyn Shape` means "some value whose type implements `Shape`, found out at run time". Because its size is unknown, it lives behind a pointer — `Box<dyn Shape>` (a heap pointer, formally lesson 06 of this section) or `&dyn Shape`.
+A generic `Vec<T>` holds items of *one* type. What if you want a list mixing squares and circles? Use a **trait object**: `dyn Shape` means "some value whose type implements `Shape`, found out at run time". Because its size is unknown, it lives behind a pointer — `Box<dyn Shape>` (a heap pointer, formally [lesson 06](06_smart_pointers_and_interior_mutability.md) of this section) or `&dyn Shape`.
 
 ```rust
 let shapes: Vec<Box<dyn Shape>> = vec![
@@ -311,7 +311,7 @@ println!("{} bytes (a thin pointer is {})", size_of::<Box<dyn Shape>>(), size_of
   Box<dyn Shape> is a fat pointer: 16 bytes (a thin one is 8)
 ```
 
-**What just happened:** each item is a different struct, yet the loop treats them uniformly, and each call to `describe` finds the right version — the overridden one for the circle. A `Box<dyn Shape>` is a **fat pointer**: 16 bytes holding the address of the value *and* the address of a **vtable**, a small table of that type's method addresses. This is **dynamic dispatch**: one extra pointer hop per call, and the optimiser can no longer inline it. Generics use **static dispatch** (monomorphised, lesson 01).
+**What just happened:** each item is a different struct, yet the loop treats them uniformly, and each call to `describe` finds the right version — the overridden one for the circle. A `Box<dyn Shape>` is a **fat pointer**: 16 bytes holding the address of the value *and* the address of a **vtable**, a small table of that type's method addresses. This is **dynamic dispatch**: one extra pointer hop per call, and the optimiser can no longer inline it. Generics use **static dispatch** (monomorphised, [lesson 01](01_generics.md)).
 
 | | Generic `<T: Shape>` | Trait object `dyn Shape` |
 |---|---|---|
@@ -384,7 +384,7 @@ fn total_area<T: Shape>(items: &[T]) -> f64 { /* ... */ 0.0 }
 | `__repr__` / `__str__` | `Debug` / `Display` |
 | `__eq__`, `__lt__`, `__hash__` | `PartialEq`, `PartialOrd`, `Hash` (usually derived) |
 | `__add__` | `Add` |
-| `__iter__` | `IntoIterator` (lesson 05) |
+| `__iter__` | `IntoIterator` ([lesson 05](05_iterators.md)) |
 | a list of mixed objects | `Vec<Box<dyn Trait>>` |
 | monkey-patching a method onto a class | impossible; the orphan rule governs who may implement what |
 

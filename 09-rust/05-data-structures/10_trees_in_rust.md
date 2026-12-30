@@ -19,7 +19,7 @@
 
 A **tree** is a linked structure where every node has at most one parent and some number of children. A **binary tree** allows at most two children, called left and right. If the left subtree holds only smaller values and the right subtree only larger ones (the **binary search tree**, BST), searching is a walk from the root: go left or right at each node, O(height) steps. Trees also model file systems, expression parsers, the DOM, and the recursion tree of every divide-and-conquer algorithm. Tries (prefix trees) store words letter by letter. About a fifth of LeetCode is trees, so this lesson is the one to be fluent in.
 
-Lesson 09 showed that linked structures fight Rust's ownership. A tree is friendlier than a list, because ownership already flows downward: a parent owns its children. The trouble starts when the judge gives you `Rc<RefCell<TreeNode>>`, a shared and run-time-checked pointer, for a structure that does not need sharing.
+[Lesson 09](09_linked_lists_in_rust.md) showed that linked structures fight Rust's ownership. A tree is friendlier than a list, because ownership already flows downward: a parent owns its children. The trouble starts when the judge gives you `Rc<RefCell<TreeNode>>`, a shared and run-time-checked pointer, for a structure that does not need sharing.
 
 | Representation | Where you meet it | Cost per node | Mutation | Use it for |
 |---|---|---|---|---|
@@ -209,7 +209,7 @@ help: consider cloning the value if the performance cost is acceptable
    |                                  ++++++++
 ```
 
-**How to read it:** `root.borrow()` hands out a temporary `Ref` that only *lends* the node, so you cannot move the `left` field out of it. Here the compiler's `.clone()` hint is the right one: cloning an `Option<Rc<…>>` copies **a pointer and bumps a counter**, not the subtree. (That is different from lesson 09, where cloning a `Box` list copied everything.) `&root.borrow().left` also compiles but the temporary `Ref` is dropped at the end of the statement, so you could not keep the reference.
+**How to read it:** `root.borrow()` hands out a temporary `Ref` that only *lends* the node, so you cannot move the `left` field out of it. Here the compiler's `.clone()` hint is the right one: cloning an `Option<Rc<…>>` copies **a pointer and bumps a counter**, not the subtree. (That is different from [lesson 09](09_linked_lists_in_rust.md), where cloning a `Box` list copied everything.) `&root.borrow().left` also compiles but the temporary `Ref` is dropped at the end of the statement, so you could not keep the reference.
 
 Next, the reason the judge uses `RefCell`. With a plain `Rc` you cannot change a node at all:
 
@@ -351,7 +351,7 @@ The bounds are `Option<i32>` rather than `i32::MIN` and `i32::MAX`, because a tr
 
 ## 5. Owned trees with `Box`
 
-When you write your own tree, drop `Rc` and `RefCell`. A node owns its children through `Option<Box<Node>>`, exactly like the list of lesson 09:
+When you write your own tree, drop `Rc` and `RefCell`. A node owns its children through `Option<Box<Node>>`, exactly like the list of [lesson 09](09_linked_lists_in_rust.md):
 
 ```rust
 struct Node { val: i32, left: Option<Box<Node>>, right: Option<Box<Node>> }
@@ -423,7 +423,7 @@ impl ArenaBst {
   size of ANode = 56 bytes
 ```
 
-**What just happened:** inserting `5 3 8 1 4 7 9` gave ids 0 to 6 in insertion order; the node of key 4 has id 4, no children, and parent `Some(1)` (the node of key 3). Walking up from a node is a `while let` on `parent`; the **lowest common ancestor** (LCA) of two nodes uses it: lift the deeper node to the same depth, then lift both until they meet. The LCA of keys 1 and 4 is 3, of 1 and 9 is the root 5. In an `Rc` tree a parent pointer must be `Weak` (otherwise two nodes own each other and leak, lesson 09 §8); here it is an integer. The node is 56 bytes because three `Option<usize>` cost 16 bytes each.
+**What just happened:** inserting `5 3 8 1 4 7 9` gave ids 0 to 6 in insertion order; the node of key 4 has id 4, no children, and parent `Some(1)` (the node of key 3). Walking up from a node is a `while let` on `parent`; the **lowest common ancestor** (LCA) of two nodes uses it: lift the deeper node to the same depth, then lift both until they meet. The LCA of keys 1 and 4 is 3, of 1 and 9 is the root 5. In an `Rc` tree a parent pointer must be `Weak` (otherwise two nodes own each other and leak, [lesson 09](09_linked_lists_in_rust.md) §8); here it is an integer. The node is 56 bytes because three `Option<usize>` cost 16 bytes each.
 
 The price of an arena is that **indices are not checked by the type system**: an index is valid only for the arena that issued it, and (if you ever remove nodes) it can go stale. One more pitfall belongs here. You cannot borrow two elements of the same `Vec` mutably:
 
@@ -514,7 +514,7 @@ println!("depth of the last = {}", chain.depth(199_999));
   chain of 200000 nodes, depth of the last = 199999
 ```
 
-**What just happened:** a chain of 200 000 nodes (a worst-case BST) was built and measured with a loop, using almost no stack. A recursive `max_depth` over the same shape would need 200 000 nested calls; depending on the frame size that may or may not fit in the main-thread stack (usually 8 MiB on Linux, set by `ulimit -s`, not by Rust), and if it does not, the program **aborts** with a stack overflow (no `Result` to catch). LeetCode's trees have at most about 10⁴ nodes, so recursion is fine there; production code and your own libraries should use explicit stacks or arenas. Dropping a deep `Rc` or `Box` tree is recursive too (the hidden recursion of lesson 09 §6).
+**What just happened:** a chain of 200 000 nodes (a worst-case BST) was built and measured with a loop, using almost no stack. A recursive `max_depth` over the same shape would need 200 000 nested calls; depending on the frame size that may or may not fit in the main-thread stack (usually 8 MiB on Linux, set by `ulimit -s`, not by Rust), and if it does not, the program **aborts** with a stack overflow (no `Result` to catch). LeetCode's trees have at most about 10⁴ nodes, so recursion is fine there; production code and your own libraries should use explicit stacks or arenas. Dropping a deep `Rc` or `Box` tree is recursive too (the hidden recursion of [lesson 09](09_linked_lists_in_rust.md) §6).
 
 ## Visualize it
 

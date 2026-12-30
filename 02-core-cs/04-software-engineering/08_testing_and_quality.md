@@ -20,7 +20,7 @@ An analogy: a **car's pre-flight checklist and crash-test dummies**. A checklist
 
 | Without automated tests | With them |
 |---|---|
-| Each change needs a manual re-check of everything | A suite runs on every commit (lesson 09) |
+| Each change needs a manual re-check of everything | A suite runs on every commit ([lesson 09](09_ci_cd_and_devops.md)) |
 | Refactoring is scary, so code rots | Refactoring is safe: tests say whether behaviour stayed |
 | Bugs return | A regression test fixes a bug *forever* |
 | Reviewers must mentally run the code | Reviewers read the tests as the specification |
@@ -145,7 +145,7 @@ flowchart TD
     INT --> UNIT
 ```
 
-*Reading the diagram:* a **pyramid** wide at the bottom. Aim for many cheap unit tests that pin down logic, a moderate layer that checks the seams between components, and a few e2e tests for the critical user journeys. The anti-pattern is the **ice-cream cone**, mostly manual or e2e tests on top of few unit tests: slow, flaky, and a failure tells you only "something is wrong somewhere". Some teams prefer a "trophy" shape with more integration tests (they catch real wiring bugs); the principle is the same: **push each check down to the cheapest level that can catch it**. Other terms: **smoke test** (a quick "does it start?" check), **regression test** (guards against a bug returning), **acceptance test** (checks a user story's Given/When/Then from lesson 04) and **contract test** (checks that a service honours the API agreed with its callers).
+*Reading the diagram:* a **pyramid** wide at the bottom. Aim for many cheap unit tests that pin down logic, a moderate layer that checks the seams between components, and a few e2e tests for the critical user journeys. The anti-pattern is the **ice-cream cone**, mostly manual or e2e tests on top of few unit tests: slow, flaky, and a failure tells you only "something is wrong somewhere". Some teams prefer a "trophy" shape with more integration tests (they catch real wiring bugs); the principle is the same: **push each check down to the cheapest level that can catch it**. Other terms: **smoke test** (a quick "does it start?" check), **regression test** (guards against a bug returning), **acceptance test** (checks a user story's Given/When/Then from [lesson 04](04_requirements_and_estimation.md)) and **contract test** (checks that a service honours the API agreed with its callers).
 
 A **flaky test** passes and fails without a code change (typically timing, shared state, the network or randomness). Flakiness destroys trust: people start re-running red builds and ignoring them. Fix or quarantine flaky tests at once.
 
@@ -233,7 +233,7 @@ This single test executes every line (100% line coverage) yet says nothing about
 How to use coverage well:
 
 - Use **branch coverage** (did both sides of each `if` run?) rather than only line coverage.
-- Treat the number as a **flashlight, not a target**. Mandating "90%" invites tests that execute code without asserting anything (Goodhart's law again, lesson 06). A reasonable policy is "do not let it drop" plus review attention on uncovered new code.
+- Treat the number as a **flashlight, not a target**. Mandating "90%" invites tests that execute code without asserting anything (Goodhart's law again, [lesson 06](06_data_science_project_lifecycle.md)). A reasonable policy is "do not let it drop" plus review attention on uncovered new code.
 - Look at *which* code is uncovered: untested error handling and edge cases are the interesting part.
 - **Mutation testing** goes further: it makes small deliberate changes (flip `<` to `<=`) and checks that some test fails; a surviving mutation reveals a weak test. It is slow, so it is used selectively.
 
@@ -331,7 +331,7 @@ All five passed. On this seed the model scored 0.82 on the test split against a 
 | **Data validation** (schema, ranges, missing values, allowed categories) | `validate` and its tests | Most ML bugs are data bugs; failing fast at the boundary beats a mysteriously worse model. Run such checks *in the pipeline* on every new batch as well as in tests. Tools such as Great Expectations and pandera package this idea (as of November 2026; not installed here). |
 | **Determinism with seeds** | `test_training_is_deterministic` | Fix `random_state`, `np.random.seed` and framework seeds so a change in results means a change in code or data. |
 | **Tolerance checks** | `assert_allclose(..., atol=1e-12)`, `pytest.approx` | Floating-point results differ in the last digits across hardware and library versions; compare with a tolerance, never `==`. Choose the tolerance from the problem, not by making the test pass. |
-| **Baseline and quality gates** | `test_model_beats_baseline` | A model that cannot beat a trivial rule on a *fixed* evaluation set should not ship (lesson 06). Keep a small frozen evaluation set under version control. |
+| **Baseline and quality gates** | `test_model_beats_baseline` | A model that cannot beat a trivial rule on a *fixed* evaluation set should not ship ([lesson 06](06_data_science_project_lifecycle.md)). Keep a small frozen evaluation set under version control. |
 | **Shape and contract checks** | `test_predictions_are_probabilities` | Output shapes, ranges, no `NaN`, probabilities that sum to 1: cheap invariants that catch a broken refactor. |
 
 More ideas: unit-test **feature functions** on tiny hand-made frames; test that a **pipeline is idempotent** (running it twice gives the same result); test **train/serve consistency** (the same features computed offline and online); test **fairness slices** (metric per group above a floor); **invariance tests** (adding irrelevant whitespace to a text should not change the label); and **monitor in production**, because tests run on yesterday's data but drift arrives tomorrow. Do not assert exact metric values from a stochastic training run (`accuracy == 0.8234`); assert a floor and a comparison.
@@ -341,8 +341,8 @@ More ideas: unit-test **feature functions** on tiny hand-made frames; test that 
 Tests are one layer of a **quality** system:
 
 - **Static analysis**: linters and formatters (such as `ruff`) and type checkers (such as `mypy`) find errors without running the code and enforce consistent style, so reviews can focus on meaning. They are not installed in this course environment; see the packaging and tooling lesson of the Python track.
-- **Code review** (lesson 07) shares knowledge and catches design problems.
-- **Continuous integration** (lesson 09) runs all of this on every change.
+- **Code review** ([lesson 07](07_git_and_collaboration.md)) shares knowledge and catches design problems.
+- **Continuous integration** ([lesson 09](09_ci_cd_and_devops.md)) runs all of this on every change.
 - **Pre-commit hooks** run fast checks before a commit exists.
 - **Observability and monitoring** in production find what tests could not predict.
 - **Bug triage and postmortems** turn failures into new tests and process fixes; a good postmortem is blameless and ends with an action list.
@@ -352,7 +352,7 @@ Tests are one layer of a **quality** system:
 Where a bug is cheapest to find, and which test layer finds which kind of bug:
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph L["Cheap and early"]
         A["Type check and lint: typos, wrong types"]
         B["Unit tests: logic and edge cases"]

@@ -471,7 +471,7 @@ You don't need the rest of the track to begin. CISA names [four core steps](http
 | 6 | **Code:** look for passwords and keys in your repositories. Revoke every key you find, so that it stops working: deleting the line isn't enough. Use lock files, which fix the versions of your libraries. | leaked keys, malicious packages |
 | 7 | **Your top five:** make the table of section 5 for yourself. Put a date in the calendar to repeat it in three months. | the next, still unknown one |
 
-If you do only **one** thing, do day 3. Whoever owns your mailbox can reset almost every other password. Set up the recovery codes *before* you rely on the second factor: locking yourself out is a loss of availability, too. Lesson 03, personal security hygiene, explains the technology behind each step.
+If you do only **one** thing, do day 3. Whoever owns your mailbox can reset almost every other password. Set up the recovery codes *before* you rely on the second factor: locking yourself out is a loss of availability, too. [Lesson 03](03_personal_security_hygiene.ipynb), personal security hygiene, explains the technology behind each step.
 
 ## Recap
 

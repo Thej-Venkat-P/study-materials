@@ -25,7 +25,7 @@ Rust's pitch is a third path:
 | | C / C++ | Python / Java / Go | Rust |
 |---|---|---|---|
 | Speed | very fast | slower (interpreter or runtime) | very fast |
-| Memory is freed by | you, by hand | a garbage collector | the compiler's rules (**ownership**, lesson 06) |
+| Memory is freed by | you, by hand | a garbage collector | the compiler's rules (**ownership**, [lesson 06](06_ownership.md)) |
 | Use-after-free / double-free possible? | yes | no | no (in safe code) |
 | Mistakes are found | at runtime (or never) | mostly at runtime | mostly **at compile time** |
 | Runtime needed | none | yes | none |
@@ -179,7 +179,7 @@ flowchart TD
 | `cargo build --release` / `cargo run --release` | compile with optimisations into `target/release/` | benchmarking and shipping |
 | `cargo fmt`, `cargo clippy` | format, lint | before sharing code |
 
-**Dev vs release.** The default **dev** profile compiles quickly and keeps extra safety checks (we will meet one in lesson 02: integer overflow panics). The **release** profile spends much more compile time on optimisation and removes some checks; the resulting program is often many times faster. When someone says "Rust is fast", they mean release builds. You can watch the profile in this lesson's example, which prints which one built it:
+**Dev vs release.** The default **dev** profile compiles quickly and keeps extra safety checks (we will meet one in [lesson 02](02_variables_types_and_mutability.md): integer overflow panics). The **release** profile spends much more compile time on optimisation and removes some checks; the resulting program is often many times faster. When someone says "Rust is fast", they mean release builds. You can watch the profile in this lesson's example, which prints which one built it:
 
 ```rust
 let profile = if cfg!(debug_assertions) {
@@ -190,7 +190,7 @@ let profile = if cfg!(debug_assertions) {
 println!("  built with the {profile} profile");
 ```
 
-`cfg!(debug_assertions)` is `true` in the dev profile and `false` with `--release`. (The `if … else` produces a value here — that is lesson 05.)
+`cfg!(debug_assertions)` is `true` in the dev profile and `false` with `--release`. (The `if … else` produces a value here — that is [lesson 05](05_control_flow.md).)
 
 ## 5. `println!`, placeholders and the example program
 
@@ -219,7 +219,7 @@ Run the lesson's example (`cargo run -p examples --bin 01_why_rust_and_setup`, f
 **What just happened:**
 - Section 2 shows three placeholder styles. `{language}` and `{first_stable_year}` read variables by name; `{}` takes arguments in order (`2`, `3`, then `2 + 3`); `{:?}` printed the array `[1, 2, 3]` as a list.
 - Section 3 reported the `dev` profile because we ran without `--release`. Run the same command with `--release` added and the line says `release (optimised)`.
-- Section 4 asked an array for item `10` of a 4-item array using `.get(10)`. Instead of reading whatever happens to be in memory after the array (what C would do), Rust returned `None`, a value that means "nothing here". `Some(5)` is the wrapped answer when there *is* something. This `Some`/`None` pair is the `Option` type, the safe counterpart of Python's `None`; lesson 09 covers it fully.
+- Section 4 asked an array for item `10` of a 4-item array using `.get(10)`. Instead of reading whatever happens to be in memory after the array (what C would do), Rust returned `None`, a value that means "nothing here". `Some(5)` is the wrapped answer when there *is* something. This `Some`/`None` pair is the `Option` type, the safe counterpart of Python's `None`; [lesson 09](09_enums_and_pattern_matching.md) covers it fully.
 
 ## 6. Your first compiler errors
 
@@ -394,7 +394,7 @@ Reading the diagrams: if you only remember one thing, remember the order **check
 - **Running `rustc` by hand for everything.** It works for a single file, but `cargo` handles flags, dependencies and tests for you. → Use `cargo run`.
 - **Forgetting the `!` in `println!`.** Macros need the bang (E0423, section 6). → Add `!`.
 - **Judging speed with a dev build.** A dev binary can be many times slower than a release one. → Benchmark with `cargo run --release`.
-- **Ending an expression with a semicolon and wondering why the return value vanished.** `todo!()` bodies get replaced by an expression such as `42`; adding `;` turns it into "nothing" (lesson 04 explains this error in detail). → Leave the semicolon off the last line you want returned.
+- **Ending an expression with a semicolon and wondering why the return value vanished.** `todo!()` bodies get replaced by an expression such as `42`; adding `;` turns it into "nothing" ([lesson 04](04_functions_and_expressions.md) explains this error in detail). → Leave the semicolon off the last line you want returned.
 - **Running `cargo test` from the wrong folder.** The workspace lives in `09-rust/code`. → `cd` there first.
 - **Running `cargo test` with no filter and being surprised by failures in lessons you have not started.** Unsolved exercises are *meant* to fail. → Filter: `cargo test -p exercises why_rust_and_setup`.
 - **Panicking over red text.** A wall of compiler output usually contains one real error at the top; fix that, re-run. → Read the first error first.

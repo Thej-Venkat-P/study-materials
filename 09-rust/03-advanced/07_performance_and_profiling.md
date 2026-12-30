@@ -155,7 +155,7 @@ sum_squares/for_loop/100000    time:   [34.116 µs 34.547 µs 35.054 µs]
 sum_squares/iterator/100000    time:   [34.245 µs 35.207 µs 36.534 µs]
 ```
 
-**What just happened:** each line is `[lower bound, estimate, upper bound]` of the time per call. At both sizes the three versions are indistinguishable (their intervals overlap), and 100 times more data costs about 100 times more time (a linear algorithm, as expected). This is what "**zero-cost abstraction**" means (lesson 04): the iterator chain with closures compiles to the same machine code as the hand-written loop, so you can choose the clearer style. The same is true of the indexed loop here, because the compiler can prove `i` is always in range and drops the bounds checks, but you should not rely on that: prefer iterators, and let clippy remind you:
+**What just happened:** each line is `[lower bound, estimate, upper bound]` of the time per call. At both sizes the three versions are indistinguishable (their intervals overlap), and 100 times more data costs about 100 times more time (a linear algorithm, as expected). This is what "**zero-cost abstraction**" means ([lesson 04](04_dispatch_and_memory_layout.md)): the iterator chain with closures compiles to the same machine code as the hand-written loop, so you can choose the clearer style. The same is true of the indexed loop here, because the compiler can prove `i` is always in range and drops the bounds checks, but you should not rely on that: prefer iterators, and let clippy remind you:
 
 ```text
 warning: the loop variable `i` is only used to index `data`
@@ -210,7 +210,7 @@ println!("  with_capacity(100) stays at {}", w.capacity());
 
 ### Counting allocations
 
-To count allocations we install a tiny **global allocator** that wraps the system one and bumps a counter (it needs `unsafe impl GlobalAlloc`, which lesson 06 on unsafe prepared you for; the code forwards every call unchanged, so it is safe in practice):
+To count allocations we install a tiny **global allocator** that wraps the system one and bumps a counter (it needs `unsafe impl GlobalAlloc`, which [lesson 06](06_unsafe_rust_and_ffi.md) on unsafe prepared you for; the code forwards every call unchanged, so it is safe in practice):
 
 ```rust
 struct Counting;

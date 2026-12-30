@@ -20,7 +20,7 @@ Lessons 02–11 gave you the parts: tables and keys, SQL, normalization, indexes
 The shop database used in most lessons was handed to you finished. Here you build a different system from nothing — a **public library** — and the point is the *process*, which you will reuse for a clinic, a ride-booking service or an online course platform:
 
 ```mermaid
-flowchart LR
+flowchart TD
     R["1. Requirements<br/>nouns, verbs, rules, questions"] --> E["2. ER model<br/>entities and relationships"]
     E --> T["3. Tables and keys<br/>mechanical translation"]
     T --> C["4. Constraints<br/>rules enforced by the database"]
@@ -58,7 +58,7 @@ Write all four down before touching SQL:
 
 Two traps to catch while reading the requirements:
 
-1. **"Book" is ambiguous.** The *title* "Dune" (one idea, one ISBN) and the *physical object on shelf 3* (one barcode, one condition, one branch) are different things. A member borrows a copy; a member reserves a title. Merging them into one `books` table forces you to repeat the title and authors on every copy — the update anomalies of lesson 09. Always ask: **"one of what?"**
+1. **"Book" is ambiguous.** The *title* "Dune" (one idea, one ISBN) and the *physical object on shelf 3* (one barcode, one condition, one branch) are different things. A member borrows a copy; a member reserves a title. Merging them into one `books` table forces you to repeat the title and authors on every copy — the update anomalies of [lesson 09](09_normalization.md). Always ask: **"one of what?"**
 2. **History versus current state.** "Who has this copy?" is current state; "who has *ever* borrowed it?" is history. If you store only a `borrower` column on the copy, you lose history the moment the copy is lent again. A **loan** is an *event* and deserves its own table.
 
 ## 2. The ER model
@@ -127,7 +127,7 @@ erDiagram
     }
 ```
 
-Reading it: `BOOK ||--o{ COPY` says *each book has zero or more copies, and each copy belongs to exactly one book*. `AUTHOR` and `BOOK` are **many-to-many**, so the diagram shows the junction entity `BOOK_AUTHOR` between them (you met this in lesson 02). `LOAN` is the many-to-many relationship between `MEMBER` and `COPY` **over time**: a member borrows many copies, a copy is borrowed by many members, and the loan row carries the facts about the event (dates).
+Reading it: `BOOK ||--o{ COPY` says *each book has zero or more copies, and each copy belongs to exactly one book*. `AUTHOR` and `BOOK` are **many-to-many**, so the diagram shows the junction entity `BOOK_AUTHOR` between them (you met this in [lesson 02](02_relational_model_and_keys.ipynb)). `LOAN` is the many-to-many relationship between `MEMBER` and `COPY` **over time**: a member borrows many copies, a copy is borrowed by many members, and the loan row carries the facts about the event (dates).
 
 Questions to ask of every line in the diagram:
 
@@ -234,11 +234,11 @@ The partial unique index deserves a pause. A plain `UNIQUE (copy_id)` on `loans`
 
 **Foreign key actions.** `ON DELETE CASCADE` deletes dependent rows automatically; `RESTRICT` (the default "no action" behaviour) refuses the delete while children exist; `SET NULL` clears the reference. For a library: deleting a *title* cascades its credits (a credit is meaningless without the title) but must **not** cascade to loans — history matters, so a title that has copies with loans cannot be deleted, and the right answer for "retiring" a title is a status column or archiving, not deletion.
 
-**What just happened:** the table of rules shows that most "business logic" can live in the schema as declarations. A rule that cannot be expressed as a constraint (for example "a member may have at most 5 open loans") needs a **transaction with a check** (lesson 11) or a trigger; write it down as a known gap rather than hoping the application remembers.
+**What just happened:** the table of rules shows that most "business logic" can live in the schema as declarations. A rule that cannot be expressed as a constraint (for example "a member may have at most 5 open loans") needs a **transaction with a check** ([lesson 11](11_transactions_and_concurrency.md)) or a trigger; write it down as a known gap rather than hoping the application remembers.
 
 ## 5. Indexes: start from the queries
 
-Lesson 10 taught that indexes speed up reads and cost writes. The design question is *which ones*. Rules of thumb for this schema:
+[Lesson 10](10_indexes_and_query_performance.ipynb) taught that indexes speed up reads and cost writes. The design question is *which ones*. Rules of thumb for this schema:
 
 1. **Primary keys and `UNIQUE` columns are already indexed** (`isbn`, `email`, `barcode`).
 2. **Foreign-key columns on the "many" side usually need an index**, because you join and filter on them: `copies(book_id)`, `loans(member_id)`, `loans(copy_id)`. PostgreSQL does *not* create these automatically; SQLite does not either. (The partial unique index above already covers `loans(copy_id)` for open loans only.)
@@ -286,7 +286,7 @@ GROUP BY b.book_id, b.title;
 
 **Reading list of a title with its authors in order** — join through the junction table, `ORDER BY position`; `GROUP_CONCAT` turns the author rows into one string.
 
-**What just happened:** notice that nearly every query joins three or four tables. That is the price of normalization (lesson 09) and exactly why the foreign-key indexes in section 5 matter. If one query dominated the workload and was too slow, you would consider a **deliberate denormalization** — for instance a cached `available_copies` counter on `books` — and accept the duty of keeping it correct (lesson 14 returns to this trade-off for NoSQL).
+**What just happened:** notice that nearly every query joins three or four tables. That is the price of normalization ([lesson 09](09_normalization.md)) and exactly why the foreign-key indexes in section 5 matter. If one query dominated the workload and was too slow, you would consider a **deliberate denormalization** — for instance a cached `available_copies` counter on `books` — and accept the duty of keeping it correct ([lesson 14](14_nosql_data_modeling.md) returns to this trade-off for NoSQL).
 
 ## 7. Design decisions you will face in every system
 
@@ -302,7 +302,7 @@ Real designs keep running into the same few questions. Having a default answer f
 
 **Time and time zones.** Store timestamps in UTC and convert on display. Keep *dates* (a due date) separate from *instants* (the moment a payment was captured).
 
-**Schema evolution.** Systems change. Adding a nullable column or a new table is cheap and safe. Renaming or splitting a column in a table with live traffic is a staged operation: add the new column, write both, backfill, switch readers, drop the old (lesson 08's `ALTER TABLE` plus a migration tool such as Flyway, Liquibase or Alembic).
+**Schema evolution.** Systems change. Adding a nullable column or a new table is cheap and safe. Renaming or splitting a column in a table with live traffic is a staged operation: add the new column, write both, backfill, switch readers, drop the old ([lesson 08](08_modifying_data_and_ddl.ipynb)'s `ALTER TABLE` plus a migration tool such as Flyway, Liquibase or Alembic).
 
 ## 8. The design-review checklist
 
@@ -356,7 +356,7 @@ sequenceDiagram
     App->>DB: COMMIT
 ```
 
-*Reading the diagram:* the application does not need to *check first, then insert*; it inserts, and the database refuses a duplicate open loan atomically. This avoids the check-then-act race you studied in lesson 11.
+*Reading the diagram:* the application does not need to *check first, then insert*; it inserts, and the database refuses a duplicate open loan atomically. This avoids the check-then-act race you studied in [lesson 11](11_transactions_and_concurrency.md).
 
 ## Common mistakes
 
@@ -418,7 +418,7 @@ When a measured, frequent read pays for repeated joins or aggregates (a cached `
 
 <details><summary>Answer</summary>
 
-Start from the queries: columns in frequent `WHERE`, `JOIN` and `ORDER BY` clauses, especially foreign keys. Prefer composite indexes ordered by equality columns first, then range or sort columns (lesson 10); consider partial and covering indexes. Verify with `EXPLAIN`, and remove indexes that no query uses because each costs writes and space.
+Start from the queries: columns in frequent `WHERE`, `JOIN` and `ORDER BY` clauses, especially foreign keys. Prefer composite indexes ordered by equality columns first, then range or sort columns ([lesson 10](10_indexes_and_query_performance.ipynb)); consider partial and covering indexes. Verify with `EXPLAIN`, and remove indexes that no query uses because each costs writes and space.
 </details>
 
 ## Exercises

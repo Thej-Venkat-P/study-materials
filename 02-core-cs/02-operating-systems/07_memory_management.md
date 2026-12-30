@@ -20,10 +20,10 @@ That is memory management. Each process gets its own private **address space**, 
 | Goal | How the mapping delivers it |
 |---|---|
 | **Isolation** | a process can only name addresses in its own map; another process's memory is simply not there |
-| **Flexibility** | the OS can put a process's pieces anywhere in RAM, move them, or leave some out (lesson 08) |
+| **Flexibility** | the OS can put a process's pieces anywhere in RAM, move them, or leave some out ([lesson 08](08_virtual_memory.md)) |
 | **Convenience** | every program is compiled as if it owns the memory, and the same program runs many times |
 
-Where it shows up later: **virtual memory** (lesson 08) is this machinery plus "pages may live on disk"; **containers** limit memory with the same accounting (lesson 10); in ML, **out-of-memory kills** and `mmap`-ed datasets (lesson 09) are page-table behaviour in disguise.
+Where it shows up later: **virtual memory** (lesson 08) is this machinery plus "pages may live on disk"; **containers** limit memory with the same accounting ([lesson 10](10_os_for_data_and_ml_engineers.md)); in ML, **out-of-memory kills** and `mmap`-ed datasets ([lesson 09](09_storage_file_systems_and_io.md)) are page-table behaviour in disguise.
 
 ## 1. Logical and physical addresses
 
@@ -122,7 +122,7 @@ A **page-table entry (PTE)** is more than a frame number. It also carries **cont
 
 | Bit | Meaning |
 |---|---|
-| **Present / valid** | is the page in RAM? If 0, any access traps (lesson 08 uses this for pages on disk) |
+| **Present / valid** | is the page in RAM? If 0, any access traps ([lesson 08](08_virtual_memory.md) uses this for pages on disk) |
 | **Read / write / execute** | what the process may do; a write to a read-only page traps (this is how code is protected and how copy-on-write works) |
 | **User / supervisor** | may user mode touch it, or only the kernel |
 | **Accessed (reference)** | the hardware sets it on any use: the input to replacement policies in lesson 08 |
@@ -143,7 +143,7 @@ On Linux you can see these permissions per region in `/proc/<pid>/maps`, which l
 
 ### Shared pages and copy-on-write
 
-Because the mapping is per process, two processes can point their page-table entries at the **same frame**. This is how the C library, loaded by every program, exists **once** in RAM and is shared (the `r-xp` lines for `libc.so.6` appear in every process's map). After `fork()` (lesson 02) parent and child share all frames **read-only**; the first write by either triggers a fault, the kernel copies just that one page, and from then on the two have private copies: **copy-on-write**, the reason `fork` is cheap.
+Because the mapping is per process, two processes can point their page-table entries at the **same frame**. This is how the C library, loaded by every program, exists **once** in RAM and is shared (the `r-xp` lines for `libc.so.6` appear in every process's map). After `fork()` ([lesson 02](02_processes.md)) parent and child share all frames **read-only**; the first write by either triggers a fault, the kernel copies just that one page, and from then on the two have private copies: **copy-on-write**, the reason `fork` is cheap.
 
 ## 4. Page-table size and multi-level tables
 
@@ -192,7 +192,7 @@ Assume the TLB lookup costs 1 ns, one memory access 100 ns, a hit ratio of **98%
 
 With a hit ratio of 80%: 0.8 × 101 + 0.2 × 201 = 121 ns: 21% slower. With a 4-level table a miss costs 1 + 4 × 100 + 100 = 501 ns, so the hit ratio matters even more. (Real CPUs also cache the upper-level entries themselves and overlap work; the formula is the textbook model.)
 
-Because the TLB belongs to one address space, a **context switch** (lesson 02) must flush it or tag its entries with a process identifier (**ASID** on ARM and RISC-V, **PCID** on x86), otherwise the next process would use the previous one's translations. This is part of the hidden cost of context switches: the new process starts with a cold TLB.
+Because the TLB belongs to one address space, a **context switch** ([lesson 02](02_processes.md)) must flush it or tag its entries with a process identifier (**ASID** on ARM and RISC-V, **PCID** on x86), otherwise the next process would use the previous one's translations. This is part of the hidden cost of context switches: the new process starts with a cold TLB.
 
 ## 6. Segmentation
 
@@ -247,7 +247,7 @@ flowchart TD
     E --> H["Access the cache, then RAM"]
 ```
 
-**Reading the diagram:** the common case is the top path, a TLB hit; the page-table walk is the slow path; and the red-flag outcome is the trap: **a trap is not always an error**. In lesson 08, a "not present" trap is how a page is brought in from disk on demand; in this lesson, a write to a copy-on-write page traps and the kernel makes the private copy. Only an access to an address with no mapping at all, or a forbidden kind of access, ends in a segmentation fault.
+**Reading the diagram:** the common case is the top path, a TLB hit; the page-table walk is the slow path; and the red-flag outcome is the trap: **a trap is not always an error**. In [lesson 08](08_virtual_memory.md), a "not present" trap is how a page is brought in from disk on demand; in this lesson, a write to a copy-on-write page traps and the kernel makes the private copy. Only an access to an address with no mapping at all, or a forbidden kind of access, ends in a segmentation fault.
 
 ## Common mistakes
 
@@ -257,7 +257,7 @@ flowchart TD
 - **Saying "the OS translates every address".** The hardware (MMU and TLB) does it on every access; the OS only builds the tables and handles the traps.
 - **Computing a flat page table for a 64-bit machine and concluding paging cannot work.** Real systems use multi-level tables that exist only for regions in use.
 - **Treating the TLB as an ordinary data cache.** It caches *translations*, not data; it has its own miss cost and must be flushed or tagged at context switches.
-- **Reading `VSZ` (virtual size) as memory use.** A process can map far more than it uses; look at resident size (`RSS`) and, when sharing matters, the proportional set size (lesson 10).
+- **Reading `VSZ` (virtual size) as memory use.** A process can map far more than it uses; look at resident size (`RSS`) and, when sharing matters, the proportional set size ([lesson 10](10_os_for_data_and_ml_engineers.md)).
 - **Believing a segmentation fault always means "bad pointer arithmetic".** It means the MMU refused an access: unmapped address, or a forbidden kind (writing to read-only memory, executing data).
 - **Assuming the same virtual address means the same memory in two processes.** Address 0x400000 in process A and in process B map to different frames, unless deliberately shared.
 - **Assuming addresses are stable across runs.** Address-space layout randomisation (ASLR) moves the stack, heap and libraries every run, so never hard-code them.

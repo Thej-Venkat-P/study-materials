@@ -140,7 +140,7 @@ help: consider annotating `Point` with `#[derive(Eq)]`
      |
 ```
 
-(The compiler then repeats the error for `Hash`, with the same fix; a `note:` pointing into the standard library is cut.) **How to read it:** `insert` requires `T: Eq + Hash`; add `#[derive(PartialEq, Eq, Hash)]`. And the same borrow rule as for `Vec` (lesson 02) applies to references into the table:
+(The compiler then repeats the error for `Hash`, with the same fix; a `note:` pointing into the standard library is cut.) **How to read it:** `insert` requires `T: Eq + Hash`; add `#[derive(PartialEq, Eq, Hash)]`. And the same borrow rule as for `Vec` ([lesson 02](02_vec_and_slices_internals.md)) applies to references into the table:
 
 ```rust
 let first = m.get("a").unwrap();
@@ -183,7 +183,7 @@ The std docs say: "The default hashing algorithm is currently SipHash 1-3, thoug
 ["a", "b", "d", "c", "e"]
 ```
 
-Python 3.7+ guarantees insertion order; Rust guarantees nothing. **Never print or compare a `HashMap`'s iteration order**: sort the keys, or use a `BTreeMap` (lesson 06), or keep your own order (section 8).
+Python 3.7+ guarantees insertion order; Rust guarantees nothing. **Never print or compare a `HashMap`'s iteration order**: sort the keys, or use a `BTreeMap` ([lesson 06](06_btreemap_and_btreeset_sorted_containers.md)), or keep your own order (section 8).
 
 ## 4. A fast hasher with std only
 
@@ -302,18 +302,18 @@ A `HashSet<T>` is a `HashMap<T, ()>`: same table, same costs, no values. `insert
   insert returns bool: true false
 ```
 
-**What just happened:** with `a = {1, 2, 3, 4}` and `b = {3, 4, 5}`, `a.union(&b)`, `intersection`, `difference` and `symmetric_difference` produce lazy iterators, not new sets; we collected them into sorted vectors to print them in a fixed order. `seen.insert(9)` was `true` the first time and `false` the second: the building block of duplicate detection (lesson 01, `contains_duplicate`).
+**What just happened:** with `a = {1, 2, 3, 4}` and `b = {3, 4, 5}`, `a.union(&b)`, `intersection`, `difference` and `symmetric_difference` produce lazy iterators, not new sets; we collected them into sorted vectors to print them in a fixed order. `seen.insert(9)` was `true` the first time and `false` the second: the building block of duplicate detection ([lesson 01](01_complexity_and_dsa_in_rust.md), `contains_duplicate`).
 
 ## 7. Counting, grouping, memoizing: the three patterns
 
-Nearly every hash-table problem is one of three shapes. **Count** (`entry(k).or_insert(0) += 1`): top-k frequent, anagram check, majority element. **Group** (`entry(signature).or_default().push(x)`): group anagrams (lesson 04), group by length. **Remember** (`HashSet` or `HashMap<state, result>`): has-seen, two sum, prefix sums (`HashMap<i64, count>` in exercise 3), memoization of a recursive function. A fourth shape you meet later is *index of last occurrence*, as in the sliding window of lesson 04.
+Nearly every hash-table problem is one of three shapes. **Count** (`entry(k).or_insert(0) += 1`): top-k frequent, anagram check, majority element. **Group** (`entry(signature).or_default().push(x)`): group anagrams ([lesson 04](04_strings_and_bytes_for_dsa.md)), group by length. **Remember** (`HashSet` or `HashMap<state, result>`): has-seen, two sum, prefix sums (`HashMap<i64, count>` in exercise 3), memoization of a recursive function. A fourth shape you meet later is *index of last occurrence*, as in the sliding window of lesson 04.
 
 ## 8. Order: sort the keys or keep an insertion index
 
 Because iteration order is arbitrary, you have three honest options:
 
 1. **Sort for output**: `let mut keys: Vec<_> = m.keys().collect(); keys.sort();` (what the example does).
-2. **Use a sorted map**: `BTreeMap` (lesson 06) iterates in key order and supports range queries, at O(log n) per operation.
+2. **Use a sorted map**: `BTreeMap` ([lesson 06](06_btreemap_and_btreeset_sorted_containers.md)) iterates in key order and supports range queries, at O(log n) per operation.
 3. **Keep insertion order** like a Python `dict`: store the entries in a `Vec` and keep a `HashMap` from key to position in that `Vec`. Updating a key replaces its value in place, so the position never moves. This is the idea behind the `indexmap` crate (shown after the code), and the example builds the minimal version:
 
 ```rust

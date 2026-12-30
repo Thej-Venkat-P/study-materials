@@ -142,7 +142,7 @@ print(m.data)
 {'auc': 0.91}
 ```
 
-**What just happened:** `Reporter` has one job (format and hand over a score) and depends on the abstraction `Store`. In production you pass a database-backed store; in a test you pass `MemoryStore`, with no mocking library needed (lesson 08: fakes at the boundary). This is **dependency injection**: giving an object its collaborators instead of letting it build them.
+**What just happened:** `Reporter` has one job (format and hand over a score) and depends on the abstraction `Store`. In production you pass a database-backed store; in a test you pass `MemoryStore`, with no mocking library needed ([lesson 08](08_testing_and_quality.md): fakes at the boundary). This is **dependency injection**: giving an object its collaborators instead of letting it build them.
 
 ### L: a classic violation, run
 
@@ -348,9 +348,9 @@ flowchart LR
 
 **Refactoring** means restructuring code **without changing what it does**. Fowler's book (the second edition has examples in JavaScript) catalogues dozens of small, named moves such as *extract function*, *rename*, *inline*, *move method*, *replace conditional with polymorphism*. The safe method:
 
-1. **Have tests** that pin the current behaviour (lesson 08). No tests? Write **characterisation tests** first: record what the code does *now*, right or wrong, so you can notice changes.
+1. **Have tests** that pin the current behaviour ([lesson 08](08_testing_and_quality.md)). No tests? Write **characterisation tests** first: record what the code does *now*, right or wrong, so you can notice changes.
 2. **Take tiny steps**, running the tests after each. A step you cannot undo with one commit is too big.
-3. **Do not mix refactoring with new features or bug fixes** in the same commit or PR: reviewers (lesson 07) can then see that a refactoring commit changes only structure.
+3. **Do not mix refactoring with new features or bug fixes** in the same commit or PR: reviewers ([lesson 07](07_git_and_collaboration.md)) can then see that a refactoring commit changes only structure.
 4. **Refactor when you touch the code** ("leave it a little cleaner than you found it"), rather than scheduling a rewrite. Big-bang rewrites usually take longer than planned and lose hidden knowledge.
 5. **Stop when it is clean enough.** The goal is the next change being cheap, not perfection.
 
@@ -361,7 +361,7 @@ Refactoring is also how you pay **technical debt**: the future cost created by s
 Data scientists often write in notebooks, which are excellent for exploring and poor for maintaining. Practices that carry the lessons above into that world:
 
 - **Move reusable logic from notebooks into `.py` modules** with functions and tests; keep notebooks thin (load, call, plot, explain).
-- **Prefer pure functions for transformations**: `clean(df) -> df` that returns a new frame is easy to test (lesson 08); a function that mutates a global frame in a hidden order is not.
+- **Prefer pure functions for transformations**: `clean(df) -> df` that returns a new frame is easy to test ([lesson 08](08_testing_and_quality.md)); a function that mutates a global frame in a hidden order is not.
 - **No hidden state**: a notebook must run top to bottom in a fresh kernel.
 - **Configuration out of code**: paths, thresholds, column names and hyperparameters in a config file or a `dataclass`, not scattered literals.
 - **Name columns and features** as domain concepts; avoid `df2`, `df_final`, `tmp`.
@@ -556,7 +556,7 @@ A 300-line pricing module has no tests, is used by three services, and contains 
 
 <details><summary>Solution</summary>
 
-Day 1: read it, list inputs and outputs, and capture real production-like inputs. Days 1 to 2: write **characterisation tests** that record current outputs for a broad set of inputs, including every branch of the nested `if` and edge cases (zero, negative, missing); confirm each branch is exercised (coverage, used as a flashlight). Days 2 to 4: tiny refactorings with tests after each step, one commit each: rename, extract functions for each pricing rule, replace the nested `if` with rule functions chosen by a table (strategy), no behaviour changes. Day 5: review with the services' owners, run old and new implementations side by side on real inputs (shadow comparison) and look for differences; release behind a feature flag with fast rollback (lesson 09). Any bugs found along the way go to separate tickets and separate commits.
+Day 1: read it, list inputs and outputs, and capture real production-like inputs. Days 1 to 2: write **characterisation tests** that record current outputs for a broad set of inputs, including every branch of the nested `if` and edge cases (zero, negative, missing); confirm each branch is exercised (coverage, used as a flashlight). Days 2 to 4: tiny refactorings with tests after each step, one commit each: rename, extract functions for each pricing rule, replace the nested `if` with rule functions chosen by a table (strategy), no behaviour changes. Day 5: review with the services' owners, run old and new implementations side by side on real inputs (shadow comparison) and look for differences; release behind a feature flag with fast rollback ([lesson 09](09_ci_cd_and_devops.md)). Any bugs found along the way go to separate tickets and separate commits.
 </details>
 
 ## Recap

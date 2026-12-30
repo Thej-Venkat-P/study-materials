@@ -26,7 +26,7 @@ All of these problems disappear if the database lets you group statements into a
 | two users at once | they interleave and corrupt data | behave as if one after the other (isolation) |
 | power cut after "success" | data may be lost | committed data survives (durability) |
 
-This lesson sits between lesson 10 (a single query's speed) and lesson 15 (spreading the data over many machines): it is about **correctness under concurrency**, and it is one of the most interview-heavy topics in databases.
+This lesson sits between [lesson 10](10_indexes_and_query_performance.ipynb) (a single query's speed) and [lesson 15](15_replication_sharding_and_scaling.md) (spreading the data over many machines): it is about **correctness under concurrency**, and it is one of the most interview-heavy topics in databases.
 
 ## 1. What is a transaction?
 
@@ -41,7 +41,7 @@ COMMIT;                                           -- make both changes permanent
 
 - **`COMMIT`** makes all the changes permanent and visible to others.
 - **`ROLLBACK`** undoes everything since `BEGIN`, as if it never happened.
-- If you don't write `BEGIN`, most databases run in **autocommit** mode: every single statement is its own transaction, committed immediately. (Lesson 08's `do()` helper behaved like this.)
+- If you don't write `BEGIN`, most databases run in **autocommit** mode: every single statement is its own transaction, committed immediately. ([Lesson 08](08_modifying_data_and_ddl.ipynb)'s `do()` helper behaved like this.)
 - If a statement fails inside a transaction (a constraint violation, say), you should `ROLLBACK`; PostgreSQL even refuses further statements until you do.
 - A **savepoint** marks a point to roll back to *without* abandoning the whole transaction: `SAVEPOINT s1; … ROLLBACK TO s1;`.
 - Keep transactions **short**. A transaction that stays open holds locks or old row versions, and blocks others.

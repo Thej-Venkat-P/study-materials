@@ -48,12 +48,12 @@ The numbers below are the standard library's own documentation ([`std::collectio
 | peek (largest) | O(1) (last) | O(1) | n/a | O(log n) | O(1) |
 | iterate in order | O(n) | O(n) | O(capacity), arbitrary order | O(n), sorted | arbitrary order |
 
-The `~` means **expected**: a hash table is O(1) on average, but a bad hash function or a malicious input can degrade it (lesson 05). Python's costs match for the structures that exist in both: `list.append` amortized O(1), `list.insert(0, x)` O(n), `x in list` O(n), `dict` and `set` O(1) on average, `deque` O(1) at both ends.
+The `~` means **expected**: a hash table is O(1) on average, but a bad hash function or a malicious input can degrade it ([lesson 05](05_hashmap_and_hashset_internals.md)). Python's costs match for the structures that exist in both: `list.append` amortized O(1), `list.insert(0, x)` O(n), `x in list` O(n), `dict` and `set` O(1) on average, `deque` O(1) at both ends.
 
 Two differences worth remembering now:
 
 - A Rust `HashMap` **iteration** visits empty slots too, so it costs O(capacity), not O(len) (documented in the std docs). If you fill a map with a million items, remove nearly all of them and then loop, the loop is still slow until you call `shrink_to_fit`.
-- `BTreeMap` has no direct Python standard-library counterpart. Python's closest tool is a sorted list plus `bisect` (lesson 03), or the third-party `sortedcontainers` (see [the Python lesson](../../01-python/04-data-structures/07_sortedcontainers.ipynb)).
+- `BTreeMap` has no direct Python standard-library counterpart. Python's closest tool is a sorted list plus `bisect` ([lesson 03](03_binary_search_and_sorted_vecs.md)), or the third-party `sortedcontainers` (see [the Python lesson](../../01-python/04-data-structures/07_sortedcontainers.ipynb)).
 
 ## 2. Seeing the table with a stopwatch
 
@@ -319,7 +319,7 @@ for (dr, dc) in [(-1i32, 0i32), (1, 0), (0, -1), (0, 1)] {
 }
 ```
 
-**What just happened:** the cell `(0, 3)` sits in the top-right corner of a 3×4 grid, so "up" (row −1) and "right" (column 4) are rejected and only `(1, 3)` and `(0, 2)` remain. The cast to `i32` happens *before* the add, so −1 is representable; the cast back happens *after* the check, so it is safe. Grid problems appear in lesson 02 and again in the graphs lesson of this section.
+**What just happened:** the cell `(0, 3)` sits in the top-right corner of a 3×4 grid, so "up" (row −1) and "right" (column 4) are rejected and only `(1, 3)` and `(0, 2)` remain. The cast to `i32` happens *before* the add, so −1 is representable; the cast back happens *after* the check, so it is safe. Grid problems appear in [lesson 02](02_vec_and_slices_internals.md) and again in the graphs lesson of this section.
 
 ## From Python
 
@@ -486,7 +486,7 @@ pub fn safe_mid(lo: usize, hi: usize) -> usize {
     lo + (hi - lo) / 2
 }
 ```
-`hi - lo` is always valid because `lo <= hi`, and `lo + (hi - lo) / 2` never exceeds `hi`. This is the midpoint line you will use in every binary search (lesson 03).
+`hi - lo` is always valid because `lo <= hi`, and `lo + (hi - lo) / 2` never exceeds `hi`. This is the midpoint line you will use in every binary search ([lesson 03](03_binary_search_and_sorted_vecs.md)).
 </details>
 
 ### Exercise 4 — Grid neighbours without underflow (medium)

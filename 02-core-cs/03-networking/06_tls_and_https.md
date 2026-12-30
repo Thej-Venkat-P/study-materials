@@ -13,7 +13,7 @@
 
 ## Big picture
 
-Everything in lessons 01 to 05 travels in the clear. Anyone on the path (a café Wi-Fi owner, an ISP, a compromised router) can **read** the bytes, **change** them, or **pretend to be the server**. **TLS** (Transport Layer Security) wraps a TCP connection (lesson 03) so that none of those attacks works. **HTTPS** is simply HTTP (lesson 05) carried inside TLS, on port 443 by default. The same TLS protects email servers, databases, gRPC and message brokers.
+Everything in lessons 01 to 05 travels in the clear. Anyone on the path (a café Wi-Fi owner, an ISP, a compromised router) can **read** the bytes, **change** them, or **pretend to be the server**. **TLS** (Transport Layer Security) wraps a TCP connection ([lesson 03](03_tcp_and_udp.md)) so that none of those attacks works. **HTTPS** is simply HTTP ([lesson 05](05_http.md)) carried inside TLS, on port 443 by default. The same TLS protects email servers, databases, gRPC and message brokers.
 
 An analogy: sending a valuable parcel through a dodgy postal system. First you need to be sure the **address really belongs to the person you mean** (authentication: an official ID checked by a trusted notary). Then you and the recipient agree on a **lock** whose key only the two of you hold (key agreement), and you put every parcel in a **tamper-evident box** that only that key opens (encryption plus integrity).
 
@@ -105,7 +105,7 @@ flowchart TD
 
 The client's checks, all of which must pass: every signature in the chain verifies; every certificate is within its dates; the chain ends at a trusted root; the **hostname matches a SAN**; the certificate has not been **revoked**; and (in browsers) it appears in **Certificate Transparency** logs (public, append-only lists of every certificate issued, RFC 6962 and its successor RFC 9162, so that a rogue certificate for your domain can be noticed).
 
-**Getting a certificate.** A CA must verify you control the name. In the **ACME** protocol (RFC 8555) used by Let's Encrypt and other free or commercial CAs, you prove control by placing a token at a well-known URL on your site, or in a DNS TXT record (lesson 04); software such as `certbot` automates this and renewal. Certificate lifetimes are shrinking: under CA/Browser Forum ballot SC-081 the maximum for public TLS certificates falls in steps: 200 days from 15 March 2026, 100 days from 15 March 2027 and 47 days from 15 March 2029, so **automatic renewal is not optional**: expired certificates are among the commonest causes of outages.
+**Getting a certificate.** A CA must verify you control the name. In the **ACME** protocol (RFC 8555) used by Let's Encrypt and other free or commercial CAs, you prove control by placing a token at a well-known URL on your site, or in a DNS TXT record ([lesson 04](04_dns.md)); software such as `certbot` automates this and renewal. Certificate lifetimes are shrinking: under CA/Browser Forum ballot SC-081 the maximum for public TLS certificates falls in steps: 200 days from 15 March 2026, 100 days from 15 March 2027 and 47 days from 15 March 2029, so **automatic renewal is not optional**: expired certificates are among the commonest causes of outages.
 
 **Revocation** (cancelling a certificate before its end date) has always been weak: lists (CRLs) are large, and online checks (OCSP) add latency and privacy leaks; short lifetimes are now the main protection. **Self-signed** certificates (no CA) are fine in a lab or for internal mTLS where you distribute the trust yourself, and an error in a browser.
 
@@ -122,7 +122,7 @@ Typical certificate errors and their usual cause:
 
 ## 4. The TLS 1.3 handshake
 
-The **handshake** is the negotiation at the start of the connection: agree on parameters, agree on keys, authenticate the server (and optionally the client). TLS 1.3 needs **one round trip** after the TCP handshake (lesson 03); TLS 1.2 needed two.
+The **handshake** is the negotiation at the start of the connection: agree on parameters, agree on keys, authenticate the server (and optionally the client). TLS 1.3 needs **one round trip** after the TCP handshake ([lesson 03](03_tcp_and_udp.md)); TLS 1.2 needed two.
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +143,7 @@ sequenceDiagram
 
 *Reading the diagram:* step by step:
 
-1. **ClientHello.** The client lists the TLS versions and **cipher suites** it supports (in 1.3 there are only five, such as `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`: each names the AEAD cipher and the hash). It **guesses** a key-agreement group (typically X25519) and sends its public **key share** straight away; this guess is what saves a round trip. It also sends the **SNI** (Server Name Indication, the hostname wanted, so one IP address can host many certificates) and **ALPN** (the application protocols it speaks, such as `h2` and `http/1.1`, lesson 05).
+1. **ClientHello.** The client lists the TLS versions and **cipher suites** it supports (in 1.3 there are only five, such as `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`: each names the AEAD cipher and the hash). It **guesses** a key-agreement group (typically X25519) and sends its public **key share** straight away; this guess is what saves a round trip. It also sends the **SNI** (Server Name Indication, the hostname wanted, so one IP address can host many certificates) and **ALPN** (the application protocols it speaks, such as `h2` and `http/1.1`, [lesson 05](05_http.md)).
 2. **ServerHello.** The server picks a suite and returns its own key share. Now **both sides can compute the same shared secret**, derive keys from it with a key-derivation function (HKDF), and **everything after this message is encrypted**, including the certificate. (In TLS 1.2 the certificate was visible to observers.)
 3. **EncryptedExtensions, Certificate, CertificateVerify.** The server sends its chain, then a **signature** over a hash of the whole handshake so far, made with the private key matching the certificate. This is the step that defeats the man in the middle: only the owner of the private key can produce it.
 4. **Finished (both directions).** Each side sends a MAC over the full transcript, proving that nobody altered the handshake (for example by removing the strongest cipher from the offer: a **downgrade attack**). Then **application traffic keys** are derived and HTTP flows.
@@ -168,7 +168,7 @@ Server Temp Key: X25519, 253 bits                          <- the ephemeral key 
 Verification: OK                                           <- chain, dates and signatures verified
 ```
 
-In Python the standard `ssl` module does the same work: `ssl.create_default_context()` loads the system trust store and turns on both chain verification and hostname checking; the sockets lab (lesson 08) runs a TLS connection against a local server so you can see the negotiated version and cipher.
+In Python the standard `ssl` module does the same work: `ssl.create_default_context()` loads the system trust store and turns on both chain verification and hostname checking; the sockets lab ([lesson 08](08_socket_programming_lab.ipynb)) runs a TLS connection against a local server so you can see the negotiated version and cipher.
 
 **What just happened:** the handshake is a compact sequence: offer and guess a key (1), answer with a key (2), prove identity with a certificate and signature (3), confirm nobody tampered (4). From then on, symmetric encryption protects each record.
 
@@ -187,8 +187,8 @@ The browser remembers for `max-age` seconds (here one year) that this host is **
 Other practical points:
 
 - **Mixed content.** A page served over HTTPS that loads a script or image over plain HTTP undermines the page; browsers block or warn on it.
-- **Where TLS ends.** Often a load balancer or CDN **terminates TLS** and talks plain HTTP (or re-encrypted TLS) to your servers inside the data centre (lesson 10). Know which hop is encrypted.
-- **Secure cookies** (`Secure` attribute, lesson 05) are only sent over HTTPS.
+- **Where TLS ends.** Often a load balancer or CDN **terminates TLS** and talks plain HTTP (or re-encrypted TLS) to your servers inside the data centre ([lesson 10](10_networking_in_the_cloud.md)). Know which hop is encrypted.
+- **Secure cookies** (`Secure` attribute, [lesson 05](05_http.md)) are only sent over HTTPS.
 - **Performance.** On modern hardware the CPU cost is small; the real cost is the extra round trips, which resumption, TLS 1.3, HTTP/2 connection reuse and HTTP/3 reduce.
 
 ## 6. Mutual TLS (mTLS) and service-to-service security
@@ -207,14 +207,14 @@ sequenceDiagram
 
 *Reading the diagram:* compared with the normal handshake, the server asks for a certificate and the client answers with its own chain and a signature. The server then trusts only clients whose certificate was issued by a CA that **it** chose (often a private, internal CA).
 
-Where mTLS is used: **service-to-service** traffic inside a microservice system (a **service mesh**, lesson 10, issues short-lived certificates to every workload automatically); **zero-trust** networks, where "being inside the office network" proves nothing; device identity for IoT; and some partner APIs. The price is **certificate management**: issuing, distributing and renewing thousands of client certificates, which is why it is usually automated by a mesh or a platform.
+Where mTLS is used: **service-to-service** traffic inside a microservice system (a **service mesh**, [lesson 10](10_networking_in_the_cloud.md), issues short-lived certificates to every workload automatically); **zero-trust** networks, where "being inside the office network" proves nothing; device identity for IoT; and some partner APIs. The price is **certificate management**: issuing, distributing and renewing thousands of client certificates, which is why it is usually automated by a mesh or a platform.
 
 ## 7. What TLS does and does not protect
 
 | TLS hides or guarantees | TLS does **not** hide |
 |---|---|
 | the HTTP request line, headers, cookies and body | the **IP address** you connect to |
-| the response | the **hostname** in the SNI (until it is encrypted by the Encrypted Client Hello extension, which is still being rolled out) and, usually, your **DNS queries** (lesson 04) unless you use DNS over HTTPS or TLS |
+| the response | the **hostname** in the SNI (until it is encrypted by the Encrypted Client Hello extension, which is still being rolled out) and, usually, your **DNS queries** ([lesson 04](04_dns.md)) unless you use DNS over HTTPS or TLS |
 | that the data was not altered | the **size and timing** of messages: traffic analysis can reveal a lot |
 | that the server holds the private key for the certificate | whether the **server itself is honest**: a valid certificate says "this is example.com", not "example.com is safe" |
 
@@ -222,7 +222,7 @@ Another limit: TLS protects data **in transit between two endpoints**. It says n
 
 ## Visualize it
 
-The costs of starting an HTTPS connection, as a timeline of round trips (RTT = one round trip, lesson 01) to the first byte of response, with **no** DNS cost counted:
+The costs of starting an HTTPS connection, as a timeline of round trips (RTT = one round trip, [lesson 01](01_networking_fundamentals.md)) to the first byte of response, with **no** DNS cost counted:
 
 ```mermaid
 flowchart LR
@@ -240,7 +240,7 @@ flowchart LR
     end
 ```
 
-*Reading the diagram:* time to first byte is `4 RTT` for TLS 1.2, `3 RTT` for TLS 1.3, `2 RTT` for a first HTTP/3 connection. With a 100 ms RTT to a distant server that is 400 ms versus 300 ms versus 200 ms before any content arrives. This is why the modern stack puts so much effort into removing round trips: TLS 1.3, connection reuse in HTTP/2, QUIC, and **moving servers closer to users** with CDNs (lesson 10).
+*Reading the diagram:* time to first byte is `4 RTT` for TLS 1.2, `3 RTT` for TLS 1.3, `2 RTT` for a first HTTP/3 connection. With a 100 ms RTT to a distant server that is 400 ms versus 300 ms versus 200 ms before any content arrives. This is why the modern stack puts so much effort into removing round trips: TLS 1.3, connection reuse in HTTP/2, QUIC, and **moving servers closer to users** with CDNs ([lesson 10](10_networking_in_the_cloud.md)).
 
 ## Common mistakes
 
@@ -361,7 +361,7 @@ Users reach `https://app.example.com`. A CDN terminates TLS, forwards to a load 
 
 <details><summary>Solution</summary>
 
-Encrypted: user to CDN, CDN to load balancer. **Plain**: load balancer to servers, so anyone with access to the private network (or a compromised host in it) sees requests, cookies and tokens. The CDN also sees the plaintext (it terminated TLS), which is a trust decision. For regulated data: **re-encrypt** to the servers (TLS from the load balancer to each server), or use **mTLS** inside the network (often via a service mesh) so that internal calls are encrypted and authenticated, restrict who can reach the segment (lesson 10), and treat the CDN as a data processor in the risk assessment.
+Encrypted: user to CDN, CDN to load balancer. **Plain**: load balancer to servers, so anyone with access to the private network (or a compromised host in it) sees requests, cookies and tokens. The CDN also sees the plaintext (it terminated TLS), which is a trust decision. For regulated data: **re-encrypt** to the servers (TLS from the load balancer to each server), or use **mTLS** inside the network (often via a service mesh) so that internal calls are encrypted and authenticated, restrict who can reach the segment ([lesson 10](10_networking_in_the_cloud.md)), and treat the CDN as a data processor in the risk assessment.
 </details>
 
 ## Recap

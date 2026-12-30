@@ -60,9 +60,9 @@ println!("defined AFTER main, called from main: {}", defined_later(5));
 
 **What just happened:**
 - `fn name(parameter: Type, …) -> ReturnType { body }` is the whole syntax. Every parameter needs a type; the arrow `->` introduces the return type. Rust's naming style is `snake_case` for functions and variables, as in Python.
-- Two numbers go in, one comes out. A function can return **several values** by returning a tuple: `min_max` returns `(i32, i32)` (lesson 03).
+- Two numbers go in, one comes out. A function can return **several values** by returning a tuple: `min_max` returns `(i32, i32)` ([lesson 03](03_compound_types_and_strings_intro.md)).
 - `defined_later` is written *below* `main` in the file and still works: Rust reads the whole file before compiling, so order of definition is irrelevant. (In Python, calling a function before its `def` has run is a `NameError`.)
-- The body of `min_max` is a single `if … else …` that produces a value, with no `return`. We will meet `if` fully in lesson 05; here it just shows that `if` is an expression.
+- The body of `min_max` is a single `if … else …` that produces a value, with no `return`. We will meet `if` fully in [lesson 05](05_control_flow.md); here it just shows that `if` is an expression.
 
 ```mermaid
 flowchart LR
@@ -307,7 +307,7 @@ println!("count_down(10) = {}", count_down(10));
   count_down(10) = 3
 ```
 
-(`while` is lesson 05.) The caller's variable is unaffected: passing a number copies it, as lesson 06 will explain. Functions are also **values**: you can store one in a variable or pass it to another function; its type is written `fn(i32, i32) -> i32`:
+(`while` is [lesson 05](05_control_flow.md).) The caller's variable is unaffected: passing a number copies it, as [lesson 06](06_ownership.md) will explain. Functions are also **values**: you can store one in a variable or pass it to another function; its type is written `fn(i32, i32) -> i32`:
 
 ```rust
 let operation: fn(i32, i32) -> i32 = add;
@@ -408,7 +408,7 @@ Reading the block diagram: the semicolon is the whole difference between `x + 1`
 - **Wrong number of arguments (E0061).** Rust has no default or keyword arguments. → Pass everything, in order.
 - **Putting `return` on the last line out of habit.** It works, but it is unidiomatic, and clippy will say so. → End with the expression; save `return` for early exits.
 - **Writing `let` inside an expression position** (`let x = (let y = 6);`). → `let` is a statement; use a block expression `{ let y = 6; y }` instead.
-- **Forgetting that a function's return type must match every path.** If one branch returns `i32` and another `&str`, the compiler complains (lesson 05). → Make all branches the same type.
+- **Forgetting that a function's return type must match every path.** If one branch returns `i32` and another `&str`, the compiler complains ([lesson 05](05_control_flow.md)). → Make all branches the same type.
 - **Using `lambda`-style one-liners to avoid a function.** Closures exist but are a later topic. → Write a small named function first.
 - **Modifying a parameter without `mut`.** Parameters are immutable. → Add `mut` to the parameter (and remember it changes only the local copy).
 - **Expecting a function defined below `main` to need a forward declaration.** It does not.
@@ -532,7 +532,7 @@ pub fn discounted_total(price: f64, quantity: u32, discount_percent: f64) -> f64
     subtotal(price, quantity) * (1.0 - discount_percent / 100.0)
 }
 ```
-`quantity as f64` converts the count so it can be multiplied with a float (lesson 02). Splitting out `subtotal` shows that functions compose and that order of definition does not matter.
+`quantity as f64` converts the count so it can be multiplied with a float ([lesson 02](02_variables_types_and_mutability.md)). Splitting out `subtotal` shows that functions compose and that order of definition does not matter.
 </details>
 
 ### Exercise 5 — greatest common divisor (hard)

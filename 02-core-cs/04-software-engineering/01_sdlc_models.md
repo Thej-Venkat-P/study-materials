@@ -39,7 +39,7 @@ Whatever the model, the same activities exist. They differ in **order, size and 
 
 | Phase | Question it answers | Typical output |
 |---|---|---|
-| Requirements | What problem are we solving, for whom? | Requirements document, user stories (lesson 04) |
+| Requirements | What problem are we solving, for whom? | Requirements document, user stories ([lesson 04](04_requirements_and_estimation.md)) |
 | Design | How will the system be structured? | Architecture and design documents, interface definitions |
 | Implementation | Write the code | Source code, reviewed and merged |
 | Verification (testing) | Does it work, and is it what was asked for? | Test results, defect reports |
@@ -194,7 +194,7 @@ Instead of asking "which model is best?", ask these questions:
 
 Most organisations end up with a **hybrid**. A hospital-device maker might use V-model **deliverables** (requirements traceability and audits) but develop each module in **two-week sprints**. A bank might do an annual funding plan (plan-driven) and let teams deliver in agile increments. Large-scale frameworks (for example SAFe or LeSS) exist to coordinate many agile teams; in an interview you only need to know they exist and why (aligning dependencies across teams), not the details.
 
-**DevOps** is not another phase model; it widens the loop to include deployment and operations. If development is a loop that ends with "release", DevOps adds automated build, test and deploy pipelines and feedback from running production back into planning. Lesson 09 of this track covers CI/CD and the DORA metrics.
+**DevOps** is not another phase model; it widens the loop to include deployment and operations. If development is a loop that ends with "release", DevOps adds automated build, test and deploy pipelines and feedback from running production back into planning. [Lesson 09](09_ci_cd_and_devops.md) of this track covers CI/CD and the DORA metrics.
 
 *As of November 2026:* in surveys of practitioners, agile approaches (Scrum and Kanban in particular) are the most commonly reported way of working, though the exact share varies by survey and respondent group. Treat any single percentage you see quoted with suspicion unless you can read the survey itself.
 

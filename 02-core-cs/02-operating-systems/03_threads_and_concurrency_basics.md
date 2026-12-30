@@ -13,7 +13,7 @@
 
 ## Big picture
 
-A process (lesson 02) is a private flat with its own kitchen, bathroom and bank account. Sometimes one household wants **several people working at once inside the same flat**: one chopping vegetables, one stirring a pot, one answering the door. They share the kitchen and the fridge (cheap, convenient) but must take care not to grab the same knife at the same moment (dangerous). Those people are **threads**.
+A process ([lesson 02](02_processes.md)) is a private flat with its own kitchen, bathroom and bank account. Sometimes one household wants **several people working at once inside the same flat**: one chopping vegetables, one stirring a pot, one answering the door. They share the kitchen and the fridge (cheap, convenient) but must take care not to grab the same knife at the same moment (dangerous). Those people are **threads**.
 
 A **thread** is one independent line of execution inside a process: its own position in the code and its own stack, but the *same* memory, open files and process identity as the other threads of that process.
 
@@ -25,8 +25,8 @@ A **thread** is one independent line of execution inside a process: its own posi
 
 | Idea | Where it shows up |
 |---|---|
-| threads share memory, so they can corrupt it | lesson 05 (synchronization): locks, semaphores, condition variables |
-| threads are what the scheduler actually schedules | lesson 04 (CPU scheduling) |
+| threads share memory, so they can corrupt it | [lesson 05](05_synchronization.md) (synchronization): locks, semaphores, condition variables |
+| threads are what the scheduler actually schedules | [lesson 04](04_cpu_scheduling.md) (CPU scheduling) |
 | `threading` vs `multiprocessing` vs `asyncio` in Python | the Python [concurrency lesson](../../01-python/03-advanced/08_concurrency_threads_processes_gil.ipynb) and the [asyncio lesson](../../01-python/03-advanced/09_asyncio.ipynb) |
 
 Demos were run on **Linux, kernel 7.0.0, Python 3.14.4 (default build, GIL enabled), 12 cores**. Timings vary; the *ratios* are the point.
@@ -51,7 +51,7 @@ flowchart LR
     end
 ```
 
-**Reading the diagram:** inside one process the threads meet in the shared box. Between the two processes there is a wall: the kernel's memory protection from lesson 01.
+**Reading the diagram:** inside one process the threads meet in the shared box. Between the two processes there is a wall: the kernel's memory protection from [lesson 01](01_what_an_os_does.md).
 
 | | **Process** | **Thread** |
 |---|---|---|
@@ -89,7 +89,7 @@ after the thread  : 1
 after the process : 1
 ```
 
-**What just happened:** the thread changed the shared dictionary, and the main thread sees it (1). The forked process started with a *copy* of the dictionary (the thread had already made it 1), incremented its copy to 2, and exited. The original is still 1, because the child's change was made in a private copy (lesson 02). To get the result back from a process you need IPC; from a thread you just read the variable.
+**What just happened:** the thread changed the shared dictionary, and the main thread sees it (1). The forked process started with a *copy* of the dictionary (the thread had already made it 1), incremented its copy to 2, and exited. The original is still 1, because the child's change was made in a private copy ([lesson 02](02_processes.md)). To get the result back from a process you need IPC; from a thread you just read the variable.
 
 Now the creation cost (average of 300 repetitions, Python on this machine):
 
@@ -127,7 +127,7 @@ entries with 3 sleeping threads  : 4
 
 ## 2. Concurrency versus parallelism
 
-- **Concurrency** is *dealing with* many things at once: several tasks are in progress and their execution overlaps in time. One CPU can do it by switching quickly (lesson 02).
+- **Concurrency** is *dealing with* many things at once: several tasks are in progress and their execution overlaps in time. One CPU can do it by switching quickly ([lesson 02](02_processes.md)).
 - **Parallelism** is *doing* many things at once: two or more instructions execute at the very same instant on different cores.
 
 A chef alone in a kitchen, switching between the soup and the oven, is **concurrent**. Two chefs each cooking a dish are **parallel** (and concurrent). Concurrency is about *structure*; parallelism is about *execution*. Threads give you concurrency always, and parallelism if the machine has several cores and nothing stops the threads from running together.
@@ -139,7 +139,7 @@ How much a thread helps depends on what it spends its life doing:
 | | **CPU-bound** | **I/O-bound** |
 |---|---|---|
 | Time spent | computing: loops, maths, compression, model training | **waiting**: disk, network, database, user input |
-| CPU while waiting | 100% busy | idle: the thread is *blocked* (lesson 02) |
+| CPU while waiting | 100% busy | idle: the thread is *blocked* ([lesson 02](02_processes.md)) |
 | More threads help if… | there are **more cores** and the threads really run in parallel | almost always: while one waits, another runs |
 | Limit | number of cores | latency and the other side's capacity |
 
@@ -179,7 +179,7 @@ flowchart LR
     W3 --> R
 ```
 
-**Reading the diagram:** the number of workers is fixed, so the load is bounded; extra tasks wait in the queue instead of creating more threads. Each submitted task returns a **future**, a placeholder for the result that the caller can wait on. The queue is shared by several threads, so it has to be thread-safe: it is the producer-consumer pattern that lesson 05 builds.
+**Reading the diagram:** the number of workers is fixed, so the load is bounded; extra tasks wait in the queue instead of creating more threads. Each submitted task returns a **future**, a placeholder for the result that the caller can wait on. The queue is shared by several threads, so it has to be thread-safe: it is the producer-consumer pattern that [lesson 05](05_synchronization.md) builds.
 
 Choosing the pool size: for **I/O-bound** work the pool can be much larger than the number of cores (the threads mostly wait); a common starting point is a few dozen. For **CPU-bound** work a pool larger than the number of cores gives no more speed and only adds switching. Python's `concurrent.futures.ThreadPoolExecutor` and `ProcessPoolExecutor` implement this.
 
@@ -213,13 +213,13 @@ Run serially, with a `ThreadPoolExecutor`, and with a `ProcessPoolExecutor` (wor
 
 Rule of thumb for Python: **I/O-bound → threads or asyncio; CPU-bound → processes** (or native extensions such as NumPy that release the GIL, or a free-threaded build). In languages without a GIL (C, Java, Go, Rust) threads give CPU parallelism directly. The full Python story is in the [concurrency lesson](../../01-python/03-advanced/08_concurrency_threads_processes_gil.ipynb).
 
-Fork note (continued from lesson 02): in Python 3.14 the default start method of `multiprocessing` on Linux is **`forkserver`**, not `fork`, because forking a process that already has threads can leave locks permanently held in the child ([docs](https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods)). The timing script requested `fork` explicitly to keep the worker start-up cheap.
+Fork note (continued from [lesson 02](02_processes.md)): in Python 3.14 the default start method of `multiprocessing` on Linux is **`forkserver`**, not `fork`, because forking a process that already has threads can leave locks permanently held in the child ([docs](https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods)). The timing script requested `fork` explicitly to keep the worker start-up cheap.
 
 ## 7. The price of sharing
 
-Sharing memory is what makes threads handy and what makes them dangerous. Two threads doing `counter += 1` on a shared counter can **lose updates**: each reads the old value, adds one and writes back, and the second write overwrites the first. Such an outcome, which depends on how the threads interleave, is a **race condition**. It is not hypothetical: lesson 05 enumerates all the interleavings and shows real lost updates, then fixes them with locks, semaphores and condition variables.
+Sharing memory is what makes threads handy and what makes them dangerous. Two threads doing `counter += 1` on a shared counter can **lose updates**: each reads the old value, adds one and writes back, and the second write overwrites the first. Such an outcome, which depends on how the threads interleave, is a **race condition**. It is not hypothetical: [lesson 05](05_synchronization.md) enumerates all the interleavings and shows real lost updates, then fixes them with locks, semaphores and condition variables.
 
-Other thread-specific hazards: a thread that crashes (a null pointer, an out-of-memory error) takes the **whole process** with it; **deadlock** (lesson 06) when threads wait for each other's locks; and **thread-unsafe libraries** (code not written for concurrent calls). A safe default: share as little as possible, communicate through thread-safe queues, and protect what remains with locks.
+Other thread-specific hazards: a thread that crashes (a null pointer, an out-of-memory error) takes the **whole process** with it; **deadlock** ([lesson 06](06_deadlocks.md)) when threads wait for each other's locks; and **thread-unsafe libraries** (code not written for concurrent calls). A safe default: share as little as possible, communicate through thread-safe queues, and protect what remains with locks.
 
 ## Visualize it
 
@@ -243,7 +243,7 @@ flowchart TD
 - **Using threads to speed up CPU-bound pure Python.** With the GIL they run one at a time (0.33 s versus 0.32 s above). Use processes, or move the loop into NumPy or another native library.
 - **Saying "more threads is always faster".** Past the number of cores, CPU-bound work gains nothing and pays for switching; past a few thousand threads, memory and scheduling overhead dominate. Size pools on purpose.
 - **Confusing concurrency with parallelism.** Concurrency means overlapping *progress* (possible on one core); parallelism needs several cores. A program can be concurrent without being parallel.
-- **Sharing mutable data between threads without protection.** `counter += 1` is three steps (load, add, store) and is not atomic. Lesson 05 shows how to make it safe; until then, assume every shared variable needs a lock or a queue.
+- **Sharing mutable data between threads without protection.** `counter += 1` is three steps (load, add, store) and is not atomic. [Lesson 05](05_synchronization.md) shows how to make it safe; until then, assume every shared variable needs a lock or a queue.
 - **Creating a thread for every task.** It works for ten tasks and fails for a million. Use a pool, so the number of threads stays bounded.
 - **Calling `fork` in a program that already uses threads.** The child contains only the forking thread, and locks held by other threads stay locked for ever. Use `spawn` or `forkserver`, or fork before starting threads.
 - **Thinking an exception in a thread stops the program.** An uncaught exception ends only *that thread* (Python prints it); the main thread carries on. Check futures' results (`future.result()` re-raises) or join the threads.

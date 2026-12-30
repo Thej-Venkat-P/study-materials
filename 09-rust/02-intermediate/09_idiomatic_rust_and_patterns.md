@@ -172,7 +172,7 @@ Rust spells conversion with traits, and the naming tells you the cost and the fa
 | `From<T>` / `Into<U>` | `U::from(t)` / `t.into()` | no | lossless conversion |
 | `TryFrom<T>` / `TryInto<U>` | `U::try_from(t)` / `t.try_into()` | yes: `Result` | checked or narrowing conversion |
 | `AsRef<T>` | `x.as_ref()` | no | cheap reference-to-reference view |
-| `FromStr` | `s.parse()` | yes | text to value (lesson 08) |
+| `FromStr` | `s.parse()` | yes | text to value ([lesson 08](08_strings_text_and_formatting_deep_dive.md)) |
 
 Implement **`From`** and you get **`Into`** for free. Implement `TryFrom` when the conversion can fail. Trying `.into()` where only a checked conversion makes sense does not compile:
 
@@ -218,7 +218,7 @@ impl TryFrom<i32> for Percent {
 
 **What just happened:** implementing `TryFrom` also gave us `.try_into()`, whose target type we named with the annotation `Result<Percent, _>`. Hiding the field (`Percent(u8)` is private outside its module) plus a checked constructor means **every `Percent` in the program is valid**: you "parse, don't validate".
 
-**`AsRef`** lets a function accept anything that can be viewed as a given type: `fn shout(text: impl AsRef<str>)` accepts `&str`, `String`, `&String`, `Box<str>` and more, with `text.as_ref()` giving the `&str`. And **`?` uses `From`** to convert errors: in `let n: i64 = text.trim().parse()?;` inside a function returning `Result<_, AppError>`, a `ParseIntError` is turned into `AppError` by the `impl From<ParseIntError> for AppError` we wrote (lesson 11 introduced this; here is the output):
+**`AsRef`** lets a function accept anything that can be viewed as a given type: `fn shout(text: impl AsRef<str>)` accepts `&str`, `String`, `&String`, `Box<str>` and more, with `text.as_ref()` giving the `&str`. And **`?` uses `From`** to convert errors: in `let n: i64 = text.trim().parse()?;` inside a function returning `Result<_, AppError>`, a `ParseIntError` is turned into `AppError` by the `impl From<ParseIntError> for AppError` we wrote ([lesson 11](../01-basics/11_error_handling.md) introduced this; here is the output):
 
 ```text
   shout("abc") = ABC, shout(String::from("xyz")) = XYZ
@@ -266,7 +266,7 @@ for name in ["ada", "bob", "cy"] {
 
 **What just happened:** `ada` has the text `"36"`, which parses, so the chain gives `Some(37)`. `bob`'s value is `"n/a"`: `parse().ok()` turned the failure into `None`, and `map` was skipped. `cy` is not in the map: `get` returned `None` at the first step. No `match`, no `unwrap`, and the three outcomes are handled by one expression. The last line is a favourite trick: an iterator of `Result`s can be `collect`ed into **one** `Result<Vec<_>, _>`, which is `Ok` only if every item was, and otherwise holds the first error.
 
-Prefer `unwrap_or_else(|| expensive())` over `unwrap_or(expensive())` when the fallback costs something, since the closure runs only when needed (lesson 04). When a `match` is clearer (several arms with real logic), use the `match`; combinators are a tool, not a rule.
+Prefer `unwrap_or_else(|| expensive())` over `unwrap_or(expensive())` when the fallback costs something, since the closure runs only when needed ([lesson 04](04_closures.md)). When a `match` is clearer (several arms with real logic), use the `match`; combinators are a tool, not a rule.
 
 ## 5. Iterator style versus index loops
 
@@ -328,7 +328,7 @@ note: function defined here
   |    ^^^^^^^^^^^ -------------
 ```
 
-**How to read it:** a string literal is a `&str`, not a `&String`. With the parameter written as `&str`, the literal works, and `&owned_string` also works because `&String` converts to `&str` by deref coercion (lesson 06). The same reasoning applies to `&[f64]` and `&Vec<f64>`:
+**How to read it:** a string literal is a `&str`, not a `&String`. With the parameter written as `&str`, the literal works, and `&owned_string` also works because `&String` converts to `&str` by deref coercion ([lesson 06](06_smart_pointers_and_interior_mutability.md)). The same reasoning applies to `&[f64]` and `&Vec<f64>`:
 
 ```text
 == 6. borrow in APIs: &str and &[T] ==
@@ -336,11 +336,11 @@ note: function defined here
   average(&v) = Some(3.0), average(&[]) = None
 ```
 
-Take **ownership** (`String`, `Vec<T>`) only when the function stores the value or must consume it; take `impl AsRef<str>` or `impl Into<String>` when you want to accept several string-like types. For the *return* side, return owned values (`String`) unless the result is a slice of an argument (lesson 03, lifetimes). Clippy's `ptr_arg` lint, which we saw in the previous lesson, flags `&Vec<T>` and `&String` parameters automatically.
+Take **ownership** (`String`, `Vec<T>`) only when the function stores the value or must consume it; take `impl AsRef<str>` or `impl Into<String>` when you want to accept several string-like types. For the *return* side, return owned values (`String`) unless the result is a slice of an argument ([lesson 03](03_lifetimes.md), lifetimes). Clippy's `ptr_arg` lint, which we saw in the previous lesson, flags `&Vec<T>` and `&String` parameters automatically.
 
 ## 7. RAII and `Drop` guards
 
-**RAII** ("resource acquisition is initialisation") ties a resource's lifetime to a variable: acquire when you create the value, release when it is dropped. You met it with `Drop` in lesson 06. The idiom is a small **guard** struct whose `Drop` does the cleanup, so it happens on *every* exit path: normal return, early return, `?`, even a panic. `MutexGuard`, `File` and `RefCell`'s `Ref`/`RefMut` are all guards.
+**RAII** ("resource acquisition is initialisation") ties a resource's lifetime to a variable: acquire when you create the value, release when it is dropped. You met it with `Drop` in [lesson 06](06_smart_pointers_and_interior_mutability.md). The idiom is a small **guard** struct whose `Drop` does the cleanup, so it happens on *every* exit path: normal return, early return, `?`, even a panic. `MutexGuard`, `File` and `RefCell`'s `Ref`/`RefMut` are all guards.
 
 ```rust
 struct Transaction { name: &'static str, committed: bool }
@@ -440,7 +440,7 @@ note: there's an earlier shadowed binding `door` of type `Door<Closed>` that has
 
 ## 9. What clippy teaches
 
-Lesson 07 introduced `cargo clippy`. Most of its warnings are idioms in disguise. A deliberately clumsy program and clippy's real verdict:
+[Lesson 07](07_testing_docs_and_tooling.md) introduced `cargo clippy`. Most of its warnings are idioms in disguise. A deliberately clumsy program and clippy's real verdict:
 
 ```rust
 fn double_all(items: &[u32]) -> Vec<u32> {
@@ -509,10 +509,10 @@ warning: useless use of `vec!`
 
 | Lint | What it teaches |
 |---|---|
-| `needless_return` | the last expression of a function is its value (lesson 04) |
+| `needless_return` | the last expression of a function is its value ([lesson 04](../01-basics/04_functions_and_expressions.md)) |
 | `needless_range_loop` | iterate over the collection, not over its indices |
 | `len_zero` | say `is_empty()`; it states the intent |
-| `single_match` | one interesting case: `if let` (lesson 09, basics) |
+| `single_match` | one interesting case: `if let` ([lesson 09](../01-basics/09_enums_and_pattern_matching.md), basics) |
 | `useless_vec` | a fixed set of values can be an array on the stack |
 | `ptr_arg` (lesson 07) | take `&[T]`/`&str`, not `&Vec<T>`/`&String` |
 | `new_without_default` | a public `new()` with no arguments should come with a `Default` |
@@ -576,7 +576,7 @@ The mental-model shift: in Python you are **flexible first and careful by discip
 ## Visualize it
 
 ```mermaid
-flowchart LR
+flowchart TD
     R["Raw u32 or String"] -->|"wrap"| N["Newtype with meaning"]
     N -->|"private field + TryFrom"| V["Value that is always valid"]
     V -->|"builder collects settings"| C["Config struct"]
@@ -748,7 +748,7 @@ pub fn parse_sum(items: &[&str]) -> Result<i32, ParseIntError> {
 
 ### Exercise 5 — a rollback guard (hard)
 
-Complete `Transaction`: `commit(mut self)` logs `"commit"` and sets the flag; `Drop` logs `"rollback"` when the flag is not set. The log is a shared `Rc<RefCell<Vec<String>>>` (lesson 06). The tests cover commit, plain drop and an early return.
+Complete `Transaction`: `commit(mut self)` logs `"commit"` and sets the flag; `Drop` logs `"rollback"` when the flag is not set. The log is a shared `Rc<RefCell<Vec<String>>>` ([lesson 06](06_smart_pointers_and_interior_mutability.md)). The tests cover commit, plain drop and an early return.
 
 <details><summary>Solution</summary>
 

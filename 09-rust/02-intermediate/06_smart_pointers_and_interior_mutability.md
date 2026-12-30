@@ -34,7 +34,7 @@ The last two rows are previewed at the end of this lesson and taught in the conc
 
 ## 1. `Box<T>`: a value on the heap
 
-The stack holds values whose size the compiler knows; the heap holds anything else, reached through a pointer. A **`Box<T>`** is the simplest owner of heap data: a pointer that owns one `T` and frees it when the box goes out of scope (lesson 06, ownership).
+The stack holds values whose size the compiler knows; the heap holds anything else, reached through a pointer. A **`Box<T>`** is the simplest owner of heap data: a pointer that owns one `T` and frees it when the box goes out of scope ([lesson 06](../01-basics/06_ownership.md), ownership).
 
 ```rust
 let boxed = Box::new(41);
@@ -202,7 +202,7 @@ println!("dropped second: strong = {}", Rc::strong_count(&shared));
 
 **What just happened:** the counter went 1 → 3 (two clones) → 2 (`third` left its scope) → 1 (`second` dropped). The `String` itself was allocated once. Prefer writing `Rc::clone(&x)` over `x.clone()`: it tells the reader "cheap pointer copy", not "deep copy".
 
-An `Rc` gives out only **shared** references. The reason is the borrowing rule from lesson 07: with several owners you cannot promise that nobody else is reading while you write.
+An `Rc` gives out only **shared** references. The reason is the borrowing rule from [lesson 07](../01-basics/07_references_and_borrowing.md): with several owners you cannot promise that nobody else is reading while you write.
 
 ```rust
 let shared = Rc::new(vec![1, 2, 3]);
@@ -457,7 +457,7 @@ println!("sum of 1..=4 computed by 4 threads: {}", total.lock().unwrap());
   sum of 1..=4 computed by 4 threads: 10
 ```
 
-**What just happened:** every thread got its own `Arc` clone (moved into the closure, as in lesson 04) and took the lock to add its number. Threads, `Send`/`Sync` and lock pitfalls are the subject of the concurrency lesson in the advanced section; here the point is only the family resemblance.
+**What just happened:** every thread got its own `Arc` clone (moved into the closure, as in [lesson 04](04_closures.md)) and took the lock to add its number. Threads, `Send`/`Sync` and lock pitfalls are the subject of the concurrency lesson in the advanced section; here the point is only the family resemblance.
 
 ## From Python
 

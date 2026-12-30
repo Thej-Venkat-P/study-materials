@@ -164,7 +164,7 @@ error[E0277]: `Point` doesn't implement `Debug`
 help: consider annotating `Point` with `#[derive(Debug)]`
 ```
 
-(The compiler repeats the second error; the output above is trimmed.) **How to read it:** two errors, two traits: `PartialEq` to compare, `Debug` to print the failing values. Add `#[derive(Debug, PartialEq)]` to the struct (lesson 08, structs). The same rule explains why `assert_eq!` on `f64` is a trap: floating-point results should be compared with a tolerance (`(a - b).abs() < 1e-9`).
+(The compiler repeats the second error; the output above is trimmed.) **How to read it:** two errors, two traits: `PartialEq` to compare, `Debug` to print the failing values. Add `#[derive(Debug, PartialEq)]` to the struct ([lesson 08](../01-basics/08_structs_and_methods.md), structs). The same rule explains why `assert_eq!` on `f64` is a trap: floating-point results should be compared with a tolerance (`(a - b).abs() < 1e-9`).
 
 A test function takes no arguments, and the harness enforces it:
 
@@ -205,7 +205,7 @@ fn a_test_may_return_a_result() -> Result<(), String> {
 }
 ```
 
-**What just happened:** the test body is ordinary error-handling code from lesson 11. If `parse_pair` returned `Err`, the test would fail with that error instead of an `unwrap` panic, which reads better. Note that `#[should_panic]` cannot be combined with a `Result`-returning test; use `assert!(matches!(result, Err(_)))` or `assert!(f().is_err())` to test an error value.
+**What just happened:** the test body is ordinary error-handling code from [lesson 11](../01-basics/11_error_handling.md). If `parse_pair` returned `Err`, the test would fail with that error instead of an `unwrap` panic, which reads better. Note that `#[should_panic]` cannot be combined with a `Result`-returning test; use `assert!(matches!(result, Err(_)))` or `assert!(f().is_err())` to test an error value.
 
 ## 4. Where tests live: unit, integration, doc
 
@@ -275,7 +275,7 @@ note: the function `double` is defined here
    | ^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
-**How to read it:** the module and privacy rules of lesson 12 apply: an integration test is "just another user", so it can call only `pub` items. That makes it a useful check of your public API. Integration tests need a **library** crate (`src/lib.rs`); a binary-only crate cannot be imported. A common idiom is a thin `main.rs` that calls into `lib.rs`.
+**How to read it:** the module and privacy rules of [lesson 12](../01-basics/12_modules_crates_and_cargo.md) apply: an integration test is "just another user", so it can call only `pub` items. That makes it a useful check of your public API. Integration tests need a **library** crate (`src/lib.rs`); a binary-only crate cannot be imported. A common idiom is a thin `main.rs` that calls into `lib.rs`.
 
 ```mermaid
 flowchart TD

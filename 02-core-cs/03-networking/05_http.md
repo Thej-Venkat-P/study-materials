@@ -61,7 +61,7 @@ The pieces:
 - **A blank line** ends the headers.
 - **Body** (optional): the payload. Its length is given by `Content-Length`, or the body is sent in pieces with `Transfer-Encoding: chunked` (HTTP/1.1). A `GET` normally has no body; a response to `HEAD` never has one.
 
-Where does the request go? The browser takes the URL `https://example.com/index.html`, resolves the host with DNS (lesson 04), opens a TCP connection to port 443 (80 for plain HTTP; lesson 03) and, for HTTPS, performs the TLS handshake; then it sends the request over it.
+Where does the request go? The browser takes the URL `https://example.com/index.html`, resolves the host with DNS ([lesson 04](04_dns.md)), opens a TCP connection to port 443 (80 for plain HTTP; [lesson 03](03_tcp_and_udp.md)) and, for HTTPS, performs the TLS handshake; then it sends the request over it.
 
 ```mermaid
 sequenceDiagram
@@ -227,7 +227,7 @@ Practical patterns:
 - **HTML pages and API responses that must be current:** `no-cache` (revalidate every time) plus an `ETag`.
 - **Personal or sensitive responses:** `private`, or `no-store` for the most sensitive.
 - **Vary:** if the response depends on a request header (`Accept-Encoding`, `Accept-Language`), name it in `Vary`, or a shared cache may return the wrong variant to someone else.
-- Caches also exist for **DNS** (lesson 04, TTL) and in **CDNs** ([lesson 10](10_networking_in_the_cloud.md)); HTTP caching is the third layer in that stack, and "which cache is serving this stale thing?" is a very common debugging question.
+- Caches also exist for **DNS** ([lesson 04](04_dns.md), TTL) and in **CDNs** ([lesson 10](10_networking_in_the_cloud.md)); HTTP caching is the third layer in that stack, and "which cache is serving this stale thing?" is a very common debugging question.
 
 **What just happened:** freshness (`max-age`) decides whether to ask; validation (`ETag`, `304`) makes asking cheap. Together they remove most of the bytes and many of the round trips from repeat visits.
 
@@ -235,7 +235,7 @@ Practical patterns:
 
 All versions have the same semantics (methods, status codes, headers: RFC 9110); they differ in **how messages travel**, aiming at fewer round trips and less waiting.
 
-**HTTP/1.1** (RFC 9112): text format, one request at a time per connection. A browser wanting 60 files opens **several parallel connections per host** (about six is typical) and queues the rest: each connection costs handshakes and starts slow (lesson 03). **Pipelining** (sending requests without waiting) exists but is practically unused because responses must come back in order, so one slow response blocks the ones behind it: **head-of-line blocking at the HTTP level**. Work-arounds such as domain sharding and bundling files were the result.
+**HTTP/1.1** (RFC 9112): text format, one request at a time per connection. A browser wanting 60 files opens **several parallel connections per host** (about six is typical) and queues the rest: each connection costs handshakes and starts slow ([lesson 03](03_tcp_and_udp.md)). **Pipelining** (sending requests without waiting) exists but is practically unused because responses must come back in order, so one slow response blocks the ones behind it: **head-of-line blocking at the HTTP level**. Work-arounds such as domain sharding and bundling files were the result.
 
 **HTTP/2** (RFC 9113, 2015): a **binary** framing layer on **one TCP connection** per host:
 

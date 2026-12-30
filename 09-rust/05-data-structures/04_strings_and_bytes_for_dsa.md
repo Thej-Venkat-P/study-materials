@@ -55,7 +55,7 @@ b'7' - b'0';                       // 7: the digit's value
   digit value of b'7': 7
 ```
 
-**What just happened:** `"hello"` is the five numbers 104, 101, 108, 108, 111. Python's `ord("e") - ord("a")` is `b'e' - b'a'` here. A `u8` is an unsigned byte, so `b - b'a'` is only valid when `b >= b'a'`; on `b'A'` it would underflow (lesson 01) in a debug build. `as char` converts a `u8` to its character; it is **only allowed from `u8`** (a `u32` needs `char::from_u32`, which returns an `Option` because not every number is a character).
+**What just happened:** `"hello"` is the five numbers 104, 101, 108, 108, 111. Python's `ord("e") - ord("a")` is `b'e' - b'a'` here. A `u8` is an unsigned byte, so `b - b'a'` is only valid when `b >= b'a'`; on `b'A'` it would underflow ([lesson 01](01_complexity_and_dsa_in_rust.md)) in a debug build. `as char` converts a `u8` to its character; it is **only allowed from `u8`** (a `u32` needs `char::from_u32`, which returns an `Option` because not every number is a character).
 
 Mixing the types is the usual first error. Subtracting a `char` literal (`'a'`, single quotes) from a byte (`b`, a `u8`):
 
@@ -121,7 +121,7 @@ for b in "mississippi".bytes() {
 
 ## 3. UTF-8: bytes are not characters
 
-Everything above assumes one byte per character. Rust strings are UTF-8 (lesson 10 in the basics section): ASCII takes 1 byte, `é` takes 2, `世` takes 3, emoji take 4.
+Everything above assumes one byte per character. Rust strings are UTF-8 ([lesson 10](../01-basics/10_collections.md) in the basics section): ASCII takes 1 byte, `é` takes 2, `世` takes 3, emoji take 4.
 
 ```text
 == 3. UTF-8: chars are not bytes ==
@@ -165,7 +165,7 @@ Why not call `s.chars().nth(i)` in a loop? Because `nth` has to walk from the st
 
 ## 4. Building strings
 
-A `String` is a `Vec<u8>` that must stay valid UTF-8 (lesson 10 basics), so it has the same growth behaviour as the `Vec` of lesson 02: `with_capacity` avoids reallocations, `push` adds a `char`, `push_str` or `+=` adds a `&str`.
+A `String` is a `Vec<u8>` that must stay valid UTF-8 ([lesson 10](../01-basics/10_collections.md) basics), so it has the same growth behaviour as the `Vec` of [lesson 02](02_vec_and_slices_internals.md): `with_capacity` avoids reallocations, `push` adds a `char`, `push_str` or `+=` adds a `&str`.
 
 ```rust
 let mut out = String::with_capacity(16);
@@ -263,7 +263,7 @@ for w in ["eat", "tea", "tan", "ate", "nat", "bat"] {
   slices are views: first word "the" borrows from the text, no copy
 ```
 
-**What just happened:** the palindrome loop reads `amanaplanacanalpanama` ignoring spaces, commas and the colon, and finds it symmetrical; `race a car` fails at `e` against `c`. For `abcabcbb` the window grows to `abc` (3), then each repeat pushes `start` forward but never lengthens it. In the grouping step each word's counts array is the key, so `eat`, `tea` and `ate` land in the same bucket (`entry(key).or_default().push(w)` creates the vector the first time; lesson 05 covers the entry API). A `HashMap` iterates in arbitrary order, so the example sorts the groups for display; **never rely on map order** (lesson 05).
+**What just happened:** the palindrome loop reads `amanaplanacanalpanama` ignoring spaces, commas and the colon, and finds it symmetrical; `race a car` fails at `e` against `c`. For `abcabcbb` the window grows to `abc` (3), then each repeat pushes `start` forward but never lengthens it. In the grouping step each word's counts array is the key, so `eat`, `tea` and `ate` land in the same bucket (`entry(key).or_default().push(w)` creates the vector the first time; [lesson 05](05_hashmap_and_hashset_internals.md) covers the entry API). A `HashMap` iterates in arbitrary order, so the example sorts the groups for display; **never rely on map order** (lesson 05).
 
 **The last line is the memoryview idea.** `text.split(' ').next()` returned `"the"`, a `&str` that points *into* `text`. No copy was made, which is what Python needs `memoryview` for; in Rust every slice is a view, and the borrow checker guarantees the original outlives it.
 

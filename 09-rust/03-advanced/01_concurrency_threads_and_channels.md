@@ -248,7 +248,7 @@ let value = lock.lock().unwrap_or_else(|e| e.into_inner());
 
 ## 6. `RwLock` and atomics
 
-**`RwLock<T>`** allows **many readers or one writer**: the borrow rules of lesson 07, enforced at run time with blocking. It pays off when reads vastly outnumber writes.
+**`RwLock<T>`** allows **many readers or one writer**: the borrow rules of [lesson 07](../01-basics/07_references_and_borrowing.md), enforced at run time with blocking. It pays off when reads vastly outnumber writes.
 
 ```rust
 let config = Arc::new(RwLock::new(HashMap::from([("mode", "fast")])));
@@ -286,7 +286,7 @@ println!("  4 threads x 500 = {}", hits.load(Ordering::SeqCst));
 
 ## 7. `Send` and `Sync`: why data races do not compile
 
-Two marker traits (traits with no methods, lesson 03 of this section) carry the whole safety story:
+Two marker traits (traits with no methods, [lesson 03](03_advanced_traits.md) of this section) carry the whole safety story:
 
 - **`Send`**: a value of this type can be **moved** to another thread.
 - **`Sync`**: a value of this type can be **shared by reference** between threads. Formally, `T` is `Sync` exactly when `&T` is `Send`.
@@ -393,7 +393,7 @@ For more information about this error, try `rustc --explain E0277`.
 | `MutexGuard<T>` | **no** | if `T: Sync` |
 | raw pointers `*const T` | **no** | **no** |
 
-You almost never write `impl Send` yourself: doing so needs `unsafe` (lesson 06 of this section), because you are promising something the compiler cannot check.
+You almost never write `impl Send` yourself: doing so needs `unsafe` ([lesson 06](06_unsafe_rust_and_ffi.md) of this section), because you are promising something the compiler cannot check.
 
 ## From Python
 

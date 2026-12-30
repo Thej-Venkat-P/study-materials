@@ -27,7 +27,7 @@ Imagine a shop that keeps every sale as one big row: order number, date, custome
 |---|---|---|
 | a fact like "Asha lives in Bengaluru" | repeated on many rows | stored once |
 | updating it | many rows; easy to miss one | one row |
-| reading an order with names | one table | joins (lesson 05) |
+| reading an order with names | one table | joins ([lesson 05](05_joins.ipynb)) |
 | risk | **inconsistent data** | slower, more complex reads |
 
 The next figure is the whole lesson in one line. Each arrow removes one kind of bad dependency:
@@ -165,7 +165,7 @@ A table is in **3NF** if it is in 2NF and **no non-prime column depends on anoth
 | 107 | 2025-07-15 | 5 |
 | 108 | 2025-08-09 | 6 |
 
-Now Asha's move is **one** `UPDATE` on one row. George can be inserted into `customers` without any order. Deleting order 107 leaves Emma and the Galaxy Phone intact. The schema is exactly the shop schema of lesson 02:
+Now Asha's move is **one** `UPDATE` on one row. George can be inserted into `customers` without any order. Deleting order 107 leaves Emma and the Galaxy Phone intact. The schema is exactly the shop schema of [lesson 02](02_relational_model_and_keys.ipynb):
 
 ```mermaid
 erDiagram
@@ -238,7 +238,7 @@ Common, legitimate cases:
 | **Summary table / materialized view** | daily revenue per product | scheduled refresh |
 | **Wide reporting tables** | star schema (below) | rebuilt from the normalised source |
 
-Rule of thumb: **normalise first, denormalise when measurements show a real read bottleneck, and document each copy and its owner.** For OLAP workloads (lesson 01), flattened schemas are the norm.
+Rule of thumb: **normalise first, denormalise when measurements show a real read bottleneck, and document each copy and its owner.** For OLAP workloads ([lesson 01](01_what_is_a_database.md)), flattened schemas are the norm.
 
 ### Star and snowflake schemas
 
@@ -281,7 +281,7 @@ flowchart TD
 - **Over-normalising lookup values.** A table for every two-value status column makes reads painful for no benefit; use a `CHECK` list or a small lookup table, depending on how often values change.
 - **Using comma-separated lists, `tag1, tag2, tag3` columns, or JSON blobs for queryable facts.** Use a child table (1NF).
 - **Denormalising without an owner.** Every copy needs a statement of who updates it, when and how to repair it. Unowned copies drift.
-- **Equating "normalised" with "correct".** A 3NF schema can still have bad names, missing constraints or no indexes. Normalization removes redundancy; it does not model the business for you (lesson 12).
+- **Equating "normalised" with "correct".** A 3NF schema can still have bad names, missing constraints or no indexes. Normalization removes redundancy; it does not model the business for you ([lesson 12](12_database_design_case_study.md)).
 
 ## Interview corner
 

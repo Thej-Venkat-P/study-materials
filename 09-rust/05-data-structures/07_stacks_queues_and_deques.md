@@ -52,7 +52,7 @@ The mental-model shifts:
 
 ## 1. `Vec` as a stack
 
-A `Vec` is already a stack: `push` and `pop` work at the end, amortised O(1) (lesson 02), and `last()` / `last_mut()` peek without removing.
+A `Vec` is already a stack: `push` and `pop` work at the end, amortised O(1) ([lesson 02](02_vec_and_slices_internals.md)), and `last()` / `last_mut()` peek without removing.
 
 ```rust
 let mut stack: Vec<i32> = Vec::new();
@@ -172,7 +172,7 @@ help: you can convert an `i32` to a `usize` and panic if the converted value doe
 For more information about this error, try `rustc --explain E0308`.
 ```
 
-(Indexing with a valid `usize` on a too-short deque, such as `q[0]` on an empty one, compiles and panics with `out of bounds access`.) **How to read it:** the index type is `usize`; cast with `i as usize` after checking the sign, as in lesson 01. Prefer `get(i)` (returns `Option`) when the index comes from data.
+(Indexing with a valid `usize` on a too-short deque, such as `q[0]` on an empty one, compiles and panics with `out of bounds access`.) **How to read it:** the index type is `usize`; cast with `i as usize` after checking the sign, as in [lesson 01](01_complexity_and_dsa_in_rust.md). Prefer `get(i)` (returns `Option`) when the index comes from data.
 
 The costs, as a table:
 
@@ -187,7 +187,7 @@ The costs, as a table:
 
 ## 3. BFS with a queue
 
-**Breadth-first search** visits a graph layer by layer: first the start, then everything one edge away, then two edges away, and so on. A queue gives exactly that order: items discovered earlier are processed earlier. That makes BFS the tool for the **shortest path in an unweighted graph** (lesson 11 goes deep).
+**Breadth-first search** visits a graph layer by layer: first the start, then everything one edge away, then two edges away, and so on. A queue gives exactly that order: items discovered earlier are processed earlier. That makes BFS the tool for the **shortest path in an unweighted graph** ([lesson 11](11_graphs_union_find_and_arenas.md) goes deep).
 
 ```rust
 let graph: Vec<Vec<usize>> = vec![vec![1, 2], vec![3], vec![3, 4], vec![5], vec![5], vec![]];
@@ -243,7 +243,7 @@ fn daily_temperatures(t: &[i32]) -> Vec<i32> {
   answer = [1, 1, 4, 2, 1, 1, 0, 0]
 ```
 
-**What just happened:** day 0 (73) is answered by day 1 (74): 1 day. Day 2 (75) waits until day 6 (76): 4 days. Days 3 and 4 (71, 69) wait for day 5 (72): 2 and 1 days. Days 6 and 7 never see a warmer day and keep their 0. Each index is pushed once and popped at most once, so although there is a `while` loop inside the `for`, the total work is **O(n)**: the amortised argument from lesson 02. `i - j` cannot underflow because `j` was pushed at an earlier iteration.
+**What just happened:** day 0 (73) is answered by day 1 (74): 1 day. Day 2 (75) waits until day 6 (76): 4 days. Days 3 and 4 (71, 69) wait for day 5 (72): 2 and 1 days. Days 6 and 7 never see a warmer day and keep their 0. Each index is pushed once and popped at most once, so although there is a `while` loop inside the `for`, the total work is **O(n)**: the amortised argument from [lesson 02](02_vec_and_slices_internals.md). `i - j` cannot underflow because `j` was pushed at an earlier iteration.
 
 The same shape solves Largest Rectangle in Histogram ([LeetCode 84](https://leetcode.com/problems/largest-rectangle-in-histogram/), Hard): keep indices with **increasing** heights; when a shorter bar arrives, every taller bar on the stack ends there, and its rectangle extends back to the item below it on the stack (exercise 6).
 

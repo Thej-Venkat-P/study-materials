@@ -218,7 +218,7 @@ fn main() {
 }
 ```
 
-The `for` loop is lesson 05; it just repeats `level += 1` ten times. Run it with `cargo run` (dev profile):
+The `for` loop is [lesson 05](05_control_flow.md); it just repeats `level += 1` ten times. Run it with `cargo run` (dev profile):
 
 ```text
 thread 'main' panicked at src/main.rs:4:9:
@@ -258,7 +258,7 @@ println!("250 + 10 overflowing = {:?}", level.overflowing_add(10));
 | `checked_add` | `Some(result)`, or `None` if it would overflow |
 | `overflowing_add` | the wrapped result plus a `bool` saying whether it overflowed |
 
-The same family exists for `sub`, `mul` and others. `checked_*` returns an `Option` — the "maybe a value" type — which lesson 09 teaches in full; for now, `None` means "it did not fit".
+The same family exists for `sub`, `mul` and others. `checked_*` returns an `Option` — the "maybe a value" type — which [lesson 09](09_enums_and_pattern_matching.md) teaches in full; for now, `None` means "it did not fit".
 
 ```mermaid
 flowchart TD
@@ -332,11 +332,11 @@ println!("(-7).rem_euclid(3) = {}", (-7_i32).rem_euclid(3));
   (-7).rem_euclid(3) = 2
 ```
 
-In Python, `-7 // 2` is `-4` and `-7 % 3` is `2`. `rem_euclid` gives Python's answer for the remainder. (Lesson 03 has a bit more arithmetic on tuples and arrays; the operators themselves are the same as Python's: `+ - * / %`, with no `**` — use `.pow()` and `.powi()`.)
+In Python, `-7 // 2` is `-4` and `-7 % 3` is `2`. `rem_euclid` gives Python's answer for the remainder. ([Lesson 03](03_compound_types_and_strings_intro.md) has a bit more arithmetic on tuples and arrays; the operators themselves are the same as Python's: `+ - * / %`, with no `**` — use `.pow()` and `.powi()`.)
 
 ## 7. `bool` and `char`
 
-`bool` is `true` or `false` (lower-case, and not a number: `true + 1` is a compile error). A **`char`** is one Unicode *scalar value*, written with **single quotes**, and takes 4 bytes. Text in double quotes is a string (lesson 03).
+`bool` is `true` or `false` (lower-case, and not a number: `true + 1` is a compile error). A **`char`** is one Unicode *scalar value*, written with **single quotes**, and takes 4 bytes. Text in double quotes is a string ([lesson 03](03_compound_types_and_strings_intro.md)).
 
 ```rust
 let crab = '🦀';
@@ -539,7 +539,7 @@ In debug builds Rust panics ("attempt to add with overflow"). In release builds,
 
 <details><summary>Answer</summary>
 
-A Rust `char` is a single Unicode scalar value stored in 4 bytes, written with single quotes, and a distinct type from strings. A Python "character" is just a `str` of length 1. In Rust you cannot add a `char` to a string with `+`, and you cannot index a string to get a `char` (lesson 03).
+A Rust `char` is a single Unicode scalar value stored in 4 bytes, written with single quotes, and a distinct type from strings. A Python "character" is just a `str` of length 1. In Rust you cannot add a `char` to a string with `+`, and you cannot index a string to get a `char` ([lesson 03](03_compound_types_and_strings_intro.md)).
 </details>
 
 **Q7. When is `as` dangerous, and what are the alternatives?**

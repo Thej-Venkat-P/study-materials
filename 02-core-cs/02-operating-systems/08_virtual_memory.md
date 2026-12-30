@@ -17,7 +17,7 @@
 
 A desk (RAM) holds the papers you are working on; the filing cabinet (disk) holds everything else. You do not need the whole cabinet on the desk, only what you are using now. When you need a paper that is not on the desk, you fetch it, and if the desk is full you put something else back.
 
-**Virtual memory** applies this to programs. Lesson 07 gave each process a private address space and a page table. Now add one idea: a page-table entry may say **"not present in RAM"**. The page then lives on disk (in the program file or in swap space) and is loaded **only when first touched**. The consequences:
+**Virtual memory** applies this to programs. [Lesson 07](07_memory_management.md) gave each process a private address space and a page table. Now add one idea: a page-table entry may say **"not present in RAM"**. The page then lives on disk (in the program file or in swap space) and is loaded **only when first touched**. The consequences:
 
 | Benefit | How |
 |---|---|
@@ -30,7 +30,7 @@ The price is that a missing page costs **millions of CPU cycles** (disk) instead
 
 ## 1. Demand paging and page faults
 
-With **demand paging** the OS loads a page only when the program touches it. The page-table entry's **present bit** (lesson 07) is 0 for pages not in RAM. When the program accesses such a page, the MMU **traps** to the kernel: a **page fault**. It is not an error; it is the mechanism.
+With **demand paging** the OS loads a page only when the program touches it. The page-table entry's **present bit** ([lesson 07](07_memory_management.md)) is 0 for pages not in RAM. When the program accesses such a page, the MMU **traps** to the kernel: a **page fault**. It is not an error; it is the mechanism.
 
 ```mermaid
 flowchart TD
@@ -51,7 +51,7 @@ Steps in prose:
 1. The CPU raises a page-fault exception; the hardware saves the faulting address.
 2. The kernel checks the address against the process's mappings. Outside any mapping, or a forbidden access (write to read-only): **segmentation fault**.
 3. Otherwise it finds a free **frame**. If there is none, it runs a **replacement policy** (section 4) to choose a **victim** page; a victim that was modified (**dirty bit**) must be written out first.
-4. It starts the disk read for the page and **blocks the process** (state Waiting, lesson 02); the scheduler runs someone else meanwhile.
+4. It starts the disk read for the page and **blocks the process** (state Waiting, [lesson 02](02_processes.md)); the scheduler runs someone else meanwhile.
 5. When the I/O completes, the kernel updates the page table and marks the process Ready.
 6. The process **restarts the same instruction**, which now succeeds. The program never knows.
 
@@ -92,7 +92,7 @@ Take memory access time `ma = 200 ns` and a page-fault service time of **8 ms** 
 
 ## 3. Copy-on-write and memory-mapped files, again
 
-Two other uses of the same trap, from earlier lessons: **copy-on-write** after `fork` (lesson 07: the page is present but read-only, a write faults, the kernel copies) and **memory-mapped files** (`mmap`, lesson 09: file contents are demand-paged into the address space, so a 20 GB file can be opened in microseconds and only the touched parts are read). Both are "a fault that is not an error".
+Two other uses of the same trap, from earlier lessons: **copy-on-write** after `fork` ([lesson 07](07_memory_management.md): the page is present but read-only, a write faults, the kernel copies) and **memory-mapped files** (`mmap`, [lesson 09](09_storage_file_systems_and_io.md): file contents are demand-paged into the address space, so a 20 GB file can be opened in microseconds and only the touched parts are read). Both are "a fault that is not an error".
 
 ## 4. Page replacement
 
@@ -114,7 +114,7 @@ The best practical approximation of OPT, assuming the past predicts the future: 
 
 ### Clock (second chance): cheap LRU
 
-Each frame has a **reference bit**, which the hardware sets whenever the page is used (the **accessed** bit of lesson 07). Arrange the frames in a circle with a "hand":
+Each frame has a **reference bit**, which the hardware sets whenever the page is used (the **accessed** bit of [lesson 07](07_memory_management.md)). Arrange the frames in a circle with a "hand":
 
 ```mermaid
 flowchart TD
@@ -144,7 +144,7 @@ More frames should mean fewer faults. For **FIFO** it is not always true: on the
 
 ### Global versus local replacement, and a note on dirty pages
 
-**Global** replacement picks a victim from any process; **local** replacement only from the faulting process's own frames. Global gives better overall use of memory, but one hungry process can steal from the others; local isolates processes but wastes frames of idle ones. Linux uses global reclaim, with cgroup limits (lesson 10) providing local limits where needed. Evicting a **clean** page is free (it can be re-read from its file); evicting a **dirty** page costs a write first, so many policies prefer clean victims.
+**Global** replacement picks a victim from any process; **local** replacement only from the faulting process's own frames. Global gives better overall use of memory, but one hungry process can steal from the others; local isolates processes but wastes frames of idle ones. Linux uses global reclaim, with cgroup limits ([lesson 10](10_os_for_data_and_ml_engineers.md)) providing local limits where needed. Evicting a **clean** page is free (it can be re-read from its file); evicting a **dirty** page costs a write first, so many policies prefer clean victims.
 
 ## 5. Allocation of frames, thrashing and working sets
 
@@ -189,7 +189,7 @@ $ cat /proc/sys/vm/swappiness
 60
 ```
 
-`swappiness` (0 to 200 in recent kernels, default 60) is the knob for how readily the kernel prefers swapping anonymous memory over dropping file cache. Do not treat swap use as a failure: a few hundred MB of idle pages in swap is healthy. **Heavy swap in and out** (`si` and `so` columns in `vmstat`, lesson 10) is the problem.
+`swappiness` (0 to 200 in recent kernels, default 60) is the knob for how readily the kernel prefers swapping anonymous memory over dropping file cache. Do not treat swap use as a failure: a few hundred MB of idle pages in swap is healthy. **Heavy swap in and out** (`si` and `so` columns in `vmstat`, [lesson 10](10_os_for_data_and_ml_engineers.md)) is the problem.
 
 **Overcommit.** Linux lets processes **promise** more memory than exists (`malloc` of 100 GB may succeed): pages are only really allocated on first touch (section 1). With `vm.overcommit_memory = 0` (this machine's value, the heuristic mode) obviously absurd requests are refused. The risk: if processes then actually touch more than RAM plus swap, there are no frames left, nothing to evict, and the kernel invokes the **OOM killer**: it scores processes (mainly by memory use, adjustable with `oom_score_adj`), kills the worst offender with SIGKILL, and logs the event in the kernel log (`dmesg`) and the `oom_kill` counter in `/proc/vmstat` (0 on this machine). In a container, the cgroup memory limit triggers the same killer for that cgroup alone, which is what an ML job's mysterious "Killed" message usually is (lesson 10).
 

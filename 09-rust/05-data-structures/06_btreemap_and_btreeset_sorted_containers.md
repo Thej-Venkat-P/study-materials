@@ -17,7 +17,7 @@
 
 ## Big picture
 
-A `HashMap` (lesson 05) answers "is this key here?" very fast but forgets order. A **sorted container** keeps its keys in order all the time, so it can also answer "what is the next key after 50?", "which keys lie between 20 and 70?" and "what is the smallest key?". Python's standard library has no such structure; people install `sortedcontainers` (`SortedList`, `SortedDict`, `SortedSet`) or maintain a list with `bisect`. Rust ships one in `std`: **`BTreeMap`** and **`BTreeSet`**.
+A `HashMap` ([lesson 05](05_hashmap_and_hashset_internals.md)) answers "is this key here?" very fast but forgets order. A **sorted container** keeps its keys in order all the time, so it can also answer "what is the next key after 50?", "which keys lie between 20 and 70?" and "what is the smallest key?". Python's standard library has no such structure; people install `sortedcontainers` (`SortedList`, `SortedDict`, `SortedSet`) or maintain a list with `bisect`. Rust ships one in `std`: **`BTreeMap`** and **`BTreeSet`**.
 
 An everyday picture: a dictionary on a shelf. Because the words are in alphabetical order you can open it near the right spot, and the neighbours of any word are one step away. A hash table is more like a pile of index cards sorted by a hash code: lookups are quick but there is no "next word".
 
@@ -47,7 +47,7 @@ An everyday picture: a dictionary on a shelf. Because the words are in alphabeti
 | `sl.irange(lo, hi)` | `set.range(lo..=hi)` (any range syntax) |
 | `sl.bisect_left(x)` | `set.range(..x).count()` (O(k): see section 6) |
 | `sl[k]` | `set.iter().nth(k)` (O(k), not O(log n)) |
-| `bisect_left(a, x)` on a list | `a.partition_point(\|&y\| y < x)` (lesson 03) |
+| `bisect_left(a, x)` on a list | `a.partition_point(\|&y\| y < x)` ([lesson 03](03_binary_search_and_sorted_vecs.md)) |
 | `Counter` kept sorted | `BTreeMap<K, usize>` with `entry` |
 
 The mental-model shifts:
@@ -118,7 +118,7 @@ error[E0277]: the trait bound `{float}: Ord` is not satisfied
             and 4 others
 ```
 
-(A `note:` pointing into the standard library's source is cut.) **How to read it:** `insert` requires `T: Ord`, and the `help:` list of types that have it contains the integers, not `f64`. The fixes are the same as for sorting floats: key on integers (scaled values, or `to_bits` for non-negative floats), or wrap the float in a type with a total order (`f64::total_cmp`; lesson 08 builds that wrapper and shows `ordered-float`).
+(A `note:` pointing into the standard library's source is cut.) **How to read it:** `insert` requires `T: Ord`, and the `help:` list of types that have it contains the integers, not `f64`. The fixes are the same as for sorting floats: key on integers (scaled values, or `to_bits` for non-negative floats), or wrap the float in a type with a total order (`f64::total_cmp`; [lesson 08](08_heaps_and_priority_queues.md) builds that wrapper and shows `ordered-float`).
 
 ## 2. Range queries
 
@@ -259,7 +259,7 @@ let upper = m.split_off(&5);        // keys >= 5 move to `upper`
   run priority 3: write
 ```
 
-**What just happened:** the two "peek" methods looked at the ends without removing; the two "pop" methods removed them and handed back the pair. `split_off(&5)` left keys below 5 in `m` and moved 5 and 7 into `upper` (it re-links tree nodes rather than inserting item by item), and `extend` merged them back. The last three lines show a tiny **priority queue** made from a `BTreeSet<(priority, name)>`: `pop_first` always yields the smallest tuple. This is not the best tool for a plain priority queue (`BinaryHeap`, lesson 08, is faster) but it supports what a heap cannot: removing an arbitrary item, and peeking at both ends.
+**What just happened:** the two "peek" methods looked at the ends without removing; the two "pop" methods removed them and handed back the pair. `split_off(&5)` left keys below 5 in `m` and moved 5 and 7 into `upper` (it re-links tree nodes rather than inserting item by item), and `extend` merged them back. The last three lines show a tiny **priority queue** made from a `BTreeSet<(priority, name)>`: `pop_first` always yields the smallest tuple. This is not the best tool for a plain priority queue (`BinaryHeap`, [lesson 08](08_heaps_and_priority_queues.md), is faster) but it supports what a heap cannot: removing an arbitrary item, and peeking at both ends.
 
 `pop_first`, `pop_last`, `first_key_value` and `last_key_value` are stable in current Rust (they were added in 1.66; an old tutorial may tell you to use `iter().next()` or `into_iter().next_back()`).
 
@@ -286,7 +286,7 @@ if let Some(c) = ms.get_mut(&1) {            // remove one copy
   total copies = 4
 ```
 
-**What just happened:** `entry(x).or_insert(0)` gave a mutable reference to the count (lesson 05), and `+= 1` bumped it. After two removals of `1` its count hit 0 and the key was deleted, which is why the minimum moved to 5. Deleting the key at zero is the rule that keeps `first_key_value` honest: a lingering `1: 0` would still be reported as the smallest. Exercise 2 wraps this in a `MultiSet` type.
+**What just happened:** `entry(x).or_insert(0)` gave a mutable reference to the count ([lesson 05](05_hashmap_and_hashset_internals.md)), and `+= 1` bumped it. After two removals of `1` its count hit 0 and the key was deleted, which is why the minimum moved to 5. Deleting the key at zero is the rule that keeps `first_key_value` honest: a lingering `1: 0` would still be reported as the smallest. Exercise 2 wraps this in a `MultiSet` type.
 
 Two more tools for in-place work: `range_mut(a..=b)` yields `(&K, &mut V)` for the keys in a range, and `retain(|k, v| …)` keeps only the entries that satisfy a predicate.
 
@@ -323,9 +323,9 @@ big.range(..1500).count()         // rank: walks every item below 1500
 
 **What just happened:** both answers are correct, but the cost grows with the answer's position: O(k), not O(log n). For the 3rd smallest that is nothing; for the middle of a million items it is half a million steps per query. If a problem needs rank/select on a changing set, pick one of these:
 
-- **Values from a small known range** (say `0..=10^5`): a **Fenwick tree** (binary indexed tree) over counts gives rank in O(log n) and select by descending the tree; lesson 12 builds one.
+- **Values from a small known range** (say `0..=10^5`): a **Fenwick tree** (binary indexed tree) over counts gives rank in O(log n) and select by descending the tree; [lesson 12](12_advanced_structures_for_dsa.md) builds one.
 - **Offline** (you know every value in advance): sort and **compress** the values to `0..m`, then use the Fenwick tree.
-- **Only the median or k-th of a stream**: two heaps (lesson 08) do it in O(log n) per insert.
+- **Only the median or k-th of a stream**: two heaps ([lesson 08](08_heaps_and_priority_queues.md)) do it in O(log n) per insert.
 - **Few queries, small n**: `iter().nth(k)` is fine and simplest.
 - A crate such as an order-statistic tree exists outside `std`, but LeetCode's judge does not provide it.
 
@@ -371,13 +371,13 @@ The picture below shows one `range(25..70)` query on the tree of section 1. The 
 ## Common mistakes
 
 - **Using `BTreeMap` when you never need order.** Lookups are O(log n) against a hash map's O(1) and the constants are larger. Use `HashMap` unless you need ordered iteration, ranges, or neighbours.
-- **`BTreeSet<f64>`.** E0277: `f64` is not `Ord`. Use integers, or a wrapper with `total_cmp` (lesson 08).
+- **`BTreeSet<f64>`.** E0277: `f64` is not `Ord`. Use integers, or a wrapper with `total_cmp` ([lesson 08](08_heaps_and_priority_queues.md)).
 - **A reversed or empty-excluded range.** `range(4..2)` panics at run time. Validate `lo <= hi` when the bounds come from data.
 - **Expecting an excluded start from `a..b` syntax.** Range syntax has only an excluded end. Use `(Excluded(a), Included(b))` from `std::ops::Bound`.
 - **Mutating the map while iterating it.** E0502. Use `retain`, collect the keys to delete first and remove them after the loop, or `pop_first` in a `while let` loop.
 - **Leaving zero counts in a multiset.** `{1: 0}` makes `first_key_value` report 1 as the minimum. Remove the key when the count reaches zero.
 - **Using `iter().nth(k)` or `range(..x).count()` in a hot loop.** They are O(k). Use a Fenwick tree or two heaps for rank and select.
-- **Range bounds of the wrong type.** `range` takes bounds of the key type (or a borrowed form of it), so a `BTreeMap<i64, _>` needs `i64` bounds: cast `usize` indices explicitly, as in lesson 01.
+- **Range bounds of the wrong type.** `range` takes bounds of the key type (or a borrowed form of it), so a `BTreeMap<i64, _>` needs `i64` bounds: cast `usize` indices explicitly, as in [lesson 01](01_complexity_and_dsa_in_rust.md).
 - **Adding to a `BTreeSet` of tuples and expecting insertion order.** Tuples compare field by field, so `(prio, name)` sorts by priority and then by name. Equal tuples are duplicates and disappear.
 - **Overflow in the bounds.** `x + 1` or `x - t` for an `i32` near the limits overflows; compute window bounds in `i64`, as in exercise 5.
 
@@ -429,7 +429,7 @@ Keep the accepted intervals in a `BTreeMap<start, end>`. For a new interval, tak
 
 <details><summary>Answer</summary>
 
-`HashMap`: about one hash of the string plus a probe, against roughly twenty string comparisons down the tree. The `BTreeMap` only pays off if you need its order queries. Measure with real data if it matters, and remember that default hashing is the slower, DoS-resistant SipHash (lesson 05).
+`HashMap`: about one hash of the string plus a probe, against roughly twenty string comparisons down the tree. The `BTreeMap` only pays off if you need its order queries. Measure with real data if it matters, and remember that default hashing is the slower, DoS-resistant SipHash ([lesson 05](05_hashmap_and_hashset_internals.md)).
 </details>
 
 ## Exercises

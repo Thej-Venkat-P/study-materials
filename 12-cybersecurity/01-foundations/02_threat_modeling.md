@@ -113,7 +113,7 @@ In our picture each frame is a boundary:
 
 ## 3. What can go wrong? STRIDE
 
-Now we walk through the picture. **STRIDE** is a memory aid with six kinds of threats, developed at Microsoft. Each letter is the opposite of a property that we want. You know most of them from lesson 01:
+Now we walk through the picture. **STRIDE** is a memory aid with six kinds of threats, developed at Microsoft. Each letter is the opposite of a property that we want. You know most of them from [lesson 01](01_security_mindset_and_threat_landscape.md):
 
 | Letter | Threat | In plain words | Property it breaks |
 |---|---|---|---|
@@ -208,7 +208,7 @@ Now test some measures:
 - **D gives the same result as A.** A form that doesn't exist can't be misused, and it saves days of work. Quill Lane chooses B + C + D. The teachers get passkeys anyway, for their other data.
 - With 2,500 € cost for 1,800 € gain, the attack on one teacher no longer pays. But look at the cheapest remaining path: whoever has the cloud account can redirect the pay of *all eight* teachers, 14,400 €, and perhaps switch off the text messages, too. So the next hour of work goes into that account.
 
-**One detail decides about B.** The message must not go to the mailbox only. In the case that Microsoft described, the attackers were already in the mailboxes, and they created rules that deleted the warning mails. A warning on the same channel as the attack is no second layer. You know the rule from lesson 01: layers must fail independently.
+**One detail decides about B.** The message must not go to the mailbox only. In the case that Microsoft described, the attackers were already in the mailboxes, and they created rules that deleted the warning mails. A warning on the same channel as the attack is no second layer. You know the rule from [lesson 01](01_security_mindset_and_threat_landscape.md): layers must fail independently.
 
 The euros are guesses. That is fine, because you only compare them. "Easy, medium, hard" works too.
 
@@ -216,7 +216,7 @@ The euros are guesses. That is fine, because you only compare them. "Easy, mediu
 
 ### Ranking
 
-We use the scale from lesson 01: likelihood 1 to 5 (from "less than once in 30 years" to "every year"), impact 1 to 5 (from "under 500 €" to "over 50,000 € or the school must close"). Likelihood means: *if we build it as proposed*.
+We use the scale from [lesson 01](01_security_mindset_and_threat_landscape.md): likelihood 1 to 5 (from "less than once in 30 years" to "every year"), impact 1 to 5 (from "under 500 €" to "over 50,000 € or the school must close"). Likelihood means: *if we build it as proposed*.
 
 Then every threat gets one of four **answers**. Lesson 01 called them avoid, reduce, transfer, accept. For a design, "avoid" becomes very concrete: **remove** the feature or the data.
 

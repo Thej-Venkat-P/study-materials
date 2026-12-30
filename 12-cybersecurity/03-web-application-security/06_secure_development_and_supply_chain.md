@@ -71,7 +71,7 @@ Three public documents help, each with a different question:
 
 ## 2. The OWASP Top 10:2025 as a checklist
 
-The [current edition of the OWASP Top 10 is from 2025](https://top10.owasp.org/2025/0x00_2025-Introduction/). Compared with 2021 it has two new categories and one consolidation: SSRF (lesson 05) now belongs to number 1.
+The [current edition of the OWASP Top 10 is from 2025](https://top10.owasp.org/2025/0x00_2025-Introduction/). Compared with 2021 it has two new categories and one consolidation: SSRF ([lesson 05](05_access_control_ssrf_and_api_security.ipynb)) now belongs to number 1.
 
 The [system design track](../../10-system-design/01-fundamentals/14_security_fundamentals.md) shows the list from a designer's view. Here is the version for somebody who has the code open. Answer each question with a *file name or a test*, not with "yes":
 

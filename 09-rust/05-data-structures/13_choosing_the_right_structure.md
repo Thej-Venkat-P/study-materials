@@ -213,7 +213,7 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
   = help: consider using an index-based loop instead, or collecting modifications into a separate collection
 ```
 
-(The compiler's drawing is trimmed a little.) Why it is an error, not a convenience: `push` may reallocate the buffer, which would leave the loop's iterator pointing at freed memory. Python lets you do it and gives surprising results; Rust refuses. Fixes: **collect the changes first** and apply them after the loop (`let extra: Vec<_> = v.iter().filter(…).map(…).collect(); v.extend(extra);`), or **loop over indices** (`for i in 0..v.len() { … v.push(v[i] * 10) … }`; `v.len()` is read once, so only the original items are visited). Both gave `[1, 2, 3, 10, 30]` in the example. For removal while iterating use `retain` (lesson 02).
+(The compiler's drawing is trimmed a little.) Why it is an error, not a convenience: `push` may reallocate the buffer, which would leave the loop's iterator pointing at freed memory. Python lets you do it and gives surprising results; Rust refuses. Fixes: **collect the changes first** and apply them after the loop (`let extra: Vec<_> = v.iter().filter(…).map(…).collect(); v.extend(extra);`), or **loop over indices** (`for i in 0..v.len() { … v.push(v[i] * 10) … }`; `v.len()` is read once, so only the original items are visited). Both gave `[1, 2, 3, 10, 30]` in the example. For removal while iterating use `retain` ([lesson 02](02_vec_and_slices_internals.md)).
 
 **(b) Reading from a map, then inserting into the same map.**
 
@@ -264,7 +264,7 @@ help: consider cloning the value if the performance cost is acceptable
 
 Indexing gives a **place**, and a `Vec` may not have a hole in the middle. Pick by intent: **borrow** (`&words[0]`) if you only read; **`.clone()`** if you need an independent copy and the cost is acceptable; **`std::mem::take(&mut words[1])`** to move the value out and leave `Default` (an empty string) behind; **`swap_remove(i)`** to remove and return it in O(1) when order is irrelevant; **`into_iter()`** when you are done with the whole `Vec`. The example prints `clone: "tea", mem::take: "eat", swap_remove: "ate", left: ["tea", ""]`.
 
-**(d) Two mutable elements of one `Vec`.** Lesson 10 showed E0499 for `let a = &mut v[0]; let b = &mut v[1];`. The fixes, from the simplest:
+**(d) Two mutable elements of one `Vec`.** [Lesson 10](10_trees_in_rust.md) showed E0499 for `let a = &mut v[0]; let b = &mut v[1];`. The fixes, from the simplest:
 
 ```rust
 v.swap(i, j);                                   // exchange two elements
@@ -336,12 +336,12 @@ The example's first section runs one line per structure, as a memory aid:
 
 **What just happened:** in the sorted array `[1, 3, 3, 5, 8, 13]` the first element not less than 4 is at index 3 (the 5). The `BTreeMap` answered "nearest at or below 25" (`20`) and "nearest at or above 25" (`30`) with `range`, and after inserting 25 the range `15..=30` held three keys. The min-heap (a `BinaryHeap<Reverse<i32>>`) popped 1 first. The deque lost its back and gained a front. `IndexMap` counted words and kept the **first-seen order**, which a `HashMap` would not (and the crate is not available on LeetCode). `HashSet` removed the duplicate 3.
 
-**Performance notes** (no figures: they depend on your machine, and lesson 01 shows how to measure):
+**Performance notes** (no figures: they depend on your machine, and [lesson 01](01_complexity_and_dsa_in_rust.md) shows how to measure):
 
 - Compile with `--release` before judging speed; debug builds are many times slower and add overflow checks.
 - Prefer contiguous structures: a `Vec` or `VecDeque` usually beats a linked list or a tree of boxes at the same O() because of cache locality and fewer allocations.
 - `Vec::with_capacity(n)` and reusing a buffer with `clear()` avoid repeated allocation in a hot loop.
-- The default `HashMap` hasher is deliberately slow-but-safe (lesson 05); a faster hasher is an option in your own programs, but LeetCode has only `std`.
+- The default `HashMap` hasher is deliberately slow-but-safe ([lesson 05](05_hashmap_and_hashset_internals.md)); a faster hasher is an option in your own programs, but LeetCode has only `std`.
 - `sort_unstable` is faster than `sort` when equal elements need not keep their order.
 - Clone in a loop only on purpose: `.clone()` of a `String`, `Vec` or `HashMap` is O(size).
 - A flat `Vec` for a 2-D table is one allocation; `Vec<Vec<T>>` is one per row.

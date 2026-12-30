@@ -15,7 +15,7 @@
 
 ## Big picture
 
-In a relational database you model the **data** (entities, relationships, normalised tables, lesson 12) and then write whatever queries you need; the engine's joins and indexes make most of them work. In NoSQL you do the opposite: you first write down **the questions the application will ask** and then **shape the data so each question is answered by one cheap lookup**. The model serves the queries.
+In a relational database you model the **data** (entities, relationships, normalised tables, [lesson 12](12_database_design_case_study.md)) and then write whatever queries you need; the engine's joins and indexes make most of them work. In NoSQL you do the opposite: you first write down **the questions the application will ask** and then **shape the data so each question is answered by one cheap lookup**. The model serves the queries.
 
 An analogy: a relational database is a well-organised library catalogue that lets you search any way you like, slowly if necessary. A NoSQL design is a **set of prepared reference cards** — one stack sorted by author, one by subject, one by shelf — each answering exactly one kind of question instantly, and each needing to be updated when a book arrives.
 
@@ -41,7 +41,7 @@ Because the physical layout is fixed by the keys, **changing your mind is expens
 
 ## 1. Access patterns first
 
-An **access pattern** is one specific way the application reads or writes data: *who asks, with which input, what must come back, how often, how fast*. For the course's shop (lesson 02's schema) a first list might be:
+An **access pattern** is one specific way the application reads or writes data: *who asks, with which input, what must come back, how often, how fast*. For the course's shop ([lesson 02](02_relational_model_and_keys.ipynb)'s schema) a first list might be:
 
 | # | Access pattern | Input | Output | Frequency |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ An **access pattern** is one specific way the application reads or writes data: 
 
 Three things to write beside each pattern: **frequency** (decides what to optimise), **consistency need** (can a list be a few seconds old?), and **cardinality** (how many items come back — five orders or five million?). A pattern you did not list will *not* be fast; that is the contract.
 
-**What just happened:** the list is a specification. Each row will end up as "one `GetItem`/`find` by key" or "one `Query` on a partition" in the final design. If a pattern can only be answered by scanning everything, the design has a gap — either add a key or index for it, or accept that it belongs to an analytics job instead (OLAP, lesson 01).
+**What just happened:** the list is a specification. Each row will end up as "one `GetItem`/`find` by key" or "one `Query` on a partition" in the final design. If a pattern can only be answered by scanning everything, the design has a gap — either add a key or index for it, or accept that it belongs to an analytics job instead (OLAP, [lesson 01](01_what_is_a_database.md)).
 
 ## 2. Embedding versus referencing
 
@@ -83,7 +83,7 @@ flowchart TD
 
 Two hard limits push you towards referencing: documents have a **maximum size** (MongoDB: 16 MiB; DynamoDB items: 400 KB — both as of November 2026, from the vendors' documentation), and a document that grows forever forces ever-larger rewrites and reads. The classic mistake is embedding an unbounded array (comments on a viral post).
 
-**A snapshot is not a duplicate.** The order's line items embed the product's `name` and `unit_price` **as they were when the customer bought**. That copy is *meant* to be frozen: if the catalogue price changes tomorrow, yesterday's order must still show yesterday's price. This is the same idea as `order_items.unit_price` in the relational shop (lesson 12, section 7), and it is the most legitimate kind of denormalisation — no update problem, because the data should never be updated.
+**A snapshot is not a duplicate.** The order's line items embed the product's `name` and `unit_price` **as they were when the customer bought**. That copy is *meant* to be frozen: if the catalogue price changes tomorrow, yesterday's order must still show yesterday's price. This is the same idea as `order_items.unit_price` in the relational shop ([lesson 12](12_database_design_case_study.md), section 7), and it is the most legitimate kind of denormalisation — no update problem, because the data should never be updated.
 
 **Hybrid ("subset") pattern.** For a product page you want the ten latest reviews on the product document for one-read page loads, while *all* reviews live in a separate collection. Embed the **small, hot subset**; reference the long tail.
 
@@ -103,13 +103,13 @@ Denormalisation means storing the same fact in more than one place so a read nee
 A worked example: the product name appears in `products` (the source), in every `order_items` snapshot, and in the "top products" card on the home page.
 
 - **Snapshot copies** (order items): never updated. No cost.
-- **Live copies** (home-page card, a category listing that shows each product's name and price): *must* follow the source. Decide how: **update in the same transaction** if the store supports multi-item transactions; **update asynchronously** from a change stream or queue (the copy is briefly stale — eventual consistency, lesson 13); or **store only the id and look the rest up** (referencing: one more read, but no copy to maintain).
+- **Live copies** (home-page card, a category listing that shows each product's name and price): *must* follow the source. Decide how: **update in the same transaction** if the store supports multi-item transactions; **update asynchronously** from a change stream or queue (the copy is briefly stale — eventual consistency, [lesson 13](13_nosql_fundamentals.md)); or **store only the id and look the rest up** (referencing: one more read, but no copy to maintain).
 
 **Write amplification.** If a product is shown in a million order summaries as a *live* copy, renaming it touches a million documents. That is the signal to reference instead, or to accept stale display names on old orders. Ask for each duplicated field: **how often does it change, and how many copies exist?** Many copies of a rarely changing field are fine (a country name); few copies of a hot field are fine; many copies of a hot field are the trap. The lab measures exactly this on the shop data.
 
 ## 4. Keys: partition key and sort key
 
-Distributed stores split data into **partitions** placed on different machines (lesson 15 explains how). The **partition key** is hashed to choose the partition, so:
+Distributed stores split data into **partitions** placed on different machines ([lesson 15](15_replication_sharding_and_scaling.md) explains how). The **partition key** is hashed to choose the partition, so:
 
 - all items with the same partition key live **together**, and one request for that key hits **one** machine;
 - the **sort key** (also called clustering key) orders the items **within** the partition, so you can read a **range** cheaply: "orders of customer 42 between two dates", "the newest 10".
@@ -247,7 +247,7 @@ Typical causes and fixes:
 
 The same business, three models. Reading the table is the best summary of this lesson.
 
-| | Relational (lesson 12 style) | Document (MongoDB style) | Key-value or wide-column (DynamoDB or Cassandra style) |
+| | Relational ([lesson 12](12_database_design_case_study.md) style) | Document (MongoDB style) | Key-value or wide-column (DynamoDB or Cassandra style) |
 |---|---|---|---|
 | Orders and items | `orders` + `order_items`, joined | One `orders` document with embedded `items[]` (snapshots) | `ORDER#id` partition with `META` and `ITEM#` rows; also `CUSTOMER#id` order summaries |
 | Customer's order list (AP2) | `WHERE customer_id = ? ORDER BY order_date DESC` using an index | `find({customer_id: 1}).sort({order_date: -1})` using an index | One `Query` on `CUSTOMER#1`, sort key `ORDER#date#id`, reverse scan |
@@ -258,7 +258,7 @@ The same business, three models. Reading the table is the best summary of this l
 | Consistency for "place order" | One ACID transaction | Multi-document transaction, or order doc as the unit | Transaction API on a few items, or design so one item changes |
 | Main risk | Slow joins at huge scale | Unbounded arrays; stale copies | Wrong keys; hot partitions; many copies to maintain |
 
-**What just happened:** no model is "better". The relational one is the most flexible and the safest for the unknown future; the document one fits an object-per-screen API; the key-based one buys predictable, scalable latency for a fixed list of patterns and costs you flexibility. A mature shop keeps **orders and payments relational**, and may put the **catalogue** in a document store, **sessions/carts** in key-value and **search** in a search engine (polyglot persistence, lesson 13).
+**What just happened:** no model is "better". The relational one is the most flexible and the safest for the unknown future; the document one fits an object-per-screen API; the key-based one buys predictable, scalable latency for a fixed list of patterns and costs you flexibility. A mature shop keeps **orders and payments relational**, and may put the **catalogue** in a document store, **sessions/carts** in key-value and **search** in a search engine (polyglot persistence, [lesson 13](13_nosql_fundamentals.md)).
 
 ## Visualize it
 
@@ -275,7 +275,7 @@ flowchart LR
 
 ## Common mistakes
 
-- **Starting from entities instead of access patterns.** The entity diagram of lesson 12 is the *first* step here, not the last. List the queries before choosing keys.
+- **Starting from entities instead of access patterns.** The entity diagram of [lesson 12](12_database_design_case_study.md) is the *first* step here, not the last. List the queries before choosing keys.
 - **Embedding unbounded or shared data.** Reviews, comments, followers and shared products must be referenced or bucketed, not embedded.
 - **Choosing a low-cardinality or monotonic partition key** (status, country, date, auto-increment) and creating a hot partition.
 - **Duplicating data with no plan for updates.** Every live copy needs a mechanism (transaction, change stream, background job) and an acceptable staleness window.
@@ -387,7 +387,7 @@ Update the source product item (1), the 3 live cards and the search document (1)
 
 ### Exercise 6 — migrate a relational schema (hard)
 
-Take the library schema of lesson 12 (members, books, copies, loans, reservations) and sketch a document-store design for the screens "book detail" and "my account". State what you embed, what you reference, and what you duplicate.
+Take the library schema of [lesson 12](12_database_design_case_study.md) (members, books, copies, loans, reservations) and sketch a document-store design for the screens "book detail" and "my account". State what you embed, what you reference, and what you duplicate.
 
 <details><summary>Solution</summary>
 

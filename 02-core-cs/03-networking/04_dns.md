@@ -13,7 +13,7 @@
 
 ## Big picture
 
-People remember names (`www.example.com`); routers forward by numbers (`192.0.2.10` or `2001:db8::10`, lesson 02). **DNS** translates one to the other. It is also used for much more: finding mail servers, proving domain ownership, publishing security policy, and steering users to the nearest data centre.
+People remember names (`www.example.com`); routers forward by numbers (`192.0.2.10` or `2001:db8::10`, [lesson 02](02_ip_addressing_and_routing.md)). **DNS** translates one to the other. It is also used for much more: finding mail servers, proving domain ownership, publishing security policy, and steering users to the nearest data centre.
 
 An everyday analogy is a phone book spread over many offices. Nobody keeps the whole book. A **central office** knows only which regional office handles each area code; each **regional office** knows which local office handles each exchange; the **local office** knows the actual number. To look someone up you ask your helpful neighbour (the **recursive resolver**), who works down the chain for you and remembers the answers for later (**caching**) so the next person asking gets an instant reply.
 
@@ -89,9 +89,9 @@ sequenceDiagram
 
 In practice almost everything is cached, so the typical case is much shorter: the NS records of `com` are cached for a day or more, so the resolver goes straight to a TLD or even the authoritative server, and the popular names are answered from cache without any outside traffic.
 
-**Where the resolver address comes from:** your device learns it from DHCP (lesson 02) or from configuration, and you can replace it with a public resolver of your choice. Some applications and browsers can also bypass the operating system and use encrypted DNS to a resolver of their choice (see section 8).
+**Where the resolver address comes from:** your device learns it from DHCP ([lesson 02](02_ip_addressing_and_routing.md)) or from configuration, and you can replace it with a public resolver of your choice. Some applications and browsers can also bypass the operating system and use encrypted DNS to a resolver of their choice (see section 8).
 
-**Transport:** DNS usually runs over **UDP on port 53**: one small datagram per question and per answer, with no handshake (lesson 03). If an answer is too big for a UDP datagram the server sets the **TC (truncated)** bit and the client retries over **TCP port 53**. **EDNS(0)** (RFC 6891) lets clients and servers agree on larger UDP payloads. Encrypted variants are covered in section 8.
+**Transport:** DNS usually runs over **UDP on port 53**: one small datagram per question and per answer, with no handshake ([lesson 03](03_tcp_and_udp.md)). If an answer is too big for a UDP datagram the server sets the **TC (truncated)** bit and the client retries over **TCP port 53**. **EDNS(0)** (RFC 6891) lets clients and servers agree on larger UDP payloads. Encrypted variants are covered in section 8.
 
 Example of what a lookup tool prints. This is an **illustration with documentation addresses**, not a real measurement; real answers for any real domain will differ.
 
@@ -189,7 +189,7 @@ A name can be given more than one answer, and DNS can be used to spread or steer
 - **Health-checked records:** managed DNS services (the DNS offerings of cloud providers and CDNs) probe each endpoint and remove unhealthy ones from the answer. With a short TTL, failover takes about a TTL plus the probe interval.
 - **Weighted and latency-based answers:** return endpoint X to 90% of queries and Y to 10% (gradual rollouts), or the endpoint closest to the resolver.
 - **Geo-DNS:** answer according to the (approximate) location of the resolver, so users in Europe get a European data centre. The resolver, not the user, is what the authoritative server sees (unless the EDNS Client Subnet extension passes part of the client's address along, with privacy trade-offs), so a user of a distant public resolver may be steered badly.
-- **Anycast:** many servers announce the **same IP address** via BGP (lesson 02); each user's packets reach the nearest one. This is how root servers and large public resolvers are replicated worldwide: the 13 root server "letters" are served from many hundreds of physical sites (see [root-servers.org](https://root-servers.org/) for the current count).
+- **Anycast:** many servers announce the **same IP address** via BGP ([lesson 02](02_ip_addressing_and_routing.md)); each user's packets reach the nearest one. This is how root servers and large public resolvers are replicated worldwide: the 13 root server "letters" are served from many hundreds of physical sites (see [root-servers.org](https://root-servers.org/) for the current count).
 
 DNS load balancing is **coarse**, because of caching. For fine-grained, per-request balancing and instant failover, systems put a **load balancer** in front ([lesson 10](10_networking_in_the_cloud.md)) and use DNS to point at the load balancer, or at several of them.
 
@@ -274,7 +274,7 @@ flowchart TD
 
 <details><summary>Answer</summary>
 
-The browser checks its own cache, then asks the operating system's stub resolver (which checks its cache and the hosts file), which sends the query to the configured recursive resolver. If the resolver has no cached answer it asks a root server (which refers it to the `.com` TLD servers), then the TLD server (which refers it to the name servers of `example.com`), then the authoritative server, which returns the address and a TTL. The resolver caches the answer for the TTL and returns it. The browser can then open a TCP connection to that address (lesson 03).
+The browser checks its own cache, then asks the operating system's stub resolver (which checks its cache and the hosts file), which sends the query to the configured recursive resolver. If the resolver has no cached answer it asks a root server (which refers it to the `.com` TLD servers), then the TLD server (which refers it to the name servers of `example.com`), then the authoritative server, which returns the address and a TTL. The resolver caches the answer for the TTL and returns it. The browser can then open a TCP connection to that address ([lesson 03](03_tcp_and_udp.md)).
 </details>
 
 **Q2. What is the difference between a recursive resolver and an authoritative server?**

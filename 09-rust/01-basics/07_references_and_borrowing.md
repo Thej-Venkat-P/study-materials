@@ -16,7 +16,7 @@
 
 ## Big picture
 
-Lesson 06 ended with a problem: passing a `String` to a function *moves* it, so the caller loses it. Handing ownership back and forth for every call is tedious. The fix is **borrowing**: a function receives a *reference* to the value, uses it, and gives it back automatically when the reference stops being used.
+[Lesson 06](06_ownership.md) ended with a problem: passing a `String` to a function *moves* it, so the caller loses it. Handing ownership back and forth for every call is tedious. The fix is **borrowing**: a function receives a *reference* to the value, uses it, and gives it back automatically when the reference stops being used.
 
 An analogy: a **library book**. The library (the owner) can lend the book to many readers who only look at it — as long as nobody is writing in it. Or it can lend the book to *one* editor who is allowed to scribble in it — but then nobody else may read it until the editor is done, because they would see half-finished edits. Rust turns that common-sense library policy into compile-time rules.
 
@@ -54,7 +54,7 @@ The example program (`cargo run -p examples --bin 07_references_and_borrowing`) 
   both point at the same String: true
 ```
 
-**What just happened:** `&text` has type `&String`, and Rust automatically turns it into `&str` where a `&str` is expected (a *deref coercion*). The function only reads, so `text` is untouched and still owned by `main`. `r1` and `r2` are two readers of one value; `std::ptr::eq` confirms they point at the very same `String`, so nothing was copied. A shared reference is `Copy` (lesson 06) — copying a pointer is cheap and harmless.
+**What just happened:** `&text` has type `&String`, and Rust automatically turns it into `&str` where a `&str` is expected (a *deref coercion*). The function only reads, so `text` is untouched and still owned by `main`. `r1` and `r2` are two readers of one value; `std::ptr::eq` confirms they point at the very same `String`, so nothing was copied. A shared reference is `Copy` ([lesson 06](06_ownership.md)) — copying a pointer is cheap and harmless.
 
 Through a `&T` you can **read** but not **change**:
 

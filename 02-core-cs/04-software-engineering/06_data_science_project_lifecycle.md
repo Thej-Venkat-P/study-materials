@@ -29,7 +29,7 @@ This lesson is the map; later tracks fill in the details. The data work itself i
 
 ## 1. Two standard process models
 
-Teams keep re-inventing the same loop, so two documented ones are worth knowing by name. Both are **iterative**, in the spirit of the iterative and spiral models from lesson 01: you cycle, you do not march in a line.
+Teams keep re-inventing the same loop, so two documented ones are worth knowing by name. Both are **iterative**, in the spirit of the iterative and spiral models from [lesson 01](01_sdlc_models.md): you cycle, you do not march in a line.
 
 ### CRISP-DM
 
@@ -153,7 +153,7 @@ pie showData
 A notebook that produces a good number is a **prototype**, not a product. The gap between them is where many models die: the paper *Hidden Technical Debt in Machine Learning Systems* (Sculley et al., 2015) points out that the model code is a small box surrounded by much larger boxes: data collection, feature extraction, configuration, serving, monitoring and process management.
 
 ```mermaid
-flowchart LR
+flowchart TD
     DS["Data sources"] --> PIPE["Data and feature pipeline"]
     PIPE --> TRAIN["Training job"]
     TRAIN --> REG["Model registry: versioned artifact"]
@@ -165,14 +165,14 @@ flowchart LR
     FB --> PIPE
 ```
 
-*Reading the diagram:* the model is the *Training job* box; everything else is engineering. Monitoring feeds back into retraining, and the product's own outcomes become tomorrow's labels. This loop is what **MLOps** (the DevOps ideas of lesson 09 applied to models) automates.
+*Reading the diagram:* the model is the *Training job* box; everything else is engineering. Monitoring feeds back into retraining, and the product's own outcomes become tomorrow's labels. This loop is what **MLOps** (the DevOps ideas of [lesson 09](09_ci_cd_and_devops.md) applied to models) automates.
 
 ### A handoff checklist
 
 A model is ready to hand over when a stranger could rebuild and run it. Concretely:
 
-- **Reproducible training.** Code in version control (lesson 07), pinned dependencies, fixed random seeds, a recorded data snapshot or query, and a single command that retrains.
-- **Tests.** Unit tests for feature code, data validation checks, and a test that the model beats the baseline on a fixed evaluation set (lesson 08).
+- **Reproducible training.** Code in version control ([lesson 07](07_git_and_collaboration.md)), pinned dependencies, fixed random seeds, a recorded data snapshot or query, and a single command that retrains.
+- **Tests.** Unit tests for feature code, data validation checks, and a test that the model beats the baseline on a fixed evaluation set ([lesson 08](08_testing_and_quality.md)).
 - **A model artifact with metadata.** The saved model plus the code version, data version, metrics and training date, stored in a registry or at least a naming convention.
 - **A serving contract.** Input schema (names, types, allowed ranges), output schema, latency target, how errors are handled, who calls it and how often.
 - **Monitoring.** Input drift (do today's inputs look like training data?), prediction drift, data-quality checks, and the *business* metric, with named owners and thresholds that page someone.

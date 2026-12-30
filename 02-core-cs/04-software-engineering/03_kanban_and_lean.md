@@ -15,7 +15,7 @@
 
 ## Big picture
 
-Scrum (lesson 02) organises work by **time**: fixed sprints. **Kanban** organises work by **flow**: items move continuously through a process, and the team controls how many are in the process **at once**. The Kanban Guide's own one-line definition: "Kanban is a strategy for optimizing the flow of value through a process."
+Scrum ([lesson 02](02_agile_and_scrum.md)) organises work by **time**: fixed sprints. **Kanban** organises work by **flow**: items move continuously through a process, and the team controls how many are in the process **at once**. The Kanban Guide's own one-line definition: "Kanban is a strategy for optimizing the flow of value through a process."
 
 An analogy: a motorway on-ramp with a **ramp meter**. Cars are let on one at a time, so the motorway keeps moving. With no meter, too many cars enter, traffic slows to a crawl, and everyone arrives later, including the people who entered earlier. The "cars on the road" are **work in progress (WIP)**; the "time to travel" is **cycle time**; the "cars per minute" is **throughput**. Limiting cars on the road does not reduce how many cars get through; it makes each trip shorter.
 
@@ -41,7 +41,7 @@ Mary and Tom Poppendieck adapted the lean ideas for software in the 2000s. A com
 | Handoffs | Specs thrown over a wall from analyst to developer to tester, losing context at each step |
 | Delays | Waiting for review, approval, an environment or another team |
 | Task switching | One person juggling five items; each switch costs concentration |
-| Defects | Bugs that cost more the later they are found (lesson 01) |
+| Defects | Bugs that cost more the later they are found ([lesson 01](01_sdlc_models.md)) |
 
 The deepest lean idea for software: **work waiting in the system is a cost, not an asset**. A half-built feature earns nothing, hides risk, and gets stale. So prefer **finishing** over **starting**.
 
@@ -108,7 +108,7 @@ Little's law needs a **stable** system (roughly, items leave at the rate they ar
 | Throughput | Cards finished per week | The team's rate of delivery | Forecasting how many items fit in a period |
 | Work item age | `today - started` for unfinished cards | Which items are at risk now | Daily check: "what is oldest?" |
 
-Because cycle times are usually **skewed** (most items are quick, a few take very long), averages mislead. Use **percentiles**: "85% of items finish within 8 days" is a better promise than "the average is 4.6 days". For forecasting a batch, Kanban teams use **throughput**: "we finish about 3 to 5 items per week, so 20 items need 4 to 7 weeks" (a range, from the history, as with velocity in lesson 02). Work item age is the early warning: an item whose age is already past your 85th percentile is probably in trouble, so talk about it **today**, not at the end.
+Because cycle times are usually **skewed** (most items are quick, a few take very long), averages mislead. Use **percentiles**: "85% of items finish within 8 days" is a better promise than "the average is 4.6 days". For forecasting a batch, Kanban teams use **throughput**: "we finish about 3 to 5 items per week, so 20 items need 4 to 7 weeks" (a range, from the history, as with velocity in [lesson 02](02_agile_and_scrum.md)). Work item age is the early warning: an item whose age is already past your 85th percentile is probably in trouble, so talk about it **today**, not at the end.
 
 *As of November 2026:* these flow metrics are supported by most work-tracking tools in some form, but their names and exact definitions vary between tools. Check how your tool computes "cycle time" (some measure from "created", which is lead time) before reading a chart.
 

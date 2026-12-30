@@ -15,7 +15,7 @@
 
 Four cars arrive at a crossroads at the same moment, each one turning left across the next car's lane. Each driver is waiting for the car on their right to move, and no one will move first. Every driver is polite and rule-abiding, and the traffic stops for ever.
 
-That is a **deadlock**: a set of threads (or processes) in which **each one holds something and is waiting for something that another one in the set holds**. None of them can proceed, and none of them will release what it holds, because releasing happens only after finishing. It is the main way that the tools of lesson 05 go wrong.
+That is a **deadlock**: a set of threads (or processes) in which **each one holds something and is waiting for something that another one in the set holds**. None of them can proceed, and none of them will release what it holds, because releasing happens only after finishing. It is the main way that the tools of [lesson 05](05_synchronization.md) go wrong.
 
 | Problem | What is happening | Is anyone running? | Fix in one line |
 |---|---|---|---|
@@ -269,7 +269,7 @@ Notice that the first cure *is* the lock-ordering rule from section 4. The probl
 
 **Livelock.** Two people meet in a corridor; each steps aside to let the other pass, and both step the same way; each steps back the other way; and so on. Nobody is blocked (they are both busy), but nobody progresses. In code: two threads that each *back off and retry* (the "no preemption" cure) in lockstep, or two network nodes retransmitting at the same moment and colliding again. The fix is **randomness** (random back-off: Ethernet and TCP-based retry loops use random or exponential delays), or **an order** that breaks symmetry.
 
-**Starvation.** A thread is perfectly able to run but is never chosen: low-priority threads in a priority scheduler (lesson 04, fixed by *aging*), writers in a readers-preference lock (lesson 05), the thread that always loses a spin race. Deadlock is a special case of waiting for ever; starvation is waiting for ever *because of the policy*, not because of a cycle. Prevention: **fairness**: FIFO queues, aging, bounded waiting.
+**Starvation.** A thread is perfectly able to run but is never chosen: low-priority threads in a priority scheduler ([lesson 04](04_cpu_scheduling.md), fixed by *aging*), writers in a readers-preference lock ([lesson 05](05_synchronization.md)), the thread that always loses a spin race. Deadlock is a special case of waiting for ever; starvation is waiting for ever *because of the policy*, not because of a cycle. Prevention: **fairness**: FIFO queues, aging, bounded waiting.
 
 ## Visualize it
 

@@ -35,7 +35,7 @@ The whole walk-through is "as of November 2026" in its defaults; the shape of th
 
 You typed `www.example.com/docs?page=2` or perhaps only `example`. The browser first has to decide whether this is a **URL** or a **search query**. If it looks like a host name (has a dot, or a scheme such as `https://`) it is treated as a URL; otherwise the text goes to the default search engine. For a URL with no scheme the browser picks one (modern browsers try `https` first).
 
-The URL is split into parts (lesson 05, section 1): `https://www.example.com:443/docs?page=2#intro`: scheme `https`, host `www.example.com`, port `443` (the default for `https`, so it is usually omitted), path `/docs`, query `page=2` and fragment `intro`. The **fragment is never sent to the server**; the browser uses it later to scroll. Non-ASCII hostnames are converted to **Punycode** (for example `bücher.example` becomes `xn--bcher-kva.example`), and special characters in the path and query are **percent-encoded** (`%20` for a space).
+The URL is split into parts ([lesson 05](05_http.md), section 1): `https://www.example.com:443/docs?page=2#intro`: scheme `https`, host `www.example.com`, port `443` (the default for `https`, so it is usually omitted), path `/docs`, query `page=2` and fragment `intro`. The **fragment is never sent to the server**; the browser uses it later to scroll. Non-ASCII hostnames are converted to **Punycode** (for example `bücher.example` becomes `xn--bcher-kva.example`), and special characters in the path and query are **percent-encoded** (`%20` for a space).
 
 **What just happened:** the browser now knows the **scheme** (which protocol and default port), the **host** (what to look up) and the **path and query** (what to ask for). Nothing has touched the network yet.
 
@@ -43,8 +43,8 @@ The URL is split into parts (lesson 05, section 1): `https://www.example.com:443
 
 The fastest request is the one never made. Before touching the network, the browser consults several local caches, each of which can short-circuit later steps:
 
-1. **HSTS list.** If the host is known to be HTTPS-only (lesson 06, section 5), an `http://` URL is silently upgraded to `https://`, avoiding an insecure first request.
-2. **Service worker and HTTP cache.** If a fresh copy of `/docs?page=2` is stored (`Cache-Control: max-age`, lesson 05, section 6), the browser uses it and stops: **no network at all**. A stale copy leads to a **conditional request** later (`If-None-Match`, answered `304`).
+1. **HSTS list.** If the host is known to be HTTPS-only ([lesson 06](06_tls_and_https.md), section 5), an `http://` URL is silently upgraded to `https://`, avoiding an insecure first request.
+2. **Service worker and HTTP cache.** If a fresh copy of `/docs?page=2` is stored (`Cache-Control: max-age`, [lesson 05](05_http.md), section 6), the browser uses it and stops: **no network at all**. A stale copy leads to a **conditional request** later (`If-None-Match`, answered `304`).
 3. **Connection pool.** If an open connection to `www.example.com:443` already exists (HTTP/2 and HTTP/3 reuse connections), steps 3 to 6 are skipped and the request goes straight on the wire.
 4. **DNS cache** (next section): the browser has its own, so does the operating system.
 
@@ -66,7 +66,7 @@ flowchart TD
 
 ## 3. DNS: from name to address
 
-The network moves packets between IP addresses, so `www.example.com` must become, say, `93.184.216.34` (an example address; lesson 04 explains the details). The lookup order:
+The network moves packets between IP addresses, so `www.example.com` must become, say, `93.184.216.34` (an example address; [lesson 04](04_dns.md) explains the details). The lookup order:
 
 1. **Browser DNS cache**, if the name was resolved recently (respecting the record's TTL).
 2. **Operating-system resolver**: checks the `hosts` file (a local override list) and its own cache. Your code calls something like `getaddrinfo`, which also decides between IPv4 and IPv6 answers.
@@ -83,24 +83,24 @@ With IPv4 and IPv6 both available, browsers use **"Happy Eyeballs"** (RFC 8305):
 
 To reach `93.184.216.34`, the browser's operating system builds packets and hands them to the network stack (lessons 01 and 02). The local steps:
 
-1. **Is the destination on my own subnet?** Compare it with your address and subnet mask (CIDR, lesson 02). A public address is not, so the packet must go to the **default gateway** (your Wi-Fi router).
+1. **Is the destination on my own subnet?** Compare it with your address and subnet mask (CIDR, [lesson 02](02_ip_addressing_and_routing.md)). A public address is not, so the packet must go to the **default gateway** (your Wi-Fi router).
 2. **ARP** finds the router's MAC address on the local network ("who has 192.168.1.1?"), unless it is already in the ARP cache. The frame is sent to that MAC address, and its IP destination stays the far-away server.
 3. The **router performs NAT** (lesson 02): it rewrites the private source address (`192.168.1.23`, a port) to its single public address and a new port, and remembers the mapping so that the reply can be translated back.
 4. From there each **router** along the path looks at the destination address, finds the **longest matching prefix** in its routing table and forwards the packet to the next hop, decrementing the **TTL** (which is what `traceroute` exploits). Between your ISP, a few transit networks and the destination network that is typically 8 to 20 hops, across different technologies (Wi-Fi, fibre, cable) joined by IP.
 
-The destination is usually not a single machine. With a **CDN** the address is an **anycast** address announced from many locations, and the network delivers your packets to the nearest one; with a cloud front door it is a load balancer's address (lesson 10).
+The destination is usually not a single machine. With a **CDN** the address is an **anycast** address announced from many locations, and the network delivers your packets to the nearest one; with a cloud front door it is a load balancer's address ([lesson 10](10_networking_in_the_cloud.md)).
 
 **What just happened:** IP does the same thing at every hop, "find the next hop for this destination and forward", and **never guarantees delivery**: a router may drop a packet when its queue is full. Reliability is added above it.
 
 ## 5. TCP: a connection to the server
 
-The browser opens a TCP connection to port 443 (lesson 03). In the **three-way handshake** the client sends `SYN`, the server answers `SYN-ACK`, the client sends `ACK`; that costs **one round trip** before any data can flow (data may ride on the final ACK). Both sides have agreed on initial sequence numbers and window sizes; the connection starts in **slow start** with a small congestion window (10 segments, about 14 KB, by default), which is why the first few kilobytes of a page arrive in a hurry and the rest ramp up.
+The browser opens a TCP connection to port 443 ([lesson 03](03_tcp_and_udp.md)). In the **three-way handshake** the client sends `SYN`, the server answers `SYN-ACK`, the client sends `ACK`; that costs **one round trip** before any data can flow (data may ride on the final ACK). Both sides have agreed on initial sequence numbers and window sizes; the connection starts in **slow start** with a small congestion window (10 segments, about 14 KB, by default), which is why the first few kilobytes of a page arrive in a hurry and the rest ramp up.
 
-If instead the site uses **HTTP/3**, the browser uses **QUIC** over **UDP** (lesson 05, section 7): the transport and TLS handshakes are merged, so steps 5 and 6 together take one round trip. How does the browser know to try it? From an earlier `Alt-Svc` header or a DNS HTTPS record advertising `h3`; the first visit normally uses TCP.
+If instead the site uses **HTTP/3**, the browser uses **QUIC** over **UDP** ([lesson 05](05_http.md), section 7): the transport and TLS handshakes are merged, so steps 5 and 6 together take one round trip. How does the browser know to try it? From an earlier `Alt-Svc` header or a DNS HTTPS record advertising `h3`; the first visit normally uses TCP.
 
 ## 6. TLS: privacy and identity
 
-On top of the TCP connection the browser starts the **TLS 1.3 handshake** (lesson 06, section 4), costing **one more round trip**:
+On top of the TCP connection the browser starts the **TLS 1.3 handshake** ([lesson 06](06_tls_and_https.md), section 4), costing **one more round trip**:
 
 1. `ClientHello` carries the **SNI** (`www.example.com`, so that the server picks the right certificate), the **ALPN** list (`h2`, `http/1.1`) and a key share.
 2. The server answers with its key share. Everything after that is encrypted.
@@ -111,7 +111,7 @@ On top of the TCP connection the browser starts the **TLS 1.3 handshake** (lesso
 
 ## 7. The HTTP request
 
-At last the browser sends the request (lesson 05):
+At last the browser sends the request ([lesson 05](05_http.md)):
 
 ```
 GET /docs?page=2 HTTP/1.1
@@ -123,11 +123,11 @@ Accept-Encoding: gzip, br
 Cookie: sid=abc123
 ```
 
-(An illustrative example. With HTTP/2 or 3 the same information is sent as compressed binary headers.) The request includes any **cookies** stored for this host, the languages and compressions the browser accepts, and, for a revalidation, `If-None-Match`. It travels through the TLS records, TCP segments, IP packets and frames, being wrapped at each layer (encapsulation, lesson 01) and unwrapped in reverse at the destination.
+(An illustrative example. With HTTP/2 or 3 the same information is sent as compressed binary headers.) The request includes any **cookies** stored for this host, the languages and compressions the browser accepts, and, for a revalidation, `If-None-Match`. It travels through the TLS records, TCP segments, IP packets and frames, being wrapped at each layer (encapsulation, [lesson 01](01_networking_fundamentals.md)) and unwrapped in reverse at the destination.
 
 ## 8. Behind the front door: what the server side does
 
-The request rarely reaches the application directly. A typical path (lesson 10 explains each part):
+The request rarely reaches the application directly. A typical path ([lesson 10](10_networking_in_the_cloud.md) explains each part):
 
 ```mermaid
 flowchart LR
@@ -141,7 +141,7 @@ flowchart LR
     A2 --> D
 ```
 
-*Reading the diagram:* the **CDN edge** may answer a cacheable request itself. Otherwise the request goes to a **load balancer**, which often **terminates TLS** (so the browser's encrypted connection ends there), chooses a healthy backend and forwards the request, perhaps through a **reverse proxy** that adds headers such as `X-Forwarded-For`, compresses, rate-limits or routes by path. The **application server** runs your code: it checks the cookie (a session lookup, lesson 05), asks a cache first, queries the **database** (databases track), renders HTML or JSON and returns it.
+*Reading the diagram:* the **CDN edge** may answer a cacheable request itself. Otherwise the request goes to a **load balancer**, which often **terminates TLS** (so the browser's encrypted connection ends there), chooses a healthy backend and forwards the request, perhaps through a **reverse proxy** that adds headers such as `X-Forwarded-For`, compresses, rate-limits or routes by path. The **application server** runs your code: it checks the cookie (a session lookup, [lesson 05](05_http.md)), asks a cache first, queries the **database** (databases track), renders HTML or JSON and returns it.
 
 The response mirrors the request: a **status line** (`200 OK`), **headers** (`Content-Type: text/html`, `Content-Encoding: br`, `Cache-Control`, `Set-Cookie`, security headers such as `Strict-Transport-Security`) and the **body**, travelling back through the same layers. The time between the request leaving the browser and the first byte of response arriving is the **time to first byte (TTFB)**: one network round trip plus the server's own processing time. A redirect (`301` or `302` to another URL) simply starts the whole sequence again for the new URL (much of it skipped if the host and connection are the same).
 
@@ -152,7 +152,7 @@ The first response is usually only the **HTML document**. The browser:
 1. **Parses the HTML** incrementally, as bytes stream in, building the **DOM** (the document tree).
 2. Finds **sub-resources** (CSS files, scripts, images, fonts) and requests them. Requests to the same host reuse the connection (multiplexed in HTTP/2 and 3); other hosts need their own DNS, TCP and TLS, which is why a page that pulls from ten third-party domains is slow.
 3. **CSS** blocks rendering (the browser will not paint unstyled content) and builds the **CSSOM**; scripts without `async` or `defer` block HTML parsing while they download and run.
-4. Combines DOM and CSSOM into a **render tree**, computes **layout** (sizes and positions), **paints** pixels and **composites** layers onto the screen. JavaScript may then make more requests (`fetch`, XHR, WebSockets, lesson 07) and change the page.
+4. Combines DOM and CSSOM into a **render tree**, computes **layout** (sizes and positions), **paints** pixels and **composites** layers onto the screen. JavaScript may then make more requests (`fetch`, XHR, WebSockets, [lesson 07](07_apis_rest_grpc_graphql_websockets.md)) and change the page.
 
 This sequence is the **critical rendering path**; performance work shortens it by making the critical resources few, small, cached and close to the user (CDN), and by deferring everything not needed for the first paint.
 

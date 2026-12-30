@@ -16,13 +16,13 @@
 
 A **program** is a file on disk: instructions and data, sitting still, like a recipe in a cookbook. A **process** is that recipe being cooked: a kitchen with a cook, the ingredients on the counter, a place in the recipe where the cook has got to, and a few pans on the stove. You can cook the same recipe in ten kitchens at once: one program, ten processes, each with its own state.
 
-The OS gives every process the **illusion of its own private machine**: its own CPU (time-sliced), its own memory addresses (starting from zero), its own open files. Lesson 01 showed the protection boundary; this lesson shows what the kernel keeps for each process to make the illusion work.
+The OS gives every process the **illusion of its own private machine**: its own CPU (time-sliced), its own memory addresses (starting from zero), its own open files. [Lesson 01](01_what_an_os_does.md) showed the protection boundary; this lesson shows what the kernel keeps for each process to make the illusion work.
 
 | Idea | Where it shows up later |
 |---|---|
-| process = running program with its own address space | lesson 03: threads share one address space instead |
-| states and context switches | lesson 04: the scheduler picks which *ready* process runs |
-| fork/exec/wait | every shell, `subprocess`, Docker (lesson 10), Python `multiprocessing` |
+| process = running program with its own address space | [lesson 03](03_threads_and_concurrency_basics.md): threads share one address space instead |
+| states and context switches | [lesson 04](04_cpu_scheduling.md): the scheduler picks which *ready* process runs |
+| fork/exec/wait | every shell, `subprocess`, Docker ([lesson 10](10_os_for_data_and_ml_engineers.md)), Python `multiprocessing` |
 | address space and virtual memory | lessons 07–08 |
 
 All demos run on **Linux, kernel 7.0.0, Python 3.14.4**; process ids are hidden (`<number>`) and timings vary on your machine.
@@ -36,9 +36,9 @@ For every process the kernel keeps a record called the **process control block (
 | **PID**, parent PID | the process's number and who created it |
 | **State** | running, ready, sleeping, stopped, zombie (section 3) |
 | **Saved registers and program counter** | where to resume when the process gets the CPU again |
-| **Memory map** | the page tables describing its address space (lesson 07) |
+| **Memory map** | the page tables describing its address space ([lesson 07](07_memory_management.md)) |
 | **Open file table** | descriptors 0, 1, 2, 3, … and what they point to |
-| **Scheduling info** | priority, how much CPU it has used (lesson 04) |
+| **Scheduling info** | priority, how much CPU it has used ([lesson 04](04_cpu_scheduling.md)) |
 | **Credentials** | the user id that owns it, which decides permissions |
 | **Accounting** | CPU time, context-switch counts, memory use |
 
@@ -62,7 +62,7 @@ voluntary_ctxt_switches   0
 nonvoluntary_ctxt_switches 1
 ```
 
-**What just happened:** `/proc/self` always means "the process reading it". The process sees `State: R (running)` because it is running at the very moment it reads. `VmSize` is the size of its **virtual** address space (18 MB), `VmRSS` the part currently in physical RAM (12 MB): lesson 08 explains why they differ. The two last lines count how often the kernel took the CPU away (next sections). `PPid` is the **parent**: every process except PID 1 was created by another process, so processes form a **tree** (`pstree` draws it).
+**What just happened:** `/proc/self` always means "the process reading it". The process sees `State: R (running)` because it is running at the very moment it reads. `VmSize` is the size of its **virtual** address space (18 MB), `VmRSS` the part currently in physical RAM (12 MB): [lesson 08](08_virtual_memory.md) explains why they differ. The two last lines count how often the kernel took the CPU away (next sections). `PPid` is the **parent**: every process except PID 1 was created by another process, so processes form a **tree** (`pstree` draws it).
 
 ## 2. The address space
 
@@ -134,7 +134,7 @@ stateDiagram-v2
 | **Stopped** | paused by a signal (for example `Ctrl+Z`) | `T` |
 | **Zombie** | finished, but the parent has not yet collected the result | `Z` |
 
-Notice the **three arrows out of Running**: it can be *preempted* (back to Ready, because its time slice ended), it can *block* (to Waiting, because it asked for something slow) or it can *exit*. Only the scheduler (lesson 04) moves Ready to Running. A process on a CPU doing nothing but waiting would waste it, so blocking hands the CPU to another process at once.
+Notice the **three arrows out of Running**: it can be *preempted* (back to Ready, because its time slice ended), it can *block* (to Waiting, because it asked for something slow) or it can *exit*. Only the scheduler ([lesson 04](04_cpu_scheduling.md)) moves Ready to Running. A process on a CPU doing nothing but waiting would waste it, so blocking hands the CPU to another process at once.
 
 You can count the two kinds of "leaving the CPU" from `/proc`. The script below stays busy for half a second, then sleeps 50 times for 10 ms:
 
@@ -239,15 +239,15 @@ printed before fork, still in the buffer; parent line
 
 ## 5. Copy-on-write: why `fork` is cheap
 
-Copying a process's whole memory on every `fork` would be slow, and most children call `exec` immediately, throwing the copy away. So the kernel does not copy: parent and child share the **same physical pages**, marked read-only. Only when one of them *writes* to a page does the kernel copy that single page for the writer (**copy-on-write**, lesson 07). That is the meaning of the `p` (private) flag in section 2. The cost of one `fork` is therefore mostly copying the page tables, not the data. On this machine one `fork` + exit + `wait` in Python measured about 0.6 ms.
+Copying a process's whole memory on every `fork` would be slow, and most children call `exec` immediately, throwing the copy away. So the kernel does not copy: parent and child share the **same physical pages**, marked read-only. Only when one of them *writes* to a page does the kernel copy that single page for the writer (**copy-on-write**, [lesson 07](07_memory_management.md)). That is the meaning of the `p` (private) flag in section 2. The cost of one `fork` is therefore mostly copying the page tables, not the data. On this machine one `fork` + exit + `wait` in Python measured about 0.6 ms.
 
 ## 6. Context switches
 
 When the kernel stops one process and starts another on the same CPU, it performs a **context switch**:
 
 1. Save the running process's **registers** and program counter into its PCB.
-2. Choose the next process (the scheduler, lesson 04).
-3. Load the next process's saved registers; switch to its **address space** (page tables, lesson 07).
+2. Choose the next process (the scheduler, [lesson 04](04_cpu_scheduling.md)).
+3. Load the next process's saved registers; switch to its **address space** (page tables, [lesson 07](07_memory_management.md)).
 4. Return to user mode, which resumes the process exactly where it stopped.
 
 A context switch is **pure overhead**: no user code runs while it happens. Beyond the direct cost (saving and restoring state, around a microsecond), there is an indirect cost: the CPU caches and the TLB (lesson 07) hold the *old* process's data, so the new process starts slow until they refill. A rough measurement: two processes passing one byte back and forth through two pipes, which forces two switches per round trip:
@@ -337,14 +337,14 @@ os.waitpid(pid, 0)
 child read: hello through a pipe
 ```
 
-**What just happened:** `os.pipe()` returns two descriptors, a read end and a write end, backed by a kernel buffer. After `fork` both processes hold both ends; each closes the end it does not use. Bytes written by the parent come out of the child's read end. This is what the shell's `|` creates between `sort` and `uniq` (lesson 01).
+**What just happened:** `os.pipe()` returns two descriptors, a read end and a write end, backed by a kernel buffer. After `fork` both processes hold both ends; each closes the end it does not use. Bytes written by the parent come out of the child's read end. This is what the shell's `|` creates between `sort` and `uniq` ([lesson 01](01_what_an_os_does.md)).
 
 | Mechanism | What it is | Good for | Watch out |
 |---|---|---|---|
 | **Pipe** (anonymous) | one-way byte stream, between related processes | shell pipelines, parent-child | no message boundaries; related processes only |
 | **Named pipe (FIFO)** | a pipe with a name in the file system | unrelated processes on one machine | still one-way |
 | **Signal** | a tiny notification (`SIGINT`, `SIGTERM`, `SIGUSR1`) | "stop", "reload config", "child exited" | carries no data, handled asynchronously |
-| **Shared memory** | the same physical pages mapped into two address spaces | big data, highest speed | you must synchronise access yourself (lesson 05) |
+| **Shared memory** | the same physical pages mapped into two address spaces | big data, highest speed | you must synchronise access yourself ([lesson 05](05_synchronization.md)) |
 | **Message queue** | kernel-managed queue of discrete messages | structured messages | size limits |
 | **Socket** | two-way channel, local (Unix domain) or across a network | client/server, any two programs | more setup; the basis of networking |
 | **File** | write, then read | simple, persistent | slow, needs coordination |
@@ -392,8 +392,8 @@ flowchart TD
 - **Not flushing output before `fork`.** Buffered text is copied and printed twice when output is redirected (section 4). Flush first.
 - **Never calling `wait`.** Dead children stay as zombies and use up PIDs. Call `wait`/`waitpid`, or use `subprocess.run`, which does it for you.
 - **Trying to `kill` a zombie.** It is already dead; only its parent can remove it (or its parent's exit, which hands it to PID 1).
-- **Assuming `cd` or `export` in a child affects the parent.** A child cannot change its parent's current directory or environment; that is why `cd` is a shell builtin (lesson 01) and why a script's `export` does not stay in your terminal.
-- **Using `fork` after starting threads.** Only the forking thread exists in the child, and any lock held by another thread stays locked forever there. Python 3.12+ warns about this, and since Python 3.14 the default `multiprocessing` start method on Linux is `forkserver` rather than `fork`; request `fork` explicitly only if you understand the risk (lesson 03).
+- **Assuming `cd` or `export` in a child affects the parent.** A child cannot change its parent's current directory or environment; that is why `cd` is a shell builtin ([lesson 01](01_what_an_os_does.md)) and why a script's `export` does not stay in your terminal.
+- **Using `fork` after starting threads.** Only the forking thread exists in the child, and any lock held by another thread stays locked forever there. Python 3.12+ warns about this, and since Python 3.14 the default `multiprocessing` start method on Linux is `forkserver` rather than `fork`; request `fork` explicitly only if you understand the risk ([lesson 03](03_threads_and_concurrency_basics.md)).
 - **Confusing the process states.** *Waiting* is not "slow": it is "cannot run until an event happens". A process stuck in `D` (uninterruptible sleep, usually a dying disk or network file system) cannot even be killed with `SIGKILL` until the I/O returns.
 
 ## Interview corner

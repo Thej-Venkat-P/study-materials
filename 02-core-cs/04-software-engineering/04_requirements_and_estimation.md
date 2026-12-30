@@ -66,7 +66,7 @@ flowchart TD
 
 ## 3. Acceptance criteria and Given / When / Then
 
-**Acceptance criteria** are the conditions that must hold for **this** story to count as done (compare the team-wide Definition of Done in lesson 02). They are best written as **examples**, which is why many teams use the **Given / When / Then** format from behaviour-driven development (BDD):
+**Acceptance criteria** are the conditions that must hold for **this** story to count as done (compare the team-wide Definition of Done in [lesson 02](02_agile_and_scrum.md)). They are best written as **examples**, which is why many teams use the **Given / When / Then** format from behaviour-driven development (BDD):
 
 - **Given** a starting situation (the context),
 - **When** something happens (an action by a user or the system),
@@ -126,10 +126,10 @@ Estimates serve decisions: what fits in a sprint, whether a project is worth doi
 | Unit | Time | Relative size (complexity, effort, uncertainty) |
 | Depends on who does it | Yes | Less so: it is the team's shared scale |
 | Risk | Treated as a commitment or a deadline | Treated as hours in disguise, or as a productivity score |
-| Works well with | Fixed-skill tasks, per-person plans | Team-level forecasting with velocity (lesson 02) |
+| Works well with | Fixed-skill tasks, per-person plans | Team-level forecasting with velocity ([lesson 02](02_agile_and_scrum.md)) |
 | Common alternative | | **Counting items** (all items are roughly one size after splitting) |
 
-A **caution that matters in interviews**: story points are a means, not the goal. Many strong teams skip them and simply **count stories** (after splitting to a similar size) and forecast with throughput (lesson 03). The key skill is keeping items small, which is also what makes estimates better. Do not claim that points are "required by Scrum": the Scrum Guide does not mention story points.
+A **caution that matters in interviews**: story points are a means, not the goal. Many strong teams skip them and simply **count stories** (after splitting to a similar size) and forecast with throughput ([lesson 03](03_kanban_and_lean.md)). The key skill is keeping items small, which is also what makes estimates better. Do not claim that points are "required by Scrum": the Scrum Guide does not mention story points.
 
 ### Planning poker
 
@@ -188,7 +188,7 @@ When more is requested than fits, you must choose. **MoSCoW** (from the DSDM agi
 How the pieces fit together, from an idea to a forecast:
 
 ```mermaid
-flowchart LR
+flowchart TD
     N["Stakeholder need"] --> S["User stories<br/>with acceptance criteria"]
     S --> R["Refinement<br/>INVEST and splitting"]
     R --> P["Estimate<br/>points or counts"]
@@ -199,7 +199,7 @@ flowchart LR
     L --> N
 ```
 
-*Reading the diagram:* every arrow is a conversation. Requirements are not "gathered once"; they are re-examined as the team learns, and the forecast changes whenever the backlog or the data change. The loop from "Deliver" back to "Need" is the same feedback loop as in lesson 01.
+*Reading the diagram:* every arrow is a conversation. Requirements are not "gathered once"; they are re-examined as the team learns, and the forecast changes whenever the backlog or the data change. The loop from "Deliver" back to "Need" is the same feedback loop as in [lesson 01](01_sdlc_models.md).
 
 ## Common mistakes
 
@@ -208,7 +208,7 @@ flowchart LR
 - **Forgetting non-functional requirements.** Performance, security and accessibility are discovered at the end. Put them into stories and the Definition of Done.
 - **Acceptance criteria that restate the title.** "The password reset works" cannot be tested. Write concrete examples with values.
 - **Turning story points into hours** ("1 point = 4 hours"). The point of relative sizing is lost, and points become a deadline. Forecast with velocity.
-- **Using velocity as a performance measure or comparing teams.** Points inflate. See the lab of lesson 02.
+- **Using velocity as a performance measure or comparing teams.** Points inflate. See the lab of [lesson 02](02_agile_and_scrum.md).
 - **Estimating huge items precisely.** A 40-point "story" is a guess. Split it or do a spike.
 - **Anchoring: the senior person speaks first.** Others adjust to their number. Reveal estimates simultaneously.
 - **Everything is a Must.** If nothing can be dropped, a single slip breaks the release. Cap Musts, name Won't haves.

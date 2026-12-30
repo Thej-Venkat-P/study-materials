@@ -2,7 +2,7 @@
 
 **02 · Core CS › Databases · Lesson 01** · ~60 min · Level: Core · Prerequisites: [Python basics](../../01-python/README.md) (you only need to be able to read a little Python) · updated: 2026-11-12
 
-> **Next steps in this track:** this lesson is pure concepts. From lesson 02 on you will run real SQL on a small shop database inside notebooks.
+> **Next steps in this track:** this lesson is pure concepts. From [lesson 02](02_relational_model_and_keys.ipynb) on you will run real SQL on a small shop database inside notebooks.
 
 ## What you'll learn
 
@@ -21,7 +21,7 @@ Every one of those failures has a name — **lost update, inconsistent data, cra
 
 An everyday analogy: a **library**. A pile of books on the floor is "data stored". A library adds a catalogue (so you can find things quickly), rules (one copy cannot be lent to two people at once), a librarian (so nobody tears out pages) and a procedure for what to do after a flood (backups). The books are the same; the *system around them* is what makes the library useful and trustworthy. That system is the DBMS.
 
-Where this shows up later: lessons 02–08 teach the relational model and SQL; lesson 09 (normalization) is about arranging data so it contains no contradictions; lessons 10–11 (indexes and transactions) open up the engine; lessons 13–15 cover NoSQL and scaling; and the [system design track](../../10-system-design/README.md) uses databases in every design.
+Where this shows up later: lessons 02–08 teach the relational model and SQL; [lesson 09](09_normalization.md) (normalization) is about arranging data so it contains no contradictions; lessons 10–11 (indexes and transactions) open up the engine; lessons 13–15 cover NoSQL and scaling; and the [system design track](../../10-system-design/README.md) uses databases in every design.
 
 ## 1. Data, information and knowledge
 
@@ -51,10 +51,10 @@ The trouble starts when the file becomes **shared, large or important**. Here is
 
 | Problem with plain files | What goes wrong | What a DBMS does instead |
 |---|---|---|
-| **Searching** | to find order 4,213,877 the program reads the file from the top | keeps **indexes** (lesson 10) and finds it in a handful of disk reads |
+| **Searching** | to find order 4,213,877 the program reads the file from the top | keeps **indexes** ([lesson 10](10_indexes_and_query_performance.ipynb)) and finds it in a handful of disk reads |
 | **Redundancy and inconsistency** | the customer's address is copied into every order row; one copy is updated, the rest are not | stores each fact once, and uses **keys** to refer to it (lessons 02 and 09) |
-| **Integrity** | nothing stops `price = -5` or an order for a customer who does not exist | **constraints** the DBMS enforces on every write (lesson 02) |
-| **Concurrent access** | two programs read the file, both change it, the second save erases the first | **concurrency control**: locks or versioning, so users do not step on each other (lesson 11) |
+| **Integrity** | nothing stops `price = -5` or an order for a customer who does not exist | **constraints** the DBMS enforces on every write ([lesson 02](02_relational_model_and_keys.ipynb)) |
+| **Concurrent access** | two programs read the file, both change it, the second save erases the first | **concurrency control**: locks or versioning, so users do not step on each other ([lesson 11](11_transactions_and_concurrency.md)) |
 | **Atomicity** | the program crashes after writing the order line but before the payment line | **transactions**: a group of changes happens completely or not at all |
 | **Durability** | a power cut during a write leaves a half-written, corrupt file | a **write-ahead log** lets the DBMS recover to a clean state |
 | **Security** | anyone who can open the file can read and change everything | users, roles and per-table permissions |
@@ -92,11 +92,11 @@ Think of the guarantees as three promises.
 
 ### 3.1 Concurrency — many users at once, as if one at a time
 
-A DBMS lets thousands of sessions read and write simultaneously, yet each one gets a consistent view. The mechanisms (locking, multiversioning) are lesson 11. For now remember the contract: *the outcome should be as if the operations had run one after another.*
+A DBMS lets thousands of sessions read and write simultaneously, yet each one gets a consistent view. The mechanisms (locking, multiversioning) are [lesson 11](11_transactions_and_concurrency.md). For now remember the contract: *the outcome should be as if the operations had run one after another.*
 
 ### 3.2 Integrity — only valid data gets in
 
-You declare the rules once, in the schema, and the DBMS refuses writes that break them: a price must be positive, an email must be unique, an order must belong to an existing customer. Rules enforced **in the data layer** hold no matter which application, script or intern touches the data. Lesson 02 demonstrates each kind on the shop database.
+You declare the rules once, in the schema, and the DBMS refuses writes that break them: a price must be positive, an email must be unique, an order must belong to an existing customer. Rules enforced **in the data layer** hold no matter which application, script or intern touches the data. [Lesson 02](02_relational_model_and_keys.ipynb) demonstrates each kind on the shop database.
 
 ### 3.3 Recovery — survive crashes
 
@@ -127,7 +127,7 @@ Not all database work looks alike.
 | Users | customers and applications — thousands at once | analysts and dashboards — few at once |
 | Latency goal | milliseconds | seconds to minutes is fine |
 | Storage layout | **row-oriented**: all columns of a row stored together | **column-oriented**: each column stored together, compresses well |
-| Schema style | normalised (lesson 09) to avoid duplication | often denormalised **star schemas** |
+| Schema style | normalised ([lesson 09](09_normalization.md)) to avoid duplication | often denormalised **star schemas** |
 | Examples | PostgreSQL, MySQL, SQLite, Oracle | BigQuery, Snowflake, Redshift, ClickHouse, DuckDB |
 
 Why two layouts? Suppose a table has 20 columns and 100 million rows, and you ask for the average of one column. A row store must read all 20 columns of every row off disk to get that one. A column store reads just the one column (and it compresses well, because the values are all alike). In the other direction, to load *one customer's entire row* a row store reads one contiguous chunk, while a column store gathers 20 separate pieces.
@@ -140,7 +140,7 @@ flowchart LR
     WH --> ML["Analysts and ML models"]
 ```
 
-Real companies run both and **copy data from the first to the second** (the copy process is called ETL — extract, transform, load — or CDC, change data capture), so that heavy analytical queries never slow down customers. The SQL you learn in this track works on both; lesson 16 covers analytics patterns.
+Real companies run both and **copy data from the first to the second** (the copy process is called ETL — extract, transform, load — or CDC, change data capture), so that heavy analytical queries never slow down customers. The SQL you learn in this track works on both; [lesson 16](16_sql_for_analytics_patterns.ipynb) covers analytics patterns.
 
 ## 5. How a query travels through a DBMS
 
@@ -164,14 +164,14 @@ flowchart TD
 4. The **executor** runs the plan, asking the **storage engine** for pages of data. Recently used pages stay in a memory **buffer cache**, so repeated work is fast.
 5. Changes (INSERT/UPDATE/DELETE) are written to the **write-ahead log** before the data pages, which is what makes recovery possible.
 
-You will watch the optimizer's decisions yourself in lesson 10 (`EXPLAIN`).
+You will watch the optimizer's decisions yourself in [lesson 10](10_indexes_and_query_performance.ipynb) (`EXPLAIN`).
 
 ## 6. The landscape at a glance
 
 "Database" covers several families built for different jobs. Don't memorise products yet; learn the **shapes of data** each family is good at.
 
 ```mermaid
-flowchart TD
+flowchart LR
     DB["Databases"] --> REL["Relational (SQL)<br/>tables, keys, joins"]
     DB --> NOSQL["NoSQL<br/>'not only SQL'"]
     NOSQL --> KV["Key-value<br/>Redis, DynamoDB"]
@@ -224,7 +224,7 @@ conn.execute("INSERT INTO t (name) VALUES ('hello')")
 print(conn.execute("SELECT id, name FROM t").fetchall())   # [(1, 'hello')]
 ```
 
-From lesson 02 on, the course's helper `run_sql(conn, "SELECT …")` wraps this and shows results as tables.
+From [lesson 02](02_relational_model_and_keys.ipynb) on, the course's helper `run_sql(conn, "SELECT …")` wraps this and shows results as tables.
 
 ## Visualize it
 
@@ -248,12 +248,12 @@ flowchart LR
 ## Common mistakes
 
 - **"A database is just a fancy spreadsheet."** A spreadsheet is a single-user tool where structure is a habit; a database *enforces* structure, handles concurrent users and recovers from crashes. Use the right one for shared, important data.
-- **"NoSQL means no schema, so no design needed."** The schema just moves into your application code, where it is less visible and easier to violate. Document and key-value stores still need careful design (lesson 14).
+- **"NoSQL means no schema, so no design needed."** The schema just moves into your application code, where it is less visible and easier to violate. Document and key-value stores still need careful design ([lesson 14](14_nosql_data_modeling.md)).
 - **"NoSQL is faster than SQL."** Speed depends on the access pattern, not the label. A key lookup in Redis beats a join, but a PostgreSQL index lookup is also microseconds. Pick by data shape and guarantees, not by fashion.
 - **Putting validation only in the application.** Another script, a future colleague or a bug will bypass it. Keep the essential rules (not-null, unique, foreign keys, checks) in the database as well.
 - **Using one database for transactions and heavy analytics.** A long report query can slow every customer. Copy data to a replica or warehouse for analysis.
 - **Confusing the database with the DBMS** and "SQL" with "a database". SQL is a *language*; PostgreSQL is a *DBMS*; the data it manages is the *database*.
-- **Assuming ACID is free.** Guarantees cost performance; some systems relax them on purpose (lesson 13). Know which guarantee you are giving up.
+- **Assuming ACID is free.** Guarantees cost performance; some systems relax them on purpose ([lesson 13](13_nosql_fundamentals.md)). Know which guarantee you are giving up.
 - **Treating SQLite as a toy.** It is among the most widely deployed software in the world and perfectly good for many production uses — but it has one writer at a time and no network server.
 
 ## Interview corner
@@ -384,6 +384,6 @@ Against, if the dashboard scans large ranges: its read-heavy aggregate competes 
 - [PostgreSQL documentation — Tutorial: Introduction](https://www.postgresql.org/docs/current/tutorial.html) — the official, readable start for the most popular open-source relational database.
 - [Designing Data-Intensive Applications (Martin Kleppmann)](https://dataintensive.net/) — the standard book on storage, replication, transactions and the NoSQL landscape.
 - [Martin Fowler — Polyglot Persistence](https://martinfowler.com/bliki/PolyglotPersistence.html) — the short essay behind using several kinds of database in one system.
-- [SQLBolt](https://sqlbolt.com/) — short interactive SQL lessons you can start right after lesson 03.
+- [SQLBolt](https://sqlbolt.com/) — short interactive SQL lessons you can start right after [lesson 03](03_sql_basics_select.ipynb).
 
 **Next:** [lesson 02 — The relational model and keys](02_relational_model_and_keys.ipynb).

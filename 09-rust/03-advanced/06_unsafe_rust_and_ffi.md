@@ -62,7 +62,7 @@ unsafe {
   a null pointer is_null() = true
 ```
 
-**What just happened:** casting a reference to a raw pointer needs no `unsafe`. We got a `*const` and a `*mut` to the same variable, which safe code could never hold at once (one writer XOR many readers, basics lesson 07). Dereferencing them needed `unsafe`. Without it:
+**What just happened:** casting a reference to a raw pointer needs no `unsafe`. We got a `*const` and a `*mut` to the same variable, which safe code could never hold at once (one writer XOR many readers, basics [lesson 07](../01-basics/07_references_and_borrowing.md)). Dereferencing them needed `unsafe`. Without it:
 
 ```text
 error[E0133]: dereference of raw pointer is unsafe and requires unsafe block

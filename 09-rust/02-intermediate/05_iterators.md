@@ -56,7 +56,7 @@ println!("{:?} {:?} {:?} {:?}", it.next(), it.next(), it.next(), it.next());
 
 ## 2. `iter()`, `iter_mut()` and `into_iter()`
 
-A collection can be walked three ways, and the difference is **what the items are** (ownership again, lesson 06):
+A collection can be walked three ways, and the difference is **what the items are** (ownership again, [lesson 06](../01-basics/06_ownership.md)):
 
 | Method | Yields | Collection afterwards | `for` shorthand |
 |---|---|---|---|
@@ -371,7 +371,7 @@ for n in (Countdown { n: 3 }) { print!("T-{n} "); }
   T-3  T-2  T-1
 ```
 
-**What just happened:** `Countdown` stores its position in `n`; each `next` call moves it. By implementing one method we got `collect`, `zip`, `skip`, `map`, `sum` and `for` loops. The neighbour-product sum is `5·4 + 4·3 + 3·2 + 2·1 = 40`: the second countdown is skipped by one, so it runs one step ahead. This is the payoff of traits (lesson 02): a small interface, a large toolbox. To make *your collection type* usable in `for x in &mine`, you implement the related trait `IntoIterator` — the "convert to an iterator" door that `for` actually calls.
+**What just happened:** `Countdown` stores its position in `n`; each `next` call moves it. By implementing one method we got `collect`, `zip`, `skip`, `map`, `sum` and `for` loops. The neighbour-product sum is `5·4 + 4·3 + 3·2 + 2·1 = 40`: the second countdown is skipped by one, so it runs one step ahead. This is the payoff of traits ([lesson 02](02_traits.md)): a small interface, a large toolbox. To make *your collection type* usable in `for x in &mine`, you implement the related trait `IntoIterator` — the "convert to an iterator" door that `for` actually calls.
 
 ## 7. Zero-cost: loop versus chain
 
@@ -388,7 +388,7 @@ let chained: i32 = (1..=100).filter(|n| n % 3 == 0).map(|n| n * n).sum();
   same answer: 112761 == 112761: true
 ```
 
-**What just happened:** both compute the sum of the squares of multiples of 3 up to 100. The chain is not slower: each adapter is a small generic struct, each closure a zero-size type (lesson 04), and the compiler monomorphises and inlines the whole thing into a single loop. The Rust Book's iterator chapter reports the same on its own benchmark. Reach for chains when they read better; fall back on `for` when you need `break`, `continue` or complex mutation. Timings depend on your machine, so measure (the lesson on testing and tooling covers benchmarks) before optimising either form.
+**What just happened:** both compute the sum of the squares of multiples of 3 up to 100. The chain is not slower: each adapter is a small generic struct, each closure a zero-size type ([lesson 04](04_closures.md)), and the compiler monomorphises and inlines the whole thing into a single loop. The Rust Book's iterator chapter reports the same on its own benchmark. Reach for chains when they read better; fall back on `for` when you need `break`, `continue` or complex mutation. Timings depend on your machine, so measure (the lesson on testing and tooling covers benchmarks) before optimising either form.
 
 ## From Python
 
@@ -607,7 +607,7 @@ pub fn word_frequencies(text: &str) -> Vec<(String, usize)> {
     pairs
 }
 ```
-`entry(...).or_insert(0)` gives a `&mut usize` to bump (lesson 10). `into_iter().collect()` turns the map into a `Vec` of pairs, whose order is arbitrary — so the sort is essential. `b.1.cmp(&a.1)` reverses the comparison for descending counts, and `.then(...)` breaks ties alphabetically. (Add `use std::collections::HashMap;` at the top of your file.)
+`entry(...).or_insert(0)` gives a `&mut usize` to bump ([lesson 10](../01-basics/10_collections.md)). `into_iter().collect()` turns the map into a `Vec` of pairs, whose order is arbitrary — so the sort is essential. `b.1.cmp(&a.1)` reverses the comparison for descending counts, and `.then(...)` breaks ties alphabetically. (Add `use std::collections::HashMap;` at the top of your file.)
 </details>
 
 ## Recap

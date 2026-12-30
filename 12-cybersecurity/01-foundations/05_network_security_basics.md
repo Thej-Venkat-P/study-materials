@@ -294,7 +294,7 @@ AllowedIPs = 10.20.0.1/32
 Two more properties are useful:
 
 - A WireGuard server [doesn't answer](https://www.wireguard.com/papers/wireguard.pdf) packets without a valid key. For strangers the port looks as if nobody were there.
-- If the laptop is lost, Mia deletes one block on the server. So: one key per device, mode 600 for the files (lesson 04).
+- If the laptop is lost, Mia deletes one block on the server. So: one key per device, mode 600 for the files ([lesson 04](04_linux_security_basics.ipynb)).
 
 ### What can go wrong
 
@@ -459,7 +459,7 @@ Name the measure from this lesson that helps most, or say that none does: (a) A 
 
 - (a) WPA3, or a long random passphrase with WPA2.
 - (b) Segmentation: the lamp belongs in the guest network.
-- (c) None. The network can't see that an invoice is false. A call to a known number helps (lesson 01).
+- (c) None. The network can't see that an invoice is false. A call to a known number helps ([lesson 01](01_security_mindset_and_threat_landscape.md)).
 - (d) A VPN, if you trust its provider more than the café, or your phone's own connection.
 - (e) None of the settings. Replace the router.
 </details>

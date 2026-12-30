@@ -212,7 +212,7 @@ for (i, v) in a.iter().enumerate() { prefix[i + 1] = prefix[i] + v; }
 println!("sum of a[2..6] = {}", prefix[6] - prefix[2]);
 ```
 
-The same idea counts subarrays with a target sum (LeetCode 560): a subarray `(i, j]` sums to `k` exactly when `prefix[j] - prefix[i] = k`, so for each running sum look up how many earlier prefixes equal `running - k` in a `HashMap` (lesson 05).
+The same idea counts subarrays with a target sum (LeetCode 560): a subarray `(i, j]` sums to `k` exactly when `prefix[j] - prefix[i] = k`, so for each running sum look up how many earlier prefixes equal `running - k` in a `HashMap` ([lesson 05](05_hashmap_and_hashset_internals.md)).
 
 In **two dimensions** the table holds the sum of the rectangle from the corner: `p[r+1][c+1] = m[r][c] + p[r][c+1] + p[r+1][c] - p[r][c]` (add the cell and the two neighbours' rectangles, subtract the doubly counted corner). A rectangle query uses **inclusion-exclusion**: `p[r2+1][c2+1] - p[r1][c2+1] - p[r2+1][c1] + p[r1][c1]` (exercise 2).
 

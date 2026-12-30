@@ -20,7 +20,7 @@ Things go wrong: a file is missing, text isn't a number, the network drops. A la
 
 Rust has **no exceptions**. Instead:
 
-- **Recoverable** failures (bad input, missing file) are ordinary *values*: a function returns `Result<T, E>`, an enum (lesson 09) that is either `Ok(value)` or `Err(error)`. The type shows that failure is possible, and the compiler warns if you ignore it.
+- **Recoverable** failures (bad input, missing file) are ordinary *values*: a function returns `Result<T, E>`, an enum ([lesson 09](09_enums_and_pattern_matching.md)) that is either `Ok(value)` or `Err(error)`. The type shows that failure is possible, and the compiler warns if you ignore it.
 - **Unrecoverable** failures — bugs, broken invariants — call `panic!`, which prints a message and stops the thread (by default the program).
 
 An analogy: a delivery either arrives (`Ok(parcel)`) or comes back with a **returned-to-sender slip** (`Err(reason)`). You must open the envelope to find out which, and the slip tells you why.
@@ -129,7 +129,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 - When you have **proved** the failure is impossible — e.g. `"42".parse::<i32>().expect("literal is a valid number")` — and the message states why. A panic then means a bug in your reasoning.
 - Never for input you don't control (files, users, the network): return a `Result` instead.
 
-**When to `panic!`:** for violated invariants and programmer mistakes, such as an index out of range or an `unreachable!()` branch. A panic unwinds the stack, running `drop` for each owner on the way (lesson 06).
+**When to `panic!`:** for violated invariants and programmer mistakes, such as an index out of range or an `unreachable!()` branch. A panic unwinds the stack, running `drop` for each owner on the way ([lesson 06](06_ownership.md)).
 
 ## 3. The `?` operator: propagate and move on
 
@@ -159,7 +159,7 @@ flowchart TD
     B -->|"Err(e)"| D["convert e with From, then return Err from the function"]
 ```
 
-**What just happened:** the second call failed at `b.parse()?`, so `add_strings` returned immediately with the error; the line `Ok(x + y)` never ran. Notice the output `Err(ParseIntError { kind: InvalidDigit })` is the **Debug** form (`{:?}`), meant for programmers; the **Display** form (`{}`) is the friendly sentence. `?` also works on `Option` inside a function that returns `Option` (lesson 09's `parse_pair`).
+**What just happened:** the second call failed at `b.parse()?`, so `add_strings` returned immediately with the error; the line `Ok(x + y)` never ran. Notice the output `Err(ParseIntError { kind: InvalidDigit })` is the **Debug** form (`{:?}`), meant for programmers; the **Display** form (`{}`) is the friendly sentence. `?` also works on `Option` inside a function that returns `Option` ([lesson 09](09_enums_and_pattern_matching.md)'s `parse_pair`).
 
 `?` can only be used in a function whose return type can carry the failure. In `main` (which returns `()`):
 
@@ -325,7 +325,7 @@ match parse_age("abc") {
 | `raise X from e` (chaining) | wrap the source in a variant, or `Error::source()`; `anyhow` adds context |
 | `except (A, B):` | one error enum with a variant per cause |
 | exception class hierarchy | an `enum`; `match` replaces `isinstance` |
-| `finally` / `with` | RAII `drop` (lesson 06) |
+| `finally` / `with` | RAII `drop` ([lesson 06](06_ownership.md)) |
 | `assert` / uncaught exception | `assert!`, `panic!`, `unwrap` |
 | `None` as "error" return | `Option<T>` for absence, `Result<T, E>` for failure with a reason |
 

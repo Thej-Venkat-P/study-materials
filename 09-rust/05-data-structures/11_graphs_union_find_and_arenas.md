@@ -17,7 +17,7 @@
 
 ## Big picture
 
-A **graph** is a set of **nodes** (vertices) joined by **edges**. Edges may be **directed** (a one-way street) or **undirected**, and may carry a **weight** (a distance or cost). Maps, social networks, course prerequisites, state machines and puzzle boards are all graphs. A tree is a graph with no cycles and one path between any two nodes; so the BFS and DFS below are the same walks as the traversals of lesson 10, plus a `seen` array to avoid going round in circles.
+A **graph** is a set of **nodes** (vertices) joined by **edges**. Edges may be **directed** (a one-way street) or **undirected**, and may carry a **weight** (a distance or cost). Maps, social networks, course prerequisites, state machines and puzzle boards are all graphs. A tree is a graph with no cycles and one path between any two nodes; so the BFS and DFS below are the same walks as the traversals of [lesson 10](10_trees_in_rust.md), plus a `seen` array to avoid going round in circles.
 
 In Python a graph is usually `defaultdict(list)` keyed by anything hashable. In Rust, with nodes numbered `0..n`, the idiomatic form is `Vec<Vec<usize>>`: the outer index is the node, the inner `Vec` its neighbours. Numbering is cheap (LeetCode already gives you numbered nodes or a grid) and **a graph of indices has no ownership problem at all**: nodes do not point at each other, they name each other.
 
@@ -204,7 +204,7 @@ fn bfs(adj: &[Vec<usize>], start: usize) -> (Vec<Option<usize>>, Vec<Option<usiz
 }
 ```
 
-**DFS** (depth-first search) follows one branch to its end before backing up. Write it with an explicit `Vec` as the stack: a recursive version of this loop works for small inputs, but a path graph with 10⁵ nodes needs 10⁵ nested calls and can overflow the thread's stack, which aborts the program (lesson 10 §8).
+**DFS** (depth-first search) follows one branch to its end before backing up. Write it with an explicit `Vec` as the stack: a recursive version of this loop works for small inputs, but a path graph with 10⁵ nodes needs 10⁵ nested calls and can overflow the thread's stack, which aborts the program ([lesson 10](10_trees_in_rust.md) §8).
 
 ```rust
 fn dfs_order(adj: &[Vec<usize>], start: usize) -> Vec<usize> {
@@ -270,7 +270,7 @@ fn topo_sort(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
 
 ## 5. Dijkstra's algorithm
 
-BFS counts edges. When edges have **weights**, the shortest path by weight can use more edges, and you need **Dijkstra's algorithm** (non-negative weights only; with negative weights use Bellman-Ford, which is not covered here). Idea: keep the best known distance to each node; repeatedly settle the unsettled node with the smallest distance, using a min-heap, and relax its outgoing edges. Lesson 08 previewed it; here it is in full.
+BFS counts edges. When edges have **weights**, the shortest path by weight can use more edges, and you need **Dijkstra's algorithm** (non-negative weights only; with negative weights use Bellman-Ford, which is not covered here). Idea: keep the best known distance to each node; repeatedly settle the unsettled node with the smallest distance, using a min-heap, and relax its outgoing edges. [Lesson 08](08_heaps_and_priority_queues.md) previewed it; here it is in full.
 
 `BinaryHeap` is a max-heap, so wrap entries in `Reverse` to pop the smallest first, and put the distance **first** in the tuple, because tuples compare field by field:
 

@@ -34,7 +34,7 @@ An analogy: a relational database is a **well-run filing office** — every form
 
 Four pressures, usually in combination:
 
-1. **Scale beyond one machine.** A relational database can be **replicated** for reads, but writes still land on one primary. Spreading *writes* over many machines (partitioning, lesson 15) is hard when queries join tables and transactions span rows. Stores that give up some of those features can partition naturally.
+1. **Scale beyond one machine.** A relational database can be **replicated** for reads, but writes still land on one primary. Spreading *writes* over many machines (partitioning, [lesson 15](15_replication_sharding_and_scaling.md)) is hard when queries join tables and transactions span rows. Stores that give up some of those features can partition naturally.
 2. **Flexible and varied data.** Product catalogues where a phone has a "screen size" and a shirt has a "collar size", event streams whose fields change monthly, content with nested structure. Altering a relational schema with a billion rows is slow and risky; a document store accepts a new field today.
 3. **Availability and geography.** A shop that must keep accepting orders when a data-centre link breaks, and let users in several continents write to a nearby copy, accepts a weaker consistency in return.
 4. **Impedance mismatch and speed of development.** Application code works with objects and nested structures; mapping them onto many tables and back (ORMs) is friction. A document that mirrors the object can be stored and loaded in one operation.
@@ -43,7 +43,7 @@ Four pressures, usually in combination:
 
 ### The price: what you give up
 
-Every design choice that enabled scale removed something: usually **joins**, **multi-row transactions**, **ad-hoc queries** and **uniform constraints**. When you pick a NoSQL store you take over duties the relational database did for free: keeping duplicated data consistent, enforcing the schema in code, planning every query in advance. Lesson 14 is about doing that well.
+Every design choice that enabled scale removed something: usually **joins**, **multi-row transactions**, **ad-hoc queries** and **uniform constraints**. When you pick a NoSQL store you take over duties the relational database did for free: keeping duplicated data consistent, enforcing the schema in code, planning every query in advance. [Lesson 14](14_nosql_data_modeling.md) is about doing that well.
 
 ## 2. The four families
 
@@ -62,7 +62,7 @@ flowchart LR
 - **Strengths:** extremely fast and simple (often in memory, sub-millisecond), trivially partitioned by key, built-in expiry (TTL), counters, queues and sets in stores such as Redis.
 - **Weaknesses:** you can only look things up by key (no "all sessions of user 42" unless you maintain that index yourself), no relationships, limited persistence guarantees in pure caches.
 - **Typical uses:** caches, session stores, rate limiters, leaderboards, feature flags, shopping carts (DynamoDB), job queues.
-- **Examples (as of November 2026):** **Redis** (and its fork **Valkey**), **Memcached**, **Amazon DynamoDB** (key–value with an optional sort key, lesson 14), etcd.
+- **Examples (as of November 2026):** **Redis** (and its fork **Valkey**), **Memcached**, **Amazon DynamoDB** (key–value with an optional sort key, [lesson 14](14_nosql_data_modeling.md)), etcd.
 
 Real syntax — *not run here, needs a Redis server*:
 
@@ -74,7 +74,7 @@ ZADD leaderboard 1520 "ana" 1340 "bo"   # sorted set: score + member
 ZREVRANGE leaderboard 0 2 WITHSCORES    # top three players
 ```
 
-**What just happened:** every command names a key. `INCR` is one atomic operation done *inside* the store — the same idea as `SET bal = bal + 1` in lesson 11 — and `EX` makes the entry disappear on its own, which is why this family is so popular for caches.
+**What just happened:** every command names a key. `INCR` is one atomic operation done *inside* the store — the same idea as `SET bal = bal + 1` in [lesson 11](11_transactions_and_concurrency.md) — and `EX` makes the entry disappear on its own, which is why this family is so popular for caches.
 
 ### 2.2 Document stores
 
@@ -110,7 +110,7 @@ db.orders.updateOne({ _id: 1001 }, { $set: { status: "delivered" } })
 db.orders.createIndex({ customer: 1, status: 1 })
 ```
 
-**What just happened:** the order and its line items are **one document**, where in lesson 12's relational design they are two tables joined by a key. Reading the order is one lookup; the price of that convenience is that a query like "total quantity of pens sold across all orders" has to open every document's array (or use an aggregation pipeline).
+**What just happened:** the order and its line items are **one document**, where in [lesson 12](12_database_design_case_study.md)'s relational design they are two tables joined by a key. Reading the order is one lookup; the price of that convenience is that a query like "total quantity of pens sold across all orders" has to open every document's array (or use an aggregation pipeline).
 
 ### 2.3 Wide-column stores
 
@@ -179,7 +179,7 @@ WHERE NOT (me)-[:BOUGHT]->(p)
 RETURN p.name, count(*) AS friends_who_bought ORDER BY friends_who_bought DESC
 ```
 
-**What just happened:** the patterns in parentheses and arrows *draw* the path to find. The `*1..2` means "one or two hops". The same question in SQL needs a self-join per hop or a recursive CTE (lesson 06); in a graph store it is the main use case.
+**What just happened:** the patterns in parentheses and arrows *draw* the path to find. The `*1..2` means "one or two hops". The same question in SQL needs a self-join per hop or a recursive CTE ([lesson 06](06_subqueries_and_ctes.ipynb)); in a graph store it is the main use case.
 
 ### 2.5 Side by side
 
@@ -233,7 +233,7 @@ Two honest caveats. First, CAP says nothing about normal operation; **PACELC** e
 
 ### ACID versus BASE
 
-| | **ACID** (lesson 11) | **BASE** |
+| | **ACID** ([lesson 11](11_transactions_and_concurrency.md)) | **BASE** |
 |---|---|---|
 | Stands for | Atomicity, Consistency, Isolation, Durability | **B**asically **A**vailable, **S**oft state, **E**ventually consistent |
 | Philosophy | Correctness first; the database prevents bad states | Availability first; the application tolerates temporary disagreement |
@@ -329,7 +329,7 @@ flowchart LR
 - **Reading CAP as "pick any two".** Partitions are not optional in a distributed system; the choice is consistency versus availability *during* a partition, and many systems let you tune it per query.
 - **Assuming "schemaless" means "no schema".** The schema moves into your code: every reader must handle old and new shapes. Document the shape and validate on write.
 - **Using a key–value cache as the only copy of important data.** Caches evict and restart. Treat them as derived data with a source of truth elsewhere.
-- **Hot partition keys.** A wide-column or key–value store spreads load by key; a key such as the current date or a single popular user sends all traffic to one machine (lesson 15 revisits this).
+- **Hot partition keys.** A wide-column or key–value store spreads load by key; a key such as the current date or a single popular user sends all traffic to one machine ([lesson 15](15_replication_sharding_and_scaling.md) revisits this).
 - **Forgetting eventual consistency in the UI.** "Saved!" followed by a page that shows the old value confuses users; design for read-your-writes where it matters.
 - **Polyglot sprawl.** Adding a store per feature multiplies operations and sync problems; add one only for a proven need.
 - **Comparing products by popularity rankings.** A ranking tells you what is common, not what fits your workload.
@@ -431,7 +431,7 @@ A user posts a comment; the page reloads and the comment is missing for two seco
 
 <details><summary>Solution</summary>
 
-(1) **Read your writes**: after a write, route that user's next reads to the primary (or to a replica that has caught up, tracked with a version or timestamp) for a short window. (2) **Optimistic UI**: render the new comment locally from the response of the write call, merging it into the page without re-reading. Also possible: a session-sticky replica choice (monotonic reads) so the user never goes back in time. Lesson 15 develops these.
+(1) **Read your writes**: after a write, route that user's next reads to the primary (or to a replica that has caught up, tracked with a version or timestamp) for a short window. (2) **Optimistic UI**: render the new comment locally from the response of the write call, merging it into the page without re-reading. Also possible: a session-sticky replica choice (monotonic reads) so the user never goes back in time. [Lesson 15](15_replication_sharding_and_scaling.md) develops these.
 </details>
 
 ### Exercise 6 — migration question (hard)

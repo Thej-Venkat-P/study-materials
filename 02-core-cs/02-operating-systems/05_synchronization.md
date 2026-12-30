@@ -17,7 +17,7 @@
 
 Two people share a bank account and each, at the same moment, deposits cash at a different branch. Each teller reads the balance (100), adds the deposit (+10 and +20) and writes the new balance back. If the second write lands after both reads, one deposit vanishes. No one did anything "wrong"; the steps simply *interleaved*.
 
-In lesson 03 you saw that threads share memory, which is what makes them useful. This lesson is the price list: when threads touch shared data, you must make the *order of operations* safe. **Synchronization** is the set of tools the OS and the language give you for that.
+In [lesson 03](03_threads_and_concurrency_basics.md) you saw that threads share memory, which is what makes them useful. This lesson is the price list: when threads touch shared data, you must make the *order of operations* safe. **Synchronization** is the set of tools the OS and the language give you for that.
 
 | Tool | One-line idea | Analogy |
 |---|---|---|
@@ -26,7 +26,7 @@ In lesson 03 you saw that threads share memory, which is what makes them useful.
 | **Condition variable** | sleep until some condition becomes true | waiting for the "your table is ready" buzzer |
 | **Monitor** | data + the lock that guards it + its conditions, bundled | a counter where one clerk serves one customer at a time |
 
-Where it shows up later: **deadlocks** (lesson 06) are what happens when locks are used badly; databases (the transactions lesson in the databases track) solve the same problem for data on disk; Python's `threading` and `queue` modules, Java's `synchronized`, Go's channels are all built from these ideas.
+Where it shows up later: **deadlocks** ([lesson 06](06_deadlocks.md)) are what happens when locks are used badly; databases (the transactions lesson in the databases track) solve the same problem for data on disk; Python's `threading` and `queue` modules, Java's `synchronized`, Go's channels are all built from these ideas.
 
 ## 1. Race conditions
 
@@ -112,7 +112,7 @@ def release(flag):
     flag = 0
 ```
 
-A spinlock wastes CPU while waiting, so it only makes sense for **very short** critical sections on **multi-core** machines (the kernel uses them inside interrupt handlers, where sleeping is not allowed). General-purpose locks, **mutexes**, instead **put the waiting thread to sleep** (state Waiting, lesson 02) and wake it when the lock is released; the CPU goes to someone else.
+A spinlock wastes CPU while waiting, so it only makes sense for **very short** critical sections on **multi-core** machines (the kernel uses them inside interrupt handlers, where sleeping is not allowed). General-purpose locks, **mutexes**, instead **put the waiting thread to sleep** (state Waiting, [lesson 02](02_processes.md)) and wake it when the lock is released; the CPU goes to someone else.
 
 | | **Spinlock** | **Sleeping mutex** |
 |---|---|---|
@@ -230,7 +230,7 @@ def get():
     return item
 ```
 
-The order of the two acquires matters: if `put` took `mutex` *before* `empty`, a producer could sleep holding the mutex while waiting for a slot that only a consumer (who needs the mutex) can free: a **deadlock** (lesson 06). With a mutex and condition variables the same thing is:
+The order of the two acquires matters: if `put` took `mutex` *before* `empty`, a producer could sleep holding the mutex while waiting for a slot that only a consumer (who needs the mutex) can free: a **deadlock** ([lesson 06](06_deadlocks.md)). With a mutex and condition variables the same thing is:
 
 ```python
 class BoundedBuffer:                           # a tiny monitor
@@ -276,7 +276,7 @@ Five philosophers sit at a round table with a fork between each pair; each needs
 
 ## 9. Things that go wrong
 
-- **Deadlock.** Thread 1 holds lock A and waits for B; thread 2 holds B and waits for A. Nobody moves. Prevention: always take locks in the same global order, hold as few as possible (lesson 06).
+- **Deadlock.** Thread 1 holds lock A and waits for B; thread 2 holds B and waits for A. Nobody moves. Prevention: always take locks in the same global order, hold as few as possible ([lesson 06](06_deadlocks.md)).
 - **Priority inversion.** A low-priority thread holds a lock that a high-priority thread needs; a medium-priority thread keeps running and prevents the low one from finishing and releasing it, so the high-priority thread is effectively waiting behind the medium one. The best-known case is the **Mars Pathfinder** lander in 1997, whose computer kept resetting until engineers enabled **priority inheritance**, where the lock holder temporarily borrows the priority of the highest waiter. ([Account by Mike Jones, 1997](https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html)).
 - **Lock granularity.** One big lock around everything is simple but serialises all threads; many fine-grained locks give more parallelism but more bugs (ordering, deadlock). Start coarse, measure, then refine.
 - **Forgetting a path.** A lock released on the success path but not on an exception path stays locked for ever. Use `with`.

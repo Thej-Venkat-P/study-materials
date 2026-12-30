@@ -27,7 +27,7 @@ An analogy: a **parcel sorting machine**. Each parcel is *letter*, *box* or *tub
 | "No value" | `None`, which any variable may hold | `Option<T>`: `Some(value)` or `None`, in the type |
 | "One of several kinds" | subclasses, `Enum`, tagged tuples | `enum` with data in variants |
 | Branch on the kind | `if/elif`, `match` (3.10+), not checked for completeness | `match`, checked for completeness |
-| Success or failure | exceptions | `Result<T, E>` (lesson 11): also an enum |
+| Success or failure | exceptions | `Result<T, E>` ([lesson 11](11_error_handling.md)): also an enum |
 
 ## 1. Enums with data
 
@@ -62,7 +62,7 @@ fn describe(msg: &Message) -> String {
   Color(255, 128, 0) -> colour #ff8000
 ```
 
-**What just happened:** all four values have the *same type*, `Message`, so they fit in one array and one function parameter. Each `match` arm has a **pattern** on the left of `=>` and an expression on the right. A pattern both *tests* the variant and *binds* its data to new names: in `Message::Move { x, y }` the names `x` and `y` now hold the two numbers (as references, because we matched on `&Message`). `{r:02x}` formats a number as two-digit lowercase hexadecimal. The whole `match` is an expression, so the chosen arm's value is the function's result — as with `if` in lesson 05.
+**What just happened:** all four values have the *same type*, `Message`, so they fit in one array and one function parameter. Each `match` arm has a **pattern** on the left of `=>` and an expression on the right. A pattern both *tests* the variant and *binds* its data to new names: in `Message::Move { x, y }` the names `x` and `y` now hold the two numbers (as references, because we matched on `&Message`). `{r:02x}` formats a number as two-digit lowercase hexadecimal. The whole `match` is an expression, so the chosen arm's value is the function's result — as with `if` in [lesson 05](05_control_flow.md).
 
 An enum value is as large as its biggest variant plus a small tag saying which variant it is:
 
@@ -326,7 +326,7 @@ match first_or_none(&[]) {
 | a class hierarchy plus `isinstance` | one `enum` plus `match` |
 | `match` statement, not exhaustive | `match` expression, **must be exhaustive** |
 | `while (item := stack.pop()) is not None` | `while let Some(item) = stack.pop()` |
-| `raise` / `except` | `Result<T, E>` with `Ok`/`Err` (lesson 11) |
+| `raise` / `except` | `Result<T, E>` with `Ok`/`Err` ([lesson 11](11_error_handling.md)) |
 
 The mental-model shift: in Python "might be missing" and "which kind is it" are **runtime conventions** you must remember. In Rust they are **types**, and the compiler makes you handle each case before the program runs.
 
@@ -347,7 +347,7 @@ flowchart TD
 
 ## Common mistakes
 
-- **Reaching for `unwrap()` on every `Option`.** It panics on `None` (lesson 11 covers when that is OK). Prefer `match`, `if let`, `unwrap_or` or `?`.
+- **Reaching for `unwrap()` on every `Option`.** It panics on `None` ([lesson 11](11_error_handling.md) covers when that is OK). Prefer `match`, `if let`, `unwrap_or` or `?`.
 - **A catch-all `_` arm everywhere.** It silences the exhaustiveness check, so a newly added variant goes unhandled. List the variants explicitly when the code should change with them.
 - **Wrong arm order.** The first matching arm wins: a broad pattern above a specific one makes the specific one unreachable (the compiler warns).
 - **Forgetting that a guard doesn't count for exhaustiveness.** `x if x > 0` and `x if x <= 0` still need a final `_` for the compiler.

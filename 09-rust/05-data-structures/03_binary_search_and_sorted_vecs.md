@@ -27,7 +27,7 @@ An everyday picture: guessing a number between 1 and 100 when a friend only answ
 | `bisect.bisect_right(a, x)` | `a.partition_point(\|&y\| y <= x)` | first index with `a[i] > x` |
 | `x in a` (sorted `a`, fast) | `a.binary_search(&x).is_ok()` | found or not |
 | `bisect.insort(a, x)` | `a.insert(pos, x)` with `pos` from the above | O(n) |
-| `sortedcontainers` | `BTreeSet` / `BTreeMap` (lesson 06) | O(log n) insert |
+| `sortedcontainers` | `BTreeSet` / `BTreeMap` ([lesson 06](06_btreemap_and_btreeset_sorted_containers.md)) | O(log n) insert |
 
 ## 1. `binary_search`: found, or where it belongs
 
@@ -162,9 +162,9 @@ for x in [25, 5, 50, 20] {
   binary_search(&99).unwrap_or_else(|p| p) = 8 (the insertion point)
 ```
 
-**What just happened:** each new value found its slot in O(log n), and `insert` then shifted the tail one place right, which is O(n) (lesson 02). The new `20` went to index 2, in front of the existing `20`, because the predicate was `y < x`; with `y <= x` it would have gone behind it. The last line shows `unwrap_or_else(|p| p)` collapsing `Ok`/`Err` into one index (the `Err` for 99 is 8, the length).
+**What just happened:** each new value found its slot in O(log n), and `insert` then shifted the tail one place right, which is O(n) ([lesson 02](02_vec_and_slices_internals.md)). The new `20` went to index 2, in front of the existing `20`, because the predicate was `y < x`; with `y <= x` it would have gone behind it. The last line shows `unwrap_or_else(|p| p)` collapsing `Ok`/`Err` into one index (the `Err` for 99 is 8, the length).
 
-So a sorted `Vec` has **O(log n) search and O(n) insert**. That is excellent for data that is built once and queried many times, and fine up to a few tens of thousands of items with mixed inserts. When you need many inserts *and* order queries, move to `BTreeSet`/`BTreeMap` (lesson 06), the Rust answer to Python's `sortedcontainers`.
+So a sorted `Vec` has **O(log n) search and O(n) insert**. That is excellent for data that is built once and queried many times, and fine up to a few tens of thousands of items with mixed inserts. When you need many inserts *and* order queries, move to `BTreeSet`/`BTreeMap` ([lesson 06](06_btreemap_and_btreeset_sorted_containers.md)), the Rust answer to Python's `sortedcontainers`.
 
 ## 4. Records and floats: `_by_key` and `_by`
 
@@ -425,7 +425,7 @@ impl Solution {
     }
 }
 ```
-That is exactly the lower bound: it is the index of `target` if present, otherwise the insertion point. The `as i32` is the boundary cast from lesson 01.
+That is exactly the lower bound: it is the index of `target` if present, otherwise the insertion point. The `as i32` is the boundary cast from [lesson 01](01_complexity_and_dsa_in_rust.md).
 </details>
 
 ### Exercise 3 — First and Last Position (medium)

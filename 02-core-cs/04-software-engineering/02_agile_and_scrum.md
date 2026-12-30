@@ -15,7 +15,7 @@
 
 ## Big picture
 
-Lesson 01 ended with the idea that a short feedback loop makes mistakes cheap. **Scrum** is the most widely used way to organise such a loop. Its own authors call it "a lightweight framework": it tells you **who** does what, **when** the team meets and **what** to keep visible, and leaves the engineering practices to you.
+[Lesson 01](01_sdlc_models.md) ended with the idea that a short feedback loop makes mistakes cheap. **Scrum** is the most widely used way to organise such a loop. Its own authors call it "a lightweight framework": it tells you **who** does what, **when** the team meets and **what** to keep visible, and leaves the engineering practices to you.
 
 An analogy: a kitchen working in service shifts. Every evening has a **fixed length**. Before the shift the team decides what to cook (planning); during it the cooks check briefly with each other (the daily meeting); at the end they taste what went out (review) and discuss how to run tomorrow better (retrospective). The shift is the **sprint**; the order tickets on the wall are the **backlog**; "a dish is finished when it is plated, hot and checked" is the **definition of done**.
 
@@ -23,14 +23,14 @@ An analogy: a kitchen working in service shifts. Every evening has a **fixed len
 |---|---|---|
 | What it is | A set of values and principles | A concrete set of roles, events and artifacts |
 | Prescribes practices? | No | Some (sprints, daily meeting, backlog), not engineering practices |
-| Example of an alternative | Kanban (lesson 03), XP | Kanban, Scrumban |
+| Example of an alternative | Kanban ([lesson 03](03_kanban_and_lean.md)), XP | Kanban, Scrumban |
 | Interview trap | "Agile" is not a process | "Scrum" is not the same as "agile" |
 
 *All Scrum Guide quotations below come from the Scrum Guide, November 2020 edition (by Ken Schwaber and Jeff Sutherland), at [scrumguides.org](https://scrumguides.org/scrum-guide.html). The guide is short and free: read the original before an interview.*
 
 ## 1. The Agile Manifesto and its principles
 
-The manifesto (2001) has four value pairs, each of the form "X over Y". Lesson 01 listed them; here is what each changes in daily work.
+The manifesto (2001) has four value pairs, each of the form "X over Y". [Lesson 01](01_sdlc_models.md) listed them; here is what each changes in daily work.
 
 | Value | Practical consequence |
 |---|---|
@@ -64,7 +64,7 @@ Note the usual interview confusion: the Scrum Master is a **servant-leader for t
 The **Sprint** is the container for all other events. The guide says sprints "are fixed length events of one month or less to create consistency". A new sprint starts immediately after the previous one ends. During a sprint: no changes are made that would endanger the **Sprint Goal**; quality does not decrease; the Product Backlog is refined as needed; and "scope may be clarified and renegotiated with the Product Owner as more is learned".
 
 ```mermaid
-flowchart LR
+flowchart TD
     PB["Product Backlog<br/>ordered by the Product Owner"] --> SP["Sprint Planning"]
     SP --> SB["Sprint Backlog<br/>and Sprint Goal"]
     SB --> W["Developers work<br/>Daily Scrum each day"]
@@ -125,7 +125,7 @@ A typical Definition of Done for a software team:
 - Deployed to a staging environment and checked there.
 - User-facing documentation or release notes updated.
 
-**Definition of Done versus acceptance criteria.** The **Definition of Done** is the same for **every** item (the quality bar for the team). **Acceptance criteria** belong to **one** item and describe what makes it correct for the user ("given a registered email, a reset link arrives within a minute"). An item needs both: it does the right thing, and it is built to the right standard (lesson 04 covers acceptance criteria). If the Definition of Done is missing, "done" means different things to different people and the final weeks fill with hidden work.
+**Definition of Done versus acceptance criteria.** The **Definition of Done** is the same for **every** item (the quality bar for the team). **Acceptance criteria** belong to **one** item and describe what makes it correct for the user ("given a registered email, a reset link arrives within a minute"). An item needs both: it does the right thing, and it is built to the right standard ([lesson 04](04_requirements_and_estimation.md) covers acceptance criteria). If the Definition of Done is missing, "done" means different things to different people and the final weeks fill with hidden work.
 
 ## 7. Velocity and burndown
 
@@ -272,7 +272,7 @@ A burndown stays nearly flat for the first 6 of 10 days, then falls steeply, end
 
 <details><summary>Solution</summary>
 
-(1) Items were too large or testing waited until the end, so many items became Done together near the end (batching). Change: split items so they finish one at a time; test within the sprint. (2) Work started in parallel on many items (too much work in progress), and items finished only when all were nearly ready. Change: limit work in progress and finish items before starting new ones (lesson 03). Another: stand-ups did not surface a blocker that resolved on day 6. Look at the item-level board, not only the chart.
+(1) Items were too large or testing waited until the end, so many items became Done together near the end (batching). Change: split items so they finish one at a time; test within the sprint. (2) Work started in parallel on many items (too much work in progress), and items finished only when all were nearly ready. Change: limit work in progress and finish items before starting new ones ([lesson 03](03_kanban_and_lean.md)). Another: stand-ups did not surface a blocker that resolved on day 6. Look at the item-level board, not only the chart.
 </details>
 
 ### Exercise 5 — Product Owner unavailable (hard)

@@ -15,7 +15,7 @@
 
 ## Big picture
 
-IP (lesson 02) delivers a packet to a **machine**, on a best-effort basis: it can lose, duplicate or reorder packets, and it does not say which program should receive the data. The **transport layer** fixes the first gap for everyone and the second for those who need it.
+IP ([lesson 02](02_ip_addressing_and_routing.md)) delivers a packet to a **machine**, on a best-effort basis: it can lose, duplicate or reorder packets, and it does not say which program should receive the data. The **transport layer** fixes the first gap for everyone and the second for those who need it.
 
 An analogy: IP is a postal service that delivers envelopes to a building, may lose some, and deliver others out of order. **UDP** adds an apartment number (the port) and nothing else: you drop a postcard and hope. **TCP** adds the apartment number **and** a careful clerk: numbered pages, receipts for each, resending missing pages, and slowing down if the postal service looks overloaded. You pay for the clerk with set-up time and some delay.
 
@@ -32,7 +32,7 @@ An analogy: IP is a postal service that delivers envelopes to a building, may lo
 
 An IP address names a machine; a **port** names a **program** on it. A port is a 16-bit number (0 to 65535). The IANA registry splits them into **well-known ports** (0 to 1023, for standard services: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS), **registered ports** (1024 to 49151) and **dynamic or ephemeral ports** (49152 to 65535; operating systems often use their own range, Linux by default 32768 to 60999). A server listens on a fixed port; a client is assigned an ephemeral source port for each connection.
 
-A connection (and a TCP socket) is identified by the **four-tuple**: source IP, source port, destination IP, destination port (plus the protocol). That is why one web server on port 443 can serve thousands of clients at once: each connection has a different source address or port, so the tuples differ. It is also why a NAT (lesson 02) must rewrite ports.
+A connection (and a TCP socket) is identified by the **four-tuple**: source IP, source port, destination IP, destination port (plus the protocol). That is why one web server on port 443 can serve thousands of clients at once: each connection has a different source address or port, so the tuples differ. It is also why a NAT ([lesson 02](02_ip_addressing_and_routing.md)) must rewrite ports.
 
 ```mermaid
 flowchart LR
@@ -79,7 +79,7 @@ It does **not** give you reliability, ordering, retransmission, congestion contr
 Why would anyone want that?
 
 - **Latency matters more than completeness:** a late audio sample is useless, so retransmitting it is worse than skipping it (voice and video calls, live games).
-- **Tiny request and response:** a DNS query (lesson 04) fits in one datagram each way; a TCP handshake would triple the cost.
+- **Tiny request and response:** a DNS query ([lesson 04](04_dns.md)) fits in one datagram each way; a TCP handshake would triple the cost.
 - **You want your own rules:** QUIC (RFC 9000) builds reliable, congestion-controlled, encrypted streams **on top of UDP**, so it can evolve without waiting for operating systems to change TCP.
 
 Because UDP has no congestion control, a careless application can flood a network; well-behaved UDP applications implement their own rate control.
@@ -103,7 +103,7 @@ sequenceDiagram
     Note over C,S: ESTABLISHED, data can flow
 ```
 
-*Reading the diagram:* the **SYN** flag means "synchronise sequence numbers": the client says "my first byte will be number x". The server answers with its own SYN (its starting number y) and an **ACK** acknowledging x+1 (the next byte it expects from the client; the SYN itself uses one sequence number). The client's final ACK acknowledges y+1. After one round trip the client may already send data (it can include data with the third segment); the server can send once it has received the final ACK. So a new connection costs **one RTT** before the first request byte reaches the server, which is why connection reuse matters (lesson 01's round-trip arithmetic).
+*Reading the diagram:* the **SYN** flag means "synchronise sequence numbers": the client says "my first byte will be number x". The server answers with its own SYN (its starting number y) and an **ACK** acknowledging x+1 (the next byte it expects from the client; the SYN itself uses one sequence number). The client's final ACK acknowledges y+1. After one round trip the client may already send data (it can include data with the third segment); the server can send once it has received the final ACK. So a new connection costs **one RTT** before the first request byte reaches the server, which is why connection reuse matters ([lesson 01](01_networking_fundamentals.md)'s round-trip arithmetic).
 
 Things worth knowing:
 
@@ -122,7 +122,7 @@ TCP presents a **reliable, ordered byte stream** on top of unreliable IP. The me
 3. The sender keeps a copy of unacknowledged data and a **retransmission timer** (the RTO, computed from measured round-trip times; the lab implements the RFC 6298 estimator). If the ACK does not arrive in time, it resends.
 4. The receiver reorders segments by sequence number, discards duplicates, and delivers bytes to the application **in order**.
 
-Waiting for each ACK before sending the next segment would waste the link (the bandwidth-delay product of lesson 01), so the sender keeps a **window** of several segments in flight at once (a **sliding window**).
+Waiting for each ACK before sending the next segment would waste the link (the bandwidth-delay product of [lesson 01](01_networking_fundamentals.md)), so the sender keeps a **window** of several segments in flight at once (a **sliding window**).
 
 **Fast retransmit.** Waiting for the timer is slow. When a segment is lost but later ones arrive, the receiver keeps repeating the same ACK ("still need byte 3000"). Three **duplicate ACKs** in a row are taken as a strong hint that one segment was lost (and not only reordered), and the sender resends it **immediately**, without waiting for the timeout (RFC 5681).
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
 ## 5. Flow control: protect the receiver
 
-A fast sender can overrun a slow receiver, whose buffer is finite. TCP's answer is the **receive window** (`rwnd`): in every ACK the receiver advertises how much free buffer space it has, and the sender must never have more than that unacknowledged. If the application stops reading, the window shrinks towards 0 and the sender pauses (a **zero window**); when space frees up, the receiver announces it again. The 16-bit window field is scaled by the window-scale option, so windows of megabytes are possible on fast, long paths (the bandwidth-delay product from lesson 01 says how large they must be).
+A fast sender can overrun a slow receiver, whose buffer is finite. TCP's answer is the **receive window** (`rwnd`): in every ACK the receiver advertises how much free buffer space it has, and the sender must never have more than that unacknowledged. If the application stops reading, the window shrinks towards 0 and the sender pauses (a **zero window**); when space frees up, the receiver announces it again. The 16-bit window field is scaled by the window-scale option, so windows of megabytes are possible on fast, long paths (the bandwidth-delay product from [lesson 01](01_networking_fundamentals.md) says how large they must be).
 
 **Flow control** is about the receiver. **Congestion control** (next) is about the network in between. The sender obeys both:
 
@@ -227,7 +227,7 @@ stateDiagram-v2
 
 ## 8. Head-of-line blocking
 
-TCP delivers one **ordered** byte stream. If one segment is lost, everything after it must wait in the receiver's buffer until the missing one is retransmitted, even though it has arrived. This is **head-of-line (HOL) blocking** at the transport layer. For a single request and response that is fine; it hurts when several independent things share one connection. HTTP/2 (lesson 05) multiplexes many requests ("streams") over a single TCP connection, so a single lost packet stalls **all** the streams, even though the data in the other streams was intact.
+TCP delivers one **ordered** byte stream. If one segment is lost, everything after it must wait in the receiver's buffer until the missing one is retransmitted, even though it has arrived. This is **head-of-line (HOL) blocking** at the transport layer. For a single request and response that is fine; it hurts when several independent things share one connection. HTTP/2 ([lesson 05](05_http.md)) multiplexes many requests ("streams") over a single TCP connection, so a single lost packet stalls **all** the streams, even though the data in the other streams was intact.
 
 ```mermaid
 flowchart LR

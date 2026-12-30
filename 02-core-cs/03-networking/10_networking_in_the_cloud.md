@@ -35,7 +35,7 @@ A **load balancer (LB)** accepts connections on one address and distributes them
 
 ### Layer 4 versus layer 7
 
-The layer numbers refer to the OSI model (lesson 01).
+The layer numbers refer to the OSI model ([lesson 01](01_networking_fundamentals.md)).
 
 | | **Layer 4** (transport) | **Layer 7** (application) |
 |---|---|---|
@@ -57,7 +57,7 @@ flowchart LR
     L7 -->|"host admin.example.com"| D["Admin service"]
 ```
 
-*Reading the diagram:* the layer 4 balancer treats a connection as an opaque pipe and picks one of two identical servers. The layer 7 balancer opens the request and routes by **content**, which is what lets one public address front many different services (microservices, lesson 07).
+*Reading the diagram:* the layer 4 balancer treats a connection as an opaque pipe and picks one of two identical servers. The layer 7 balancer opens the request and routes by **content**, which is what lets one public address front many different services (microservices, [lesson 07](07_apis_rest_grpc_graphql_websockets.md)).
 
 ### Balancing algorithms
 
@@ -69,15 +69,15 @@ flowchart LR
 | **Least response time / power of two choices** | pick two at random, send to the less loaded | large pools, avoids herd effects | slightly more state |
 | **IP or key hash** | the same client or key always goes to the same backend | caches and stickiness | uneven load, remapping when the pool changes (**consistent hashing** reduces that) |
 
-**Sticky sessions** (**session affinity**) send one user to the same backend using a cookie or an IP hash. They are a workaround for servers that keep user state in memory (lesson 05, section 5); the better design stores sessions in a shared store, so any backend can answer.
+**Sticky sessions** (**session affinity**) send one user to the same backend using a cookie or an IP hash. They are a workaround for servers that keep user state in memory ([lesson 05](05_http.md), section 5); the better design stores sessions in a shared store, so any backend can answer.
 
 Other features to know:
 
-- **TLS termination.** The LB holds the certificate, decrypts, and forwards plain HTTP to backends (cheap, allows layer 7 routing) or **re-encrypts** to them (needed when the internal network is not trusted, lesson 06 exercise 6). **TLS passthrough** keeps end-to-end encryption but allows only layer 4 routing.
+- **TLS termination.** The LB holds the certificate, decrypts, and forwards plain HTTP to backends (cheap, allows layer 7 routing) or **re-encrypts** to them (needed when the internal network is not trusted, [lesson 06](06_tls_and_https.md) exercise 6). **TLS passthrough** keeps end-to-end encryption but allows only layer 4 routing.
 - **Connection draining** (deregistration delay): before removing a backend for a deploy, stop sending **new** requests but let in-flight requests (and WebSockets, lesson 07) finish within a time limit.
 - **Preserving the client IP.** A layer 7 LB opens a new connection to the backend, so the backend sees the LB's address; the original client IP arrives in `X-Forwarded-For` or `Forwarded`, or via the **PROXY protocol** on layer 4 (lesson 05, section 4).
 - **Idle timeouts.** LBs close idle connections (often 60 seconds); long-lived connections need keep-alives or a longer timeout.
-- **High availability of the LB itself.** Managed LBs are themselves distributed across zones and have multiple addresses; the DNS name points at all of them (lesson 04). **Global** load balancing across regions uses DNS steering or anycast.
+- **High availability of the LB itself.** Managed LBs are themselves distributed across zones and have multiple addresses; the DNS name points at all of them ([lesson 04](04_dns.md)). **Global** load balancing across regions uses DNS steering or anycast.
 
 **What just happened:** a load balancer turns many machines into one logical service. Layer 4 is the fast, simple, protocol-agnostic choice; layer 7 is the flexible choice for HTTP traffic. Health checks and draining are what make failures and deployments invisible to users.
 
@@ -89,11 +89,11 @@ What a reverse proxy usually does:
 
 - **Routing** by host and path, plus load balancing across the backends.
 - **TLS termination** and HTTP version translation (HTTP/2 or 3 to clients, HTTP/1.1 to backends).
-- **Caching** and **compression** of responses (lesson 05, section 6).
+- **Caching** and **compression** of responses ([lesson 05](05_http.md), section 6).
 - **Protection**: rate limiting, request size limits, hiding the internal topology, a **WAF** (web application firewall) that blocks common attacks.
 - **Header management**: adds `X-Forwarded-For`, a request ID for tracing, strips internal headers.
 
-An **API gateway** is a reverse proxy specialised for APIs (lesson 07): it adds **authentication and authorisation** (API keys, OAuth tokens), per-client **quotas and rate limits**, **request and response transformation**, versioning, usage analytics, and sometimes aggregates several backend calls into one response (the "backend for frontend" pattern). Managed examples: Amazon API Gateway, Azure API Management, Google's API Gateway, or open-source Kong and Envoy-based gateways.
+An **API gateway** is a reverse proxy specialised for APIs ([lesson 07](07_apis_rest_grpc_graphql_websockets.md)): it adds **authentication and authorisation** (API keys, OAuth tokens), per-client **quotas and rate limits**, **request and response transformation**, versioning, usage analytics, and sometimes aggregates several backend calls into one response (the "backend for frontend" pattern). Managed examples: Amazon API Gateway, Azure API Management, Google's API Gateway, or open-source Kong and Envoy-based gateways.
 
 The trade-off is that every proxy is **one more hop** (a little latency), **one more component to scale and keep available**, and a place where headers, timeouts and body-size limits can break requests in confusing ways: a request that works against the application directly but fails through the proxy usually points at proxy limits or header rewriting.
 
@@ -101,7 +101,7 @@ The trade-off is that every proxy is **one more hop** (a little latency), **one 
 
 A **CDN** is a worldwide fleet of caching reverse proxies (**edge** locations, also called points of presence) that sit between users and your **origin**. Examples: Amazon CloudFront, Google Cloud CDN, Azure Front Door and CDN, Akamai, Fastly. (Cloudflare is another large one.)
 
-How it works (building on lesson 04 and lesson 09):
+How it works (building on [lesson 04](04_dns.md) and [lesson 09](09_what_happens_when_you_type_a_url.md)):
 
 1. Your domain's DNS (usually a `CNAME`) points at the CDN, which returns the address of a **nearby edge**, chosen by geo-aware DNS or by **anycast** routing, in which many locations announce the same IP address and the network delivers each packet to the closest.
 2. The user's TCP and TLS handshakes run against the **nearby** edge: short round trips (lesson 09, section 10).
@@ -129,7 +129,7 @@ Benefits: **latency** (a short path), **offload** (the origin serves a small fra
 
 ## 4. VPCs, subnets and routing
 
-A **VPC** (virtual private cloud; Azure calls it a virtual network, VNet) is your **private, isolated network** inside a cloud region. You choose its IP range in **CIDR** notation (lesson 02), typically from the private ranges of RFC 1918, such as `10.0.0.0/16` (65,536 addresses), and split it into **subnets**.
+A **VPC** (virtual private cloud; Azure calls it a virtual network, VNet) is your **private, isolated network** inside a cloud region. You choose its IP range in **CIDR** notation ([lesson 02](02_ip_addressing_and_routing.md)), typically from the private ranges of RFC 1918, such as `10.0.0.0/16` (65,536 addresses), and split it into **subnets**.
 
 - A **subnet** is a smaller range (for example `10.0.1.0/24`, 256 addresses) located in **one availability zone (AZ)**: one data centre or group of them within the region. To survive an AZ failure, spread resources over subnets in at least two AZs. Providers reserve a few addresses per subnet (AWS and Azure reserve five), so a `/24` leaves 251 usable.
 - A **route table** says where traffic for each destination goes. `10.0.0.0/16 -> local` means "inside the VPC, deliver directly". `0.0.0.0/0 -> internet gateway` is a **default route** to the internet. Longest-prefix match, as in lesson 02, picks the winning route.
@@ -166,7 +166,7 @@ Cloud firewalls decide **who may connect to what**. Two layers are typical (AWS 
 | | **Security group** | **Network ACL** |
 |---|---|---|
 | Attached to | an instance or network interface (a load balancer, a database) | a subnet |
-| Statefulness | **stateful**: if an inbound request is allowed, the reply is automatically allowed | **stateless**: you must allow both directions, including the ephemeral ports (lesson 03) of replies |
+| Statefulness | **stateful**: if an inbound request is allowed, the reply is automatically allowed | **stateless**: you must allow both directions, including the ephemeral ports ([lesson 03](03_tcp_and_udp.md)) of replies |
 | Rules | **allow** rules only; everything not allowed is denied | allow **and** deny rules, evaluated in order |
 | Typical use | the main, per-application control | a coarse subnet-wide safety net, blocking an abusive range |
 
@@ -180,7 +180,7 @@ Cloud firewalls decide **who may connect to what**. Two layers are typical (AWS 
 
 Now the database can be reached only from application servers, and the application servers only through the load balancer, even if the servers' IP addresses change. The principle is **least privilege**, and it limits the **blast radius** if one component is compromised (an attacker on a web server cannot reach the database from the internet, and cannot reach any other port of it).
 
-Common mistakes with firewalls: opening a port to `0.0.0.0/0` "temporarily" (SSH on 22, a database on 5432, an admin console), forgetting the **egress** side (outbound rules), and debugging a **timeout** (a dropped packet: the firewall) as though it were a **refused** connection (nothing is listening, lesson 09, section 11). Higher layers add a **WAF** (HTTP-level rules against SQL injection and bots), **DDoS protection**, and **network firewalls** that inspect traffic between VPCs and the internet. Remember also that a firewall is only one layer: **identity-based access** (IAM roles, tokens) and **encryption** (TLS everywhere) are the others, and the modern **zero-trust** approach assumes that being inside the network proves nothing (lesson 06, section 6).
+Common mistakes with firewalls: opening a port to `0.0.0.0/0` "temporarily" (SSH on 22, a database on 5432, an admin console), forgetting the **egress** side (outbound rules), and debugging a **timeout** (a dropped packet: the firewall) as though it were a **refused** connection (nothing is listening, [lesson 09](09_what_happens_when_you_type_a_url.md), section 11). Higher layers add a **WAF** (HTTP-level rules against SQL injection and bots), **DDoS protection**, and **network firewalls** that inspect traffic between VPCs and the internet. Remember also that a firewall is only one layer: **identity-based access** (IAM roles, tokens) and **encryption** (TLS everywhere) are the others, and the modern **zero-trust** approach assumes that being inside the network proves nothing ([lesson 06](06_tls_and_https.md), section 6).
 
 ## 6. Service meshes
 
@@ -201,7 +201,7 @@ flowchart LR
     CP -.-> SB
 ```
 
-*Reading the diagram:* service A talks to what it thinks is service B, but the call goes through two proxies that encrypt it with **mTLS** (lesson 06, section 6), apply timeouts and retries, and emit metrics. The application code did not change.
+*Reading the diagram:* service A talks to what it thinks is service B, but the call goes through two proxies that encrypt it with **mTLS** ([lesson 06](06_tls_and_https.md), section 6), apply timeouts and retries, and emit metrics. The application code did not change.
 
 A mesh provides: automatic **mTLS** with short-lived certificates and **service identity**; **traffic management** (retries, timeouts, circuit breaking, canary releases by percentage of traffic); **policy** (which service may call which); and uniform **observability** (request rate, errors and latency per service pair, and distributed traces).
 
@@ -232,14 +232,14 @@ Consequences for cloud design:
 - **Move data to the user** with CDNs and regional replicas, or move compute to the data: sending a 1 TB dataset over a 1 Gbit/s link takes over two hours; processing it where it lives is cheaper.
 - **Egress costs money.** Traffic between zones, between regions and out to the internet is typically billed per gigabyte (as of November 2026 pricing differs by provider and region; check the price list), while traffic inside a zone is often free. Chatty cross-zone designs can cost more than the servers.
 - **Tail latency.** A request that fans out to 100 backends is as slow as its slowest one, so the 99th percentile of each part matters (this is a core idea of the system design track, see [observability](../../10-system-design/01-fundamentals/13_observability.md)).
-- **Bandwidth is not latency** (lesson 01): a bigger link does not shorten a round trip.
+- **Bandwidth is not latency** ([lesson 01](01_networking_fundamentals.md)): a bigger link does not shorten a round trip.
 
 ## Visualize it
 
-One request's journey from a user to a database, annotated with the components of this lesson and the round trips of lesson 09:
+One request's journey from a user to a database, annotated with the components of this lesson and the round trips of [lesson 09](09_what_happens_when_you_type_a_url.md):
 
 ```mermaid
-flowchart LR
+flowchart TD
     U["User"] -->|"DNS returns the nearest edge"| E["CDN edge<br/>TLS, HTTP/3, cache"]
     E -->|"miss, reused connection"| G["Public layer 7 LB<br/>routes by path, TLS termination"]
     G --> W["API gateway<br/>auth, rate limit"]

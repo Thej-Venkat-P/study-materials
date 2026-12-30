@@ -496,7 +496,7 @@ pub fn range(values: &[f64]) -> Option<f64> {
     Some(max - min)
 }
 ```
-`values.first()?` returns `None` from the function for an empty slice (lesson 11's `?` works on `Option`). Dividing by zero would give `NaN`, which is why `mean` checks first.
+`values.first()?` returns `None` from the function for an empty slice ([lesson 11](11_error_handling.md)'s `?` works on `Option`). Dividing by zero would give `NaN`, which is why `mean` checks first.
 </details>
 
 ### Exercise 4 — encapsulation (medium)
@@ -536,7 +536,7 @@ pub fn summary(values: &[f64]) -> String {
     format!("mean={mean} range={range}")
 }
 ```
-`super::stats` climbs to the parent module, where `stats` is declared. `let … else` (lesson 09) handles the empty case, and `{}` prints `3.0` as `3`, so `[1, 2, 3, 6]` gives `"mean=3 range=5"`.
+`super::stats` climbs to the parent module, where `stats` is declared. `let … else` ([lesson 09](09_enums_and_pattern_matching.md)) handles the empty case, and `{}` prints `3.0` as `3`, so `[1, 2, 3, 6]` gives `"mean=3 range=5"`.
 </details>
 
 ## Recap

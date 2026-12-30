@@ -122,7 +122,7 @@ let s = v.swap_remove(0); // O(1): the LAST item fills the hole
 | `truncate(n)`, `clear()` | O(1) for plain items (O(len) if items need dropping) | kept | cut the end |
 | `extend`, `append` | O(added) | kept | add many items |
 
-**What just happened:** `insert` and `remove` move every item after the position, the O(n) of the table in lesson 01. `swap_remove` avoids the shift by moving the last item into the hole: from `[1, 2, 3, 4, 5]` removing index 0 gave `[5, 2, 3, 4]`. It is the right call for "remove this element from an unordered bag" and a classic trick in DSA (for example, a randomized set that needs O(1) removal). If you need to add or remove at the *front* often, use a `VecDeque` (lesson 07), as the measurement in lesson 01 showed.
+**What just happened:** `insert` and `remove` move every item after the position, the O(n) of the table in [lesson 01](01_complexity_and_dsa_in_rust.md). `swap_remove` avoids the shift by moving the last item into the hole: from `[1, 2, 3, 4, 5]` removing index 0 gave `[5, 2, 3, 4]`. It is the right call for "remove this element from an unordered bag" and a classic trick in DSA (for example, a randomized set that needs O(1) removal). If you need to add or remove at the *front* often, use a `VecDeque` ([lesson 07](07_stacks_queues_and_deques.md)), as the measurement in lesson 01 showed.
 
 ## 4. Slices: windows, not copies
 
@@ -293,7 +293,7 @@ while i < j {
   same with an O(1) slide update    = 17
 ```
 
-**What just happened:** in a sorted array, if `sorted[i] + sorted[j]` is too small only moving `i` right can help (the smaller end is as large as it can be with this `j`), and if too large only moving `j` left can. So each step discards one candidate and the loop is O(n) instead of the O(n²) of trying every pair. It stops at `(2, 3)`: `4 + 6 = 10`. The `j -= 1` cannot underflow here because the loop condition `i < j` keeps `j ≥ 1` (lesson 01, section 6).
+**What just happened:** in a sorted array, if `sorted[i] + sorted[j]` is too small only moving `i` right can help (the smaller end is as large as it can be with this `j`), and if too large only moving `j` left can. So each step discards one candidate and the loop is O(n) instead of the O(n²) of trying every pair. It stops at `(2, 3)`: `4 + 6 = 10`. The `j -= 1` cannot underflow here because the loop condition `i < j` keeps `j ≥ 1` ([lesson 01](01_complexity_and_dsa_in_rust.md), section 6).
 
 The **sliding window** keeps a running value for a fixed-size window: add the item that enters (`temps[i]`), subtract the item that leaves (`temps[i - k]`). The windows of three sum to 8, 6, 10, 15, 16 and 17, so the best is 17 (`9 + 2 + 6`), the same answer as the slower version that sums every `windows(k)` slice from scratch (O(n·k)); the slide is O(n).
 
@@ -480,7 +480,7 @@ impl Solution {
     }
 }
 ```
-`write` is the next free slot and `nums[write - 1]` is the last value kept; a new value is copied there only when it differs. The cast `write as i32` happens at the boundary, as in lesson 01.
+`write` is the next free slot and `nums[write - 1]` is the last value kept; a new value is copied there only when it differs. The cast `write as i32` happens at the boundary, as in [lesson 01](01_complexity_and_dsa_in_rust.md).
 </details>
 
 ### Exercise 4 — Two Sum II, sorted input (medium)

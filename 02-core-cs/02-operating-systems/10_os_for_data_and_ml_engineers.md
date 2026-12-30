@@ -24,7 +24,7 @@ You, as a data or ML engineer, meet the OS in four practical places:
 | Running many things | "Too many open files", "Resource temporarily unavailable" | 6 |
 | Training | "Why does `torch.cuda.is_available()` say False?" | 7 |
 
-Where it builds on earlier lessons: namespaces and cgroups are processes (lesson 02) with limits; memory limits trigger the OOM killer (lesson 08); volumes and overlay file systems are file systems (lesson 09).
+Where it builds on earlier lessons: namespaces and cgroups are processes ([lesson 02](02_processes.md)) with limits; memory limits trigger the OOM killer ([lesson 08](08_virtual_memory.md)); volumes and overlay file systems are file systems ([lesson 09](09_storage_file_systems_and_io.md)).
 
 ## 1. Virtual machines versus containers
 
@@ -143,7 +143,7 @@ A classic trap for ML code: inside a container limited to 2 CPUs on a 64-core ho
 | **Volume / bind mount** | storage outside the container's writable layer, to keep data or share it with the host |
 | **Dockerfile** | the recipe that builds an image, one layer per instruction |
 
-Layers are stacked with an **overlay file system** (`overlayfs`): the container sees the union of all read-only layers with its writable layer on top (copy-on-write at file level, the same idea as lesson 07). Anything the container writes into its own layer **disappears when the container is removed**, which is why data goes in volumes.
+Layers are stacked with an **overlay file system** (`overlayfs`): the container sees the union of all read-only layers with its writable layer on top (copy-on-write at file level, the same idea as [lesson 07](07_memory_management.md)). Anything the container writes into its own layer **disappears when the container is removed**, which is why data goes in volumes.
 
 A small Dockerfile for a Python job (a block of text, not run here):
 
@@ -211,9 +211,9 @@ MiB Mem :  31264.2 total,   9340.2 free,  11270.1 used,  12323.5 buff/cache
 MiB Swap:   8192.0 total,   8192.0 free,      0.0 used.  19994.1 avail Mem
 ```
 
-**What just happened:** the **load average** (0.02, 0.12, 0.21 over 1, 5 and 15 minutes) is the average number of tasks that were running or waiting to run (and, on Linux, tasks stuck in uninterruptible disk wait); compare it with the **number of CPUs (12)**: a load of 12 would mean all cores busy, a sustained load of 30 would mean a queue. The CPU line splits time into `us` (user code), `sy` (kernel), `ni` (low priority), `id` (idle), `wa` (**waiting for I/O**), `hi`/`si` (interrupts), `st` (stolen by the hypervisor: a VM neighbour is using your CPU). Here: 96.9% idle. In the `Mem` line, `buff/cache` is the page cache (lesson 09) and `avail Mem` is what programs could still get: 19,994 MiB.
+**What just happened:** the **load average** (0.02, 0.12, 0.21 over 1, 5 and 15 minutes) is the average number of tasks that were running or waiting to run (and, on Linux, tasks stuck in uninterruptible disk wait); compare it with the **number of CPUs (12)**: a load of 12 would mean all cores busy, a sustained load of 30 would mean a queue. The CPU line splits time into `us` (user code), `sy` (kernel), `ni` (low priority), `id` (idle), `wa` (**waiting for I/O**), `hi`/`si` (interrupts), `st` (stolen by the hypervisor: a VM neighbour is using your CPU). Here: 96.9% idle. In the `Mem` line, `buff/cache` is the page cache ([lesson 09](09_storage_file_systems_and_io.md)) and `avail Mem` is what programs could still get: 19,994 MiB.
 
-**Process states** in `STAT`/`S`: `R` running or runnable, `S` sleeping (interruptible), **`D` uninterruptible sleep** (waiting for disk or a network file system; cannot be killed, and many `D` tasks mean an I/O problem), `Z` zombie (lesson 02), `T` stopped. A snapshot of this machine: 291 `S`, 101 `I` (idle kernel threads), 1 `R`.
+**Process states** in `STAT`/`S`: `R` running or runnable, `S` sleeping (interruptible), **`D` uninterruptible sleep** (waiting for disk or a network file system; cannot be killed, and many `D` tasks mean an I/O problem), `Z` zombie ([lesson 02](02_processes.md)), `T` stopped. A snapshot of this machine: 291 `S`, 101 `I` (idle kernel threads), 1 `R`.
 
 ### Memory: VSZ, RSS and `free`
 
@@ -224,7 +224,7 @@ $ ps -eo pid,rss,vsz,stat,comm --sort=-rss | head -3
   <pid>  978452    1106492 Ssl <antivirus daemon>
 ```
 
-**What just happened:** `VSZ` (virtual size, in KiB) for the browser is about **1.4 TiB**, `RSS` (resident set size, the pages actually in RAM) about 1 GiB. Virtual size counts address space that was reserved or mapped but never touched (lesson 08), so it is nearly useless for "how much memory does it use". Use **RSS**, and when many processes share pages (forked workers, shared libraries) the **PSS** (proportional set size, in `/proc/<pid>/smaps_rollup`), which divides shared pages among their users. For the whole machine read `free -h`: `available`, not `free` (lesson 09). Output of `vmstat 1 2` on this machine:
+**What just happened:** `VSZ` (virtual size, in KiB) for the browser is about **1.4 TiB**, `RSS` (resident set size, the pages actually in RAM) about 1 GiB. Virtual size counts address space that was reserved or mapped but never touched ([lesson 08](08_virtual_memory.md)), so it is nearly useless for "how much memory does it use". Use **RSS**, and when many processes share pages (forked workers, shared libraries) the **PSS** (proportional set size, in `/proc/<pid>/smaps_rollup`), which divides shared pages among their users. For the whole machine read `free -h`: `available`, not `free` (lesson 09). Output of `vmstat 1 2` on this machine:
 
 ```text
 procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
@@ -250,7 +250,7 @@ The first line is the average since boot, the second the last second. `r` is run
 
 ## 6. File descriptors and `ulimit`
 
-A **file descriptor** (FD) is a small integer that a process uses to refer to an open file, **socket, pipe or device** (lesson 01). Every process starts with three: 0 (stdin), 1 (stdout), 2 (stderr). Each `open`, `socket` or `pipe` returns the next free number. A look at a process's own table:
+A **file descriptor** (FD) is a small integer that a process uses to refer to an open file, **socket, pipe or device** ([lesson 01](01_what_an_os_does.md)). Every process starts with three: 0 (stdin), 1 (stdout), 2 (stderr). Each `open`, `socket` or `pipe` returns the next free number. A look at a process's own table:
 
 ```text
 $ ls -l /proc/self/fd | awk '{print $9,$10,$11}'     # trimmed; run from a shell
@@ -270,7 +270,7 @@ txt  REG  /usr/bin/bash
 mem  REG  /usr/lib/x86_64-linux-gnu/libc.so.6
 ```
 
-Here `cwd` is the current directory, `txt` the program file, `mem` a memory-mapped file (lesson 09).
+Here `cwd` is the current directory, `txt` the program file, `mem` a memory-mapped file ([lesson 09](09_storage_file_systems_and_io.md)).
 
 Resources are limited: each process has a **soft limit** (the one enforced) and a **hard limit** (the ceiling it may raise the soft one to), shown by `ulimit` or `/proc/<pid>/limits`:
 
@@ -306,7 +306,7 @@ How to handle it:
 | Raise the hard limit (system-wide) | `/etc/security/limits.conf` or systemd defaults (needs root) |
 | Find the leak | `lsof -p <pid> \| wc -l` repeatedly; `ls /proc/<pid>/fd \| wc -l` |
 
-Other `ulimit` values worth knowing: `-u` (max user processes; `fork` fails with "Resource temporarily unavailable" at the limit), `-s` (stack size, which deep recursion can exhaust, lesson 02), `-v` (virtual memory), `-c` (core dump size: 0 disables dumps). In Python: `resource.getrlimit(resource.RLIMIT_NOFILE)`; the experiment above used `resource.setrlimit`.
+Other `ulimit` values worth knowing: `-u` (max user processes; `fork` fails with "Resource temporarily unavailable" at the limit), `-s` (stack size, which deep recursion can exhaust, [lesson 02](02_processes.md)), `-v` (virtual memory), `-c` (core dump size: 0 disables dumps). In Python: `resource.getrlimit(resource.RLIMIT_NOFILE)`; the experiment above used `resource.setrlimit`.
 
 ## 7. GPU and driver basics
 

@@ -28,7 +28,7 @@ Why bother? Without generics you copy-paste `largest_i32`, `largest_f64`, `large
 | Wrong type caught | at compile time | at run time | at compile time |
 | Run-time cost | none | a type check on every operation | none |
 
-Generics are the base of the next lessons: **traits** (lesson 02) say *what a type can do*, and almost every trait bound you will write is a generic bound.
+Generics are the base of the next lessons: **traits** ([lesson 02](02_traits.md)) say *what a type can do*, and almost every trait bound you will write is a generic bound.
 
 ## 1. A generic function
 
@@ -189,7 +189,7 @@ error[E0308]: mismatched types
 
 ## 4. Generic enums
 
-Enums take parameters in exactly the same way — you have been using two since lesson 09:
+Enums take parameters in exactly the same way — you have been using two since [lesson 09](../01-basics/09_enums_and_pattern_matching.md):
 
 ```rust
 enum Option<T> { Some(T), None }
@@ -274,11 +274,11 @@ The trade-offs of monomorphisation:
 | Speed | as fast as hand-written specialised code; calls can be inlined |
 | Binary size | grows with the number of distinct types used ("code bloat") |
 | Compile time | longer, since more code is generated |
-| Flexibility | all types must be known at compile time (for run-time choice see *trait objects*, lesson 02) |
+| Flexibility | all types must be known at compile time (for run-time choice see *trait objects*, [lesson 02](02_traits.md)) |
 
 ## 7. Const generics: generic over a value
 
-Sometimes the thing that varies is not a type but a **number** — typically an array length. Remember that `[i32; 3]` and `[i32; 5]` are different types (lesson 03). A **const generic** parameter lets one function accept both:
+Sometimes the thing that varies is not a type but a **number** — typically an array length. Remember that `[i32; 3]` and `[i32; 5]` are different types ([lesson 03](../01-basics/03_compound_types_and_strings_intro.md)). A **const generic** parameter lets one function accept both:
 
 ```rust
 fn sum_array<const N: usize>(values: [i32; N]) -> i32 {
@@ -346,7 +346,7 @@ fn first<T: Copy>(xs: &[T]) -> T {
 | Cost | every operation looks up the type at run time | none: monomorphised to concrete code |
 | `list[int]` vs `list[str]` | same object at run time (the type argument is erased) | different types with different machine code |
 | Mixed-type list `[1, "a"]` | fine | `Vec<T>` has one `T` — use an enum to mix |
-| Which types fit | any that "quacks" | any that implements the bounds (lesson 02) |
+| Which types fit | any that "quacks" | any that implements the bounds ([lesson 02](02_traits.md)) |
 
 The mental-model shift: in Python, **the call decides** whether a type is acceptable, at the moment it runs. In Rust, **the signature decides**, before the program exists. You trade a little freedom (you must name the abilities you need) for errors found early and speed.
 
@@ -450,7 +450,7 @@ pub fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {
     Some(best)
 }
 ```
-`items.first()` returns `Option<&T>`; `?` returns `None` early for an empty slice (lesson 11), and `*` copies the item out.
+`items.first()` returns `Option<&T>`; `?` returns `None` early for an empty slice ([lesson 11](../01-basics/11_error_handling.md)), and `*` copies the item out.
 </details>
 
 ### Exercise 2 — a generic `Pair` (medium)

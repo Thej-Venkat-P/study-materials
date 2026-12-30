@@ -27,7 +27,7 @@ An analogy: **a factory assembly line with quality gates**. Every part that arri
 | Big-bang changes, big failures | Small changes, small, easy-to-undo failures |
 | Developers throw code over the wall to operations | The team that builds it also runs it ("you build it, you run it") |
 
-This lesson uses ideas from earlier lessons: version control and trunk-based development (lesson 07), automated tests (lesson 08), and the iterative and agile delivery models (lessons 01 and 02).
+This lesson uses ideas from earlier lessons: version control and trunk-based development ([lesson 07](07_git_and_collaboration.md)), automated tests ([lesson 08](08_testing_and_quality.md)), and the iterative and agile delivery models (lessons 01 and 02).
 
 ## 1. CI, continuous delivery and continuous deployment
 
@@ -50,7 +50,7 @@ Three terms, often muddled:
 A **pipeline** is a sequence of automated **stages**, each of which must pass for the next to run. A typical one:
 
 ```mermaid
-flowchart LR
+flowchart TD
     C["Commit or pull request"] --> B["Build"]
     B --> T["Test: unit, then integration"]
     T --> Q["Quality gates: lint, types, security scan"]
@@ -69,9 +69,9 @@ Key ideas:
 
 - **Build once, deploy many.** Build the **artifact** once, then promote the *same* artifact through staging and production. If you rebuild for each environment, you are no longer testing what you ship. An **artifact** is the packaged, versioned output of a build: a Python wheel, a JAR file, a container image, a trained model file. Artifacts are stored in a **registry** (a container registry, a package index, a model registry) and are identified by a version or the commit hash.
 - **The pipeline is code.** It lives in the repository as a configuration file (`.github/workflows/*.yml` for GitHub Actions, `.gitlab-ci.yml`, `Jenkinsfile`), is reviewed like any code, and changes with the code it builds.
-- **Fast and reliable.** A slow or flaky pipeline gets bypassed. Cache dependencies, run independent jobs in parallel, run the quickest tests first (lesson 08's pyramid).
+- **Fast and reliable.** A slow or flaky pipeline gets bypassed. Cache dependencies, run independent jobs in parallel, run the quickest tests first ([lesson 08](08_testing_and_quality.md)'s pyramid).
 - **Fail loudly, fix immediately.** A broken build blocks the team; the person who broke it fixes or reverts it first.
-- **Branch protection** (lesson 07) requires the pipeline to pass before merging.
+- **Branch protection** ([lesson 07](07_git_and_collaboration.md)) requires the pipeline to pass before merging.
 
 ### A minimal GitHub Actions workflow
 
@@ -139,7 +139,7 @@ An **environment** is a place where the software runs. A common ladder:
 Rules that keep this safe:
 
 - **Same artifact, different configuration.** What differs between environments (database URLs, feature switches, API endpoints) is **configuration** supplied from outside, for example environment variables (this is the "config" factor in the *Twelve-Factor App* method). The code does not change.
-- **Secrets never go in the repository** (lesson 07). Use the platform's secret store or a dedicated secrets manager, give each environment its own credentials, and give each job the least access it needs.
+- **Secrets never go in the repository** ([lesson 07](07_git_and_collaboration.md)). Use the platform's secret store or a dedicated secrets manager, give each environment its own credentials, and give each job the least access it needs.
 - **Staging should resemble production**, or it gives false confidence: same artifact, same infrastructure definition, similar data volume and shape.
 - **Production data stays in production.** Copying it into dev violates privacy rules, so use anonymised or synthetic data.
 
@@ -150,12 +150,15 @@ Deploying is the riskiest moment. Strategies differ in **how many users see the 
 ```mermaid
 flowchart TD
     subgraph RU["Rolling"]
+        direction TB
         R1["v1 v1 v1 v1"] --> R2["v2 v1 v1 v1"] --> R3["v2 v2 v1 v1"] --> R4["v2 v2 v2 v2"]
     end
     subgraph BG["Blue-green"]
+        direction TB
         B1["Blue: v1 live, Green: v2 idle"] --> B2["Test green, then switch the router"] --> B3["Green live, Blue kept for rollback"]
     end
     subgraph CA["Canary"]
+        direction TB
         C1["v1 serves 100 percent"] --> C2["v2 gets 5 percent, watch metrics"] --> C3["25, 50, 100 percent, or abort"]
     end
 ```
@@ -172,7 +175,7 @@ flowchart TD
 
 ### Feature flags
 
-A **feature flag** (or feature toggle) is a runtime switch: `if flags.is_on("new_checkout", user): ... else: ...`. Flags **separate deploying code from releasing a feature**. You can merge unfinished work to the trunk switched off (supporting trunk-based development, lesson 07), turn a feature on for 1% of users, for staff only, or for one country, and turn it off in seconds without a deploy if it misbehaves (a **kill switch**). Costs: flags are code paths to test and **must be removed** when the rollout is done, or they pile up as debt. Name an owner and a removal date when creating one.
+A **feature flag** (or feature toggle) is a runtime switch: `if flags.is_on("new_checkout", user): ... else: ...`. Flags **separate deploying code from releasing a feature**. You can merge unfinished work to the trunk switched off (supporting trunk-based development, [lesson 07](07_git_and_collaboration.md)), turn a feature on for 1% of users, for staff only, or for one country, and turn it off in seconds without a deploy if it misbehaves (a **kill switch**). Costs: flags are code paths to test and **must be removed** when the rollout is done, or they pile up as debt. Name an owner and a removal date when creating one.
 
 ### Rollback, roll-forward and database changes
 
@@ -202,7 +205,7 @@ The classic **four key metrics** (promoted from 2014 to the 2023 reports) were: 
 
 How to use them:
 
-- **Measure the system, not the people.** Using them to rank individuals or teams against each other invites gaming (Goodhart's law, lesson 06). Use them to see *your own trend* and find bottlenecks.
+- **Measure the system, not the people.** Using them to rank individuals or teams against each other invites gaming (Goodhart's law, [lesson 06](06_data_science_project_lifecycle.md)). Use them to see *your own trend* and find bottlenecks.
 - **Both groups together.** Pushing frequency up while ignoring change fail rate is just breaking things faster.
 - **They are lagging indicators.** The capabilities behind them (trunk-based development, small batches, test automation, loosely coupled architecture, a good developer experience) are what you actually improve.
 - **Where the data comes from:** deployment frequency and lead time from the pipeline and version control; failures and recovery from the incident tracker.
@@ -226,11 +229,11 @@ Software has one thing that changes (code); an ML system has three: **code, data
 
 | Software CI/CD | ML addition |
 |---|---|
-| Test the code | Also **validate the data** (schema, drift, quality) and test feature code (lesson 08) |
+| Test the code | Also **validate the data** (schema, drift, quality) and test feature code ([lesson 08](08_testing_and_quality.md)) |
 | Build an artifact | Train a model and store it, with its metrics, data version and code version, in a **model registry** |
 | Gate on tests | Gate on **model quality**: it must beat the current production model and the baseline on a fixed evaluation set |
 | Deploy | Deploy the model as an API or a batch job; use **shadow** and **canary** deployments to compare it with the old model on live traffic |
-| Monitor errors and latency | Also monitor **data drift**, prediction drift and the business metric (lesson 06) |
+| Monitor errors and latency | Also monitor **data drift**, prediction drift and the business metric ([lesson 06](06_data_science_project_lifecycle.md)) |
 | A code change triggers the pipeline | Triggers also include **new data** and **drift alerts**: continuous **training** |
 
 The central idea from Google's MLOps guidance is automating the *training pipeline itself*, so a new model can be produced and validated without a person running a notebook. The handoff checklist of lesson 06 is the manual version of this pipeline.
@@ -240,7 +243,7 @@ The central idea from Google's MLOps guidance is automating the *training pipeli
 How the DORA metrics map to the pipeline stages, and where each is measured:
 
 ```mermaid
-flowchart LR
+flowchart TD
     CM["Commit"] -->|"change lead time starts"| PL["Pipeline: build, test, package"]
     PL --> DP["Deploy to production"]
     DP -->|"change lead time ends, deployment counted"| LV["Live"]
@@ -255,7 +258,7 @@ flowchart LR
 
 ## Common mistakes
 
-- **A slow, flaky pipeline.** Developers stop waiting and stop trusting it. Parallelise, cache, put fast tests first, fix flaky tests (lesson 08).
+- **A slow, flaky pipeline.** Developers stop waiting and stop trusting it. Parallelise, cache, put fast tests first, fix flaky tests ([lesson 08](08_testing_and_quality.md)).
 - **Rebuilding for each environment.** You then ship something that was never tested. Build one artifact and promote it with different configuration.
 - **Secrets in the repository or in pipeline logs.** Use the secret store, mask values in logs, rotate any leaked key.
 - **"CI" without integration.** Long-lived branches that merge once a month with a build server are not continuous integration. Merge small changes at least daily.

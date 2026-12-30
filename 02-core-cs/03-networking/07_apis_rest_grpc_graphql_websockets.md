@@ -26,15 +26,15 @@ An analogy: a restaurant. **REST** is a printed menu of dishes (resources) that 
 | **SSE** | HTTP response that never ends | text events | server to client only | live feeds, progress, LLM token streaming |
 | **Webhook** | HTTP `POST` to your URL | usually JSON | provider calls you | "something happened" notifications |
 
-These styles sit on the layers from earlier lessons: all use TCP (or QUIC), nearly all use HTTP (lesson 05) and should run over TLS (lesson 06). None is "best": each fits a shape of problem.
+These styles sit on the layers from earlier lessons: all use TCP (or QUIC), nearly all use HTTP ([lesson 05](05_http.md)) and should run over TLS ([lesson 06](06_tls_and_https.md)). None is "best": each fits a shape of problem.
 
 ## 1. REST: resources and uniform verbs
 
 **REST** (Representational State Transfer) is an **architectural style** described by Roy Fielding in his 2000 dissertation, not a protocol or a standard. In practice "a REST API" means an HTTP API built around **resources**:
 
 - A **resource** is a noun the API exposes: a user, an order, a trained model. Each has a stable **URL**.
-- You act on it with the **standard HTTP methods** (lesson 05, section 2) instead of inventing verbs.
-- Requests are **stateless**: each carries everything needed (including credentials), so any server can answer and the service scales horizontally (lesson 10).
+- You act on it with the **standard HTTP methods** ([lesson 05](05_http.md), section 2) instead of inventing verbs.
+- Requests are **stateless**: each carries everything needed (including credentials), so any server can answer and the service scales horizontally ([lesson 10](10_networking_in_the_cloud.md)).
 - The client works with **representations** (JSON, say) of the resource, and the server states how it can be cached.
 
 A typical resource design for a shop:
@@ -96,7 +96,7 @@ Content-Type: application/json
 Three ideas make it work:
 
 1. **Protocol Buffers (protobuf)** define the messages and services in a `.proto` file and serialise them to a **compact binary** format.
-2. **HTTP/2** (RFC 9113, lesson 05, section 7) is the transport: one connection carries many multiplexed streams, with header compression and **bidirectional streaming**.
+2. **HTTP/2** (RFC 9113, [lesson 05](05_http.md), section 7) is the transport: one connection carries many multiplexed streams, with header compression and **bidirectional streaming**.
 3. **Generated code** (stubs) gives type-safe clients and servers; the compiler `protoc` produces them from the schema.
 
 A schema, shown as code you would write (not run here, it needs the `protoc` compiler and a gRPC library):
@@ -141,7 +141,7 @@ Trade-offs:
 |---|---|
 | fast and compact; strong typing; code generation | binary: you cannot read it with `curl` (you need tools such as `grpcurl`) |
 | streaming built in; deadlines, cancellation | browsers cannot speak native gRPC (they cannot control HTTP/2 framing), so a proxy or the **gRPC-Web** variant is needed |
-| schema evolution rules are explicit | needs HTTP/2-aware load balancers (lesson 10): a long-lived connection pins a client to one backend unless balanced per request |
+| schema evolution rules are explicit | needs HTTP/2-aware load balancers ([lesson 10](10_networking_in_the_cloud.md)): a long-lived connection pins a client to one backend unless balanced per request |
 
 Typical home: **internal service-to-service** calls and model serving where latency and throughput matter. Public APIs usually stay REST for ease of use.
 
@@ -237,9 +237,9 @@ sequenceDiagram
 
 Things to design for:
 
-- **Stateful connections.** Each connected client holds a socket on one server. Load balancers must support long-lived connections (lesson 10), a message to a user may need to be routed through a **pub/sub** system (such as Redis or Kafka) to reach the server that holds their socket, and deploys must drain connections gracefully.
+- **Stateful connections.** Each connected client holds a socket on one server. Load balancers must support long-lived connections ([lesson 10](10_networking_in_the_cloud.md)), a message to a user may need to be routed through a **pub/sub** system (such as Redis or Kafka) to reach the server that holds their socket, and deploys must drain connections gracefully.
 - **Scaling.** One server can hold tens or hundreds of thousands of idle sockets, but memory and the **file-descriptor limits** of the operating system are the ceiling.
-- **Heartbeats.** Idle connections get cut by proxies and NAT devices (lesson 02), so send ping/pong or application keep-alives.
+- **Heartbeats.** Idle connections get cut by proxies and NAT devices ([lesson 02](02_ip_addressing_and_routing.md)), so send ping/pong or application keep-alives.
 - **Reconnection.** Unlike SSE, nothing is automatic: you write reconnect-with-backoff and **resume** logic (or message IDs) yourself.
 - **Security.** Check the `Origin` header on the handshake (browsers do not apply the same-origin policy to WebSocket handshakes, so cross-site hijacking is possible), authenticate with a token during or right after the upgrade, and validate every message.
 - **No built-in request/response or status codes:** you define the message protocol (or use a sub-protocol such as the one used by GraphQL subscriptions).
@@ -269,7 +269,7 @@ sequenceDiagram
 
 - **Verify the sender.** Anyone can `POST` to your URL. Providers sign each payload with a shared secret, typically an **HMAC** (a keyed hash) in a header; you recompute the signature over the **raw body** and compare in constant time. Also check a **timestamp** to reject replays.
 - **Answer fast** with a `2xx`, then process asynchronously (put the event on a queue). Slow handlers cause timeouts and retries.
-- **Expect duplicates and disorder.** Delivery is usually **at-least-once**: the provider retries on failure, so the same event can arrive twice, and events can arrive out of order. Make handlers **idempotent** using the event ID (lesson 05, section 2).
+- **Expect duplicates and disorder.** Delivery is usually **at-least-once**: the provider retries on failure, so the same event can arrive twice, and events can arrive out of order. Make handlers **idempotent** using the event ID ([lesson 05](05_http.md), section 2).
 - **Have a way to recover.** Providers offer a "list events" API or a replay button to fill gaps after your outage.
 - **Use HTTPS**, and keep the URL secret as an extra, not the only, defence.
 
@@ -292,7 +292,7 @@ Real systems mix them: a REST or GraphQL edge for clients, gRPC between services
 One user action, several API styles, as a system would use them:
 
 ```mermaid
-flowchart LR
+flowchart TD
     W["Web and mobile app"] -->|"GraphQL or REST over HTTPS"| G["API gateway"]
     W <-->|"WebSocket or SSE"| N["Notification service"]
     G -->|"gRPC"| O["Order service"]

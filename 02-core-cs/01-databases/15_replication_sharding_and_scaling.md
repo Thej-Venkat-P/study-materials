@@ -40,7 +40,7 @@ A **replica** is a copy of the database kept up to date by shipping every change
 | Log type | What is shipped | Notes |
 |---|---|---|
 | Statement-based | The SQL statements | Breaks on non-deterministic functions (`NOW()`, `RANDOM()`) |
-| Physical (WAL shipping) | The write-ahead log bytes (lesson 11) | Exact copy; ties followers to the same storage format and major version (PostgreSQL streaming replication) |
+| Physical (WAL shipping) | The write-ahead log bytes ([lesson 11](11_transactions_and_concurrency.md)) | Exact copy; ties followers to the same storage format and major version (PostgreSQL streaming replication) |
 | Logical (row-based) | Which rows changed and how | Decoupled from storage; allows replicating to other versions or systems (PostgreSQL logical replication, MySQL row-based binlog, change data capture) |
 
 ### Leader–follower (single-leader) replication
@@ -79,7 +79,7 @@ If the leader fails, a follower must be **promoted**. The steps — detect the f
 
 ## 2. Replication lag and what users notice
 
-With asynchronous replication a follower is always a little **behind** the leader — the **replication lag**, usually milliseconds, sometimes seconds or minutes under load or network trouble. A read from a lagging follower returns **stale** data. The system is **eventually consistent** for reads (lesson 13). Three user-visible anomalies and their remedies:
+With asynchronous replication a follower is always a little **behind** the leader — the **replication lag**, usually milliseconds, sometimes seconds or minutes under load or network trouble. A read from a lagging follower returns **stale** data. The system is **eventually consistent** for reads ([lesson 13](13_nosql_fundamentals.md)). Three user-visible anomalies and their remedies:
 
 ```mermaid
 sequenceDiagram
@@ -138,7 +138,7 @@ The **quorum rule**: if **W + R > N**, every read set overlaps every write set i
 
 ## 4. Partitioning (sharding)
 
-When the data or the write rate exceeds one machine, **split the data into partitions** (shards), each on its own node (or replicated group). Everything from lesson 14 about partition keys applies; here is the machinery.
+When the data or the write rate exceeds one machine, **split the data into partitions** (shards), each on its own node (or replicated group). Everything from [lesson 14](14_nosql_data_modeling.md) about partition keys applies; here is the machinery.
 
 ### Range partitioning
 
@@ -201,7 +201,7 @@ A partition key covers one access path. Queries by other columns need **secondar
 
 ## 5. Distributed transactions at a glance
 
-If one transaction must change data in **two partitions** (debit an account on shard 1, credit on shard 2), single-node ACID (lesson 11) is not enough. Options:
+If one transaction must change data in **two partitions** (debit an account on shard 1, credit on shard 2), single-node ACID ([lesson 11](11_transactions_and_concurrency.md)) is not enough. Options:
 
 - **Avoid it.** Choose the partition key so that a transaction's data is in one partition (the customer id for customer-centric work). The easiest distributed transaction is the one you never run.
 - **Two-phase commit (2PC).** A coordinator asks all participants to **prepare** (they promise they can commit and hold their locks); if all say yes it tells them to **commit**, otherwise to **abort**. It gives atomicity, but a coordinator crash after the prepare phase **blocks** participants holding locks, and it adds latency. Used inside some databases and by XA transactions across systems.
@@ -230,7 +230,7 @@ Before replicas and shards, cheaper measures usually buy a lot:
 - **Connection pooling.** Opening a database connection is slow and each connection costs memory (PostgreSQL uses a process per connection). A pooler (PgBouncer, ProxySQL, the pool built into your driver) keeps a few hundred connections open and multiplexes thousands of clients over them. A common first cause of "the database is down" is simply too many connections.
 - **Caching in front of the database.** A cache such as Redis or Memcached answers hot reads from memory. Patterns — cache-aside, write-through, expiry, invalidation — and their pitfalls are in the [caching lesson](../../10-system-design/01-fundamentals/04_caching.md) of the system design track.
 - **Read replicas** for reporting and read-heavy endpoints (with the lag caveats of section 2).
-- **Query and index tuning** (lesson 10) — often the cheapest 10x.
+- **Query and index tuning** ([lesson 10](10_indexes_and_query_performance.ipynb)) — often the cheapest 10x.
 - **Archiving and partitioning old data** within one server (declarative table partitioning in PostgreSQL), which is a single-node cousin of sharding: smaller indexes, easy drop of old partitions.
 
 ## Visualize it
@@ -260,7 +260,7 @@ flowchart TD
 - **Assuming automatic failover is safe.** Test it: split brain, lost commits and flapping are real. Rehearse failovers.
 - **Sync replication to everything.** One slow follower then stalls every write; use semi-synchronous replication.
 - **Ignoring monitoring of lag.** Replication lag is the first metric to alert on; set a threshold and route reads away from lagging followers.
-- **Forgetting that the failure model matters.** A partition between data centres is normal; design (and test) for it (lesson 13's CAP trade-off).
+- **Forgetting that the failure model matters.** A partition between data centres is normal; design (and test) for it ([lesson 13](13_nosql_fundamentals.md)'s CAP trade-off).
 
 ## Interview corner
 
@@ -323,7 +323,7 @@ For each symptom, say whether replication, sharding, caching or tuning is the fi
 
 <details><summary>Solution</summary>
 
-(a) A read replica for reporting (with lag accepted). (b) Sharding (or archiving old data) — only partitioning splits the data. (c) A cache in front of the database. (d) Tuning first — check the plan and indexes (lesson 10); nothing needs to scale out.
+(a) A read replica for reporting (with lag accepted). (b) Sharding (or archiving old data) — only partitioning splits the data. (c) A cache in front of the database. (d) Tuning first — check the plan and indexes ([lesson 10](10_indexes_and_query_performance.ipynb)); nothing needs to scale out.
 </details>
 
 ### Exercise 2 — quorum settings (easy)
@@ -359,7 +359,7 @@ A ride-hailing company stores trips (id, rider id, driver id, city, start time, 
 
 <details><summary>Solution</summary>
 
-A single key cannot serve all three. A common design: shard the primary `trips` table by **rider id** (rider history is a single-shard query, trips distribute evenly), keep a **derived table sharded by driver id** for earnings (written asynchronously from trip events — the same trip stored twice, lesson 14), and send city-level operations queries to an analytics store, not the OLTP shards. Hard parts: keeping the driver table consistent with the trip table, drivers with many trips, city-level hotspots if city were the key (a big city would overload one shard).
+A single key cannot serve all three. A common design: shard the primary `trips` table by **rider id** (rider history is a single-shard query, trips distribute evenly), keep a **derived table sharded by driver id** for earnings (written asynchronously from trip events — the same trip stored twice, [lesson 14](14_nosql_data_modeling.md)), and send city-level operations queries to an analytics store, not the OLTP shards. Hard parts: keeping the driver table consistent with the trip table, drivers with many trips, city-level hotspots if city were the key (a big city would overload one shard).
 </details>
 
 ### Exercise 6 — failover trade-offs (hard)

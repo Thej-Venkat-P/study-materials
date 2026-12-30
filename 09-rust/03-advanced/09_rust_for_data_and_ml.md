@@ -14,7 +14,7 @@
 
 ## Big picture
 
-Most data science and ML code you write in this course is Python, but much of what runs underneath is not: NumPy's core is C, PyTorch's is C++, and a growing share of the newer tools is Rust. You met the reason in lesson 08: put the hot path in a compiled language, keep Python as the interface. For data work, Rust adds two things that matter at scale: **safe parallelism** (lesson 01: no data races) and **predictable memory use** (lesson 07: you control allocations).
+Most data science and ML code you write in this course is Python, but much of what runs underneath is not: NumPy's core is C, PyTorch's is C++, and a growing share of the newer tools is Rust. You met the reason in [lesson 08](08_rust_and_python_interop.md): put the hot path in a compiled language, keep Python as the interface. For data work, Rust adds two things that matter at scale: **safe parallelism** ([lesson 01](01_concurrency_threads_and_channels.md): no data races) and **predictable memory use** ([lesson 07](07_performance_and_profiling.md): you control allocations).
 
 An everyday picture: Python is the kitchen's order screen, and a Rust library is the new, faster oven behind it. Often you use the oven through Python (`pip install polars`) without writing Rust at all. Sometimes you write Rust directly: for a service, a command-line tool, an embedded or in-browser model, or a library that others will call from Python.
 
@@ -31,7 +31,7 @@ Libraries move quickly; **versions and status below were checked in November 202
 | [linfa](https://rust-ml.github.io/linfa/) | A toolkit of classical ML algorithms (clustering, regression, SVMs, preprocessing) | scikit-learn | Community project that mirrors scikit-learn's design; smaller than scikit-learn. Check its repository for recent releases. |
 | [candle](https://github.com/huggingface/candle) | A minimalist ML framework from Hugging Face, focused on **inference** (running models, including transformers) | PyTorch (inference) | Active; small binaries, CPU and GPU backends. |
 | [burn](https://burn.dev/) | A deep-learning framework (training and inference) with pluggable backends | PyTorch | Active; designed around Rust's type system and several back-ends. |
-| [tokenizers](https://github.com/huggingface/tokenizers) | Hugging Face's fast text tokenisation library; the core is Rust, with Python bindings used by `transformers` | `tokenizers` / `tiktoken` | The Python package you may already use is a Rust extension module (lesson 08). Its README refers to a 1.0 release candidate. |
+| [tokenizers](https://github.com/huggingface/tokenizers) | Hugging Face's fast text tokenisation library; the core is Rust, with Python bindings used by `transformers` | `tokenizers` / `tiktoken` | The Python package you may already use is a Rust extension module ([lesson 08](08_rust_and_python_interop.md)). Its README refers to a 1.0 release candidate. |
 
 How they fit together: **Arrow** is the shared memory format, so Polars, DataFusion, `pyarrow` and many others can pass data **without copying** it. **Polars** and **DataFusion** sit on top as query engines; **ndarray** covers dense numeric arrays; **linfa**, **candle** and **burn** cover learning and inference; **tokenizers** prepares text for language models.
 
@@ -60,7 +60,7 @@ The honest default for this course: **learn the models in Python**, and use Rust
 
 ## 2. Data parallelism with rayon
 
-The one tool in this lesson you can run is `rayon`, the standard library for **data parallelism**. Lesson 01 split a slice over threads by hand with `thread::scope`. `rayon` does it for you with a **thread pool** and **work stealing** (idle threads take work from busy ones): you change `iter()` to `par_iter()` and the same iterator chain runs on all cores.
+The one tool in this lesson you can run is `rayon`, the standard library for **data parallelism**. [Lesson 01](01_concurrency_threads_and_channels.md) split a slice over threads by hand with `thread::scope`. `rayon` does it for you with a **thread pool** and **work stealing** (idle threads take work from busy ones): you change `iter()` to `par_iter()` and the same iterator chain runs on all cores.
 
 ```rust
 use rayon::prelude::*;
@@ -167,7 +167,7 @@ v.par_sort_unstable();                                                   // para
 
 **What just happened:** the Monte Carlo estimate counts how many random points in the unit square fall inside the quarter circle; the fraction approximates pi/4. With 400 000 samples the estimate is close to pi, not exact (the error shrinks like one over the square root of the sample count). Each sample depends only on its index `i`, so the points can be computed in any order on any thread and the **integer count is identical on every run**. This "independent per item" shape is exactly what parallel iterators like best.
 
-**When parallelism does not help:** splitting work has overhead (lesson 07: measure!). For a few thousand cheap items, the sequential loop is often as fast or faster. Parallel iterators pay off when each item costs real work, or when there are many millions of items. And the work must be **CPU-bound**: for waiting (network, disk), use async (lesson 02).
+**When parallelism does not help:** splitting work has overhead ([lesson 07](07_performance_and_profiling.md): measure!). For a few thousand cheap items, the sequential loop is often as fast or faster. Parallel iterators pay off when each item costs real work, or when there are many millions of items. And the work must be **CPU-bound**: for waiting (network, disk), use async ([lesson 02](02_async_rust_and_tokio.md)).
 
 ## From Python
 
@@ -188,7 +188,7 @@ v.par_sort_unstable();                                                   // para
 
 ## Common mistakes
 
-- **Parallelising everything.** For small inputs the overhead wins. Measure with criterion (lesson 07) before and after.
+- **Parallelising everything.** For small inputs the overhead wins. Measure with criterion ([lesson 07](07_performance_and_profiling.md)) before and after.
 - **Mutating shared state in a parallel closure.** E0596 (or a `Mutex` bottleneck). Produce values with `map` and combine with `collect`, `sum`, `fold` and `reduce`.
 - **Testing parallel float results with `==`.** Summation order changes the last digits. Compare with a tolerance.
 - **Assuming parallel collection order.** `par_iter().map().collect::<Vec<_>>()` keeps the input order, but side effects (printing, pushing to a mutex-guarded list) do not run in order.
@@ -329,7 +329,7 @@ pub fn monte_carlo_pi(samples: u64) -> f64 {
 ## Recap
 
 - Rust's data and ML ecosystem (as of November 2026): **Polars** (data frames), **arrow-rs** (Arrow format), **DataFusion** (SQL engine), **ndarray** (arrays), **linfa** (classical ML), **candle** and **burn** (deep learning), **tokenizers** (text).
-- Many of them are used **from Python** through bindings (lesson 08): you benefit without writing Rust.
+- Many of them are used **from Python** through bindings ([lesson 08](08_rust_and_python_interop.md)): you benefit without writing Rust.
 - Use Rust where speed, safety and deployment matter; keep Python for exploration and the PyTorch ecosystem.
 - `rayon` turns `iter()` into `par_iter()`; use `map` + `sum`/`collect`, or `fold` + `reduce` when each thread needs its own accumulator.
 - Closures in parallel iterators cannot mutate shared state (E0596): the compiler prevents data races.

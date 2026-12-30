@@ -16,7 +16,7 @@
 
 ## Big picture
 
-In lesson 07 you learned that a reference must never outlive the value it points at. The compiler checks this with **lifetimes**: a lifetime is simply *the stretch of the program during which a reference is valid*. Every reference has one. Most of the time the compiler works it out silently (lesson 07's "last use" rule). Only when a function or struct *relates* several references to each other does it need your help — in the form of a **lifetime annotation** such as `'a`.
+In [lesson 07](../01-basics/07_references_and_borrowing.md) you learned that a reference must never outlive the value it points at. The compiler checks this with **lifetimes**: a lifetime is simply *the stretch of the program during which a reference is valid*. Every reference has one. Most of the time the compiler works it out silently (lesson 07's "last use" rule). Only when a function or struct *relates* several references to each other does it need your help — in the form of a **lifetime annotation** such as `'a`.
 
 An analogy: a **library loan slip**. Every borrowed book carries a due date. If a function hands you back "one of the two books I was given", the slip it returns must be due *no later than the earliest due date of either* — otherwise you could still hold a book the library has already taken back. A lifetime annotation says "this output's due date is tied to that input's".
 
@@ -53,7 +53,7 @@ help: consider introducing a named lifetime parameter
   |           ++++     ++          ++          ++
 ```
 
-**How to read it:** the compiler must check every *caller*, and it only sees the signature. Does the result borrow from `x`, from `y`, or from both? The body happens to pick either at run time, so the signature has to say. The `help:` line shows the fix. (This is the same E0106 as in lesson 07, where the cause was "no value to borrow from"; here it is "ambiguous which one".)
+**How to read it:** the compiler must check every *caller*, and it only sees the signature. Does the result borrow from `x`, from `y`, or from both? The body happens to pick either at run time, so the signature has to say. The `help:` line shows the fix. (This is the same E0106 as in [lesson 07](../01-basics/07_references_and_borrowing.md), where the cause was "no value to borrow from"; here it is "ambiguous which one".)
 
 ## 2. Lifetime annotations on a function
 
@@ -197,7 +197,7 @@ flowchart LR
 
 ## 4. Elision: why you rarely write lifetimes
 
-You wrote `fn first_word(s: &str) -> &str` in lesson 07 with no annotations. That works because the compiler applies three **lifetime elision rules** to fill the blanks:
+You wrote `fn first_word(s: &str) -> &str` in [lesson 07](../01-basics/07_references_and_borrowing.md) with no annotations. That works because the compiler applies three **lifetime elision rules** to fill the blanks:
 
 | # | Rule | Applies to |
 |---|---|---|
@@ -246,7 +246,7 @@ help: consider introducing a named lifetime parameter
   |
 ```
 
-Declare the parameter on the struct, and repeat it on the `impl` (the first `<'a>` declares, the rest use it, exactly like generics in lesson 01):
+Declare the parameter on the struct, and repeat it on the `impl` (the first `<'a>` declares, the rest use it, exactly like generics in [lesson 01](01_generics.md)):
 
 ```rust
 struct Excerpt<'a> {
@@ -342,7 +342,7 @@ fn greeting() -> &'static str {
 
 **What just happened:** `greeting` can return a reference with no input, because its target never goes away. A borrow of a local `String` (`&owned`) is *not* `'static`: it lasts only until `owned` is dropped.
 
-Two warnings. First, the compiler sometimes *suggests* `'static` (you saw it in lesson 07's E0106). Accepting that suggestion is almost always wrong: it makes the signature claim something the data cannot back. Return an owned value instead. Second, `'static` appears as a **bound** too: `T: 'static` means "`T` contains no borrows shorter than the whole program". Owned types such as `String`, `i32` and `Vec<u8>` satisfy it. You will meet it in `thread::spawn`, which needs it because the new thread may outlive the caller's stack.
+Two warnings. First, the compiler sometimes *suggests* `'static` (you saw it in [lesson 07](../01-basics/07_references_and_borrowing.md)'s E0106). Accepting that suggestion is almost always wrong: it makes the signature claim something the data cannot back. Return an owned value instead. Second, `'static` appears as a **bound** too: `T: 'static` means "`T` contains no borrows shorter than the whole program". Owned types such as `String`, `i32` and `Vec<u8>` satisfy it. You will meet it in `thread::spawn`, which needs it because the new thread may outlive the caller's stack.
 
 ## From Python
 
@@ -563,7 +563,7 @@ impl<'a> Words<'a> {
     }
 }
 ```
-`split_at` cuts the borrowed text into two borrowed pieces, both still tied to `'a`. Nothing is copied. This is exactly how `str::split_whitespace` works under the hood (lesson 05 covers iterators).
+`split_at` cuts the borrowed text into two borrowed pieces, both still tied to `'a`. Nothing is copied. This is exactly how `str::split_whitespace` works under the hood ([lesson 05](05_iterators.md) covers iterators).
 </details>
 
 ### Exercise 5 — a slice of references (hard)

@@ -15,7 +15,7 @@ This is a map, not legal advice. Which laws and contracts apply to a real compan
 
 ## Big picture
 
-It is Tuesday, 22 December 2026. *Saltmarsh Bikes*, our made-up bike-rental company with 40 employees, is still cleaning up after the ransomware of 13 December (lesson 03). Then an e-mail arrives. *Blue Tram Hotels*, a made-up hotel chain, wants bikes for its guests at twelve hotels. It would be the biggest contract Saltmarsh ever had. A form is attached:
+It is Tuesday, 22 December 2026. *Saltmarsh Bikes*, our made-up bike-rental company with 40 employees, is still cleaning up after the ransomware of 13 December ([lesson 03](03_incident_response_and_forensics_basics.ipynb)). Then an e-mail arrives. *Blue Tram Hotels*, a made-up hotel chain, wants bikes for its guests at twelve hotels. It would be the biggest contract Saltmarsh ever had. A form is attached:
 
 1. Are you certified under ISO 27001, or do you have a SOC 2 report?
 2. Which security framework do you follow?
@@ -105,7 +105,7 @@ flowchart TD
   RC -.-> IM
 ```
 
-**Reading the diagram:** Govern informs the other five. NIST draws it as a ring in the middle of a wheel. The five aren't phases that you finish one after the other. Identify, Protect and Detect go on all the time, like Govern. Respond and Recover have to be **ready** all the time, and start when an incident happens. The dotted arrows are the review from lesson 03: what we learned becomes an improvement, and CSF 2.0 files improvements under Identify.
+**Reading the diagram:** Govern informs the other five. NIST draws it as a ring in the middle of a wheel. The five aren't phases that you finish one after the other. Identify, Protect and Detect go on all the time, like Govern. Respond and Recover have to be **ready** all the time, and start when an incident happens. The dotted arrows are the review from [lesson 03](03_incident_response_and_forensics_basics.ipynb): what we learned becomes an improvement, and CSF 2.0 files improvements under Identify.
 
 ### A profile: today, target, gap
 
@@ -118,7 +118,7 @@ The most useful tool in the CSF is the **Organizational Profile**. You choose th
 | Users are authenticated (PR.AA-03) | second factor for portal and VPN since 18 December | also for the administrator accounts of all cloud services | small |
 | Access follows least privilege (PR.AA-05) | shared account `workshop` still exists | personal accounts only | planned for 15 January |
 | Backups are created, protected, maintained and tested (PR.DS-11) | one backup, connected all the time; nobody owns the task | second copy offline, restore tested every quarter | **big, and no owner** |
-| Computers, software and their data are monitored (DE.CM-09) | logs exist, nobody is alerted | alerts with the rules of lesson 02 | medium; the first rule is due on 8 January |
+| Computers, software and their data are monitored (DE.CM-09) | logs exist, nobody is alerted | alerts with the rules of [lesson 02](02_detection_engineering.ipynb) | medium; the first rule is due on 8 January |
 
 **What just happened:** the table fits on one page, and the managing director can read it. The biggest gap isn't the most technical one. It's the backup without an owner, and now it stands in a row that people outside IT look at.
 
@@ -142,7 +142,7 @@ flowchart LR
 
 **Reading the diagram:** each group contains the one before it. CIS recommends that [every organization starts with IG1](https://www.cisecurity.org/controls/implementation-groups/ig1). It calls these 56 safeguards "essential cyber hygiene". That's a little more than a third of the full list (56 of 153, or 37%).
 
-Would it have helped in December? Let's put the attack of lesson 03 next to the [description of the safeguards](https://cas.docs.cisecurity.org/en/latest/):
+Would it have helped in December? Let's put the attack of [lesson 03](03_incident_response_and_forensics_basics.ipynb) next to the [description of the safeguards](https://cas.docs.cisecurity.org/en/latest/):
 
 | What happened | Safeguard that aims at it | Group |
 |---|---|---|
@@ -159,7 +159,7 @@ Would it have helped in December? Let's put the attack of lesson 03 next to the 
 - **The first group aims at the first step.** With a second factor, the stolen password alone wouldn't have been enough on 9 December. Everything below that row would have become much less likely.
 - **IG1 isn't the end.** Reading logs and testing restores only come in IG2. Saltmarsh has just learned why both matter. So it takes IG1 plus these two. The groups are a recommendation for the order, and you may take something earlier when your own risk says so.
 
-And one trap: from the first foreign login to the encryption, only a little more than four days passed. Somebody who reads the logs every Monday could have done everything right on paper and still come too late. "Weekly" is the minimum of the safeguard, not a guarantee. That's why lesson 02 built alerts.
+And one trap: from the first foreign login to the encryption, only a little more than four days passed. Somebody who reads the logs every Monday could have done everything right on paper and still come too late. "Weekly" is the minimum of the safeguard, not a guarantee. That's why [lesson 02](02_detection_engineering.ipynb) built alerts.
 
 ## 4. ISO/IEC 27001: the way you run it
 
@@ -444,7 +444,7 @@ Choose the best starting point: law or contract, NIST CSF, CIS Controls, ISO/IEC
 1. **CIS Controls**, IG1: actions in a recommended order.
 2. **NIST CSF**: a profile with today, target and gap.
 3. **SOC 2**, type 2, because of "worked in the last half-year".
-4. **Law and contracts**: no framework answers this. In the EU, Article 33 of the GDPR (lesson 03) is the first place to look.
+4. **Law and contracts**: no framework answers this. In the EU, Article 33 of the GDPR ([lesson 03](03_incident_response_and_forensics_basics.ipynb)) is the first place to look.
 5. **ISO/IEC 27001**.
 </details>
 

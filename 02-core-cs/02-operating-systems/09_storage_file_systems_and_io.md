@@ -24,7 +24,7 @@ A library has shelves (the disk), a card catalogue that says where each book is 
 | **Block layer and driver** | requests for numbered blocks, queued and ordered | schedulers |
 | **Device** | magnetic platters or flash chips | HDD versus SSD |
 
-Where it shows up: databases (their write-ahead logs and `fsync` calls are this lesson's journaling and durability ideas), ML data pipelines (random reads from a dataset on a network disk versus local NVMe), and containers (volumes and overlay file systems, lesson 10).
+Where it shows up: databases (their write-ahead logs and `fsync` calls are this lesson's journaling and durability ideas), ML data pipelines (random reads from a dataset on a network disk versus local NVMe), and containers (volumes and overlay file systems, [lesson 10](10_os_for_data_and_ml_engineers.md)).
 
 ## 1. Disks: HDD versus SSD
 
@@ -89,7 +89,7 @@ inode=3674 links=2 size=6 blocks=8 type=regular file
 inode=3675 links=1 size=5 blocks=0 type=symbolic link
 ```
 
-**What just happened:** `a.txt` and `hard.txt` have the **same inode number (3674)** and a **link count of 2**: they are two names for one file, and neither is "the original". `soft.txt` has its own inode (3675), type `l`, size 5, which is the length of the text `a.txt` stored in it (the path it points to), and it uses 0 blocks, because a short path is stored in the inode itself. The 6-byte file occupies `blocks=8`: eight 512-byte units = **one 4 KiB block**: the smallest allocation unit, an example of internal fragmentation (lesson 07).
+**What just happened:** `a.txt` and `hard.txt` have the **same inode number (3674)** and a **link count of 2**: they are two names for one file, and neither is "the original". `soft.txt` has its own inode (3675), type `l`, size 5, which is the length of the text `a.txt` stored in it (the path it points to), and it uses 0 blocks, because a short path is stored in the inode itself. The 6-byte file occupies `blocks=8`: eight 512-byte units = **one 4 KiB block**: the smallest allocation unit, an example of internal fragmentation ([lesson 07](07_memory_management.md)).
 
 | | **Hard link** | **Symbolic link** |
 |---|---|---|
@@ -98,7 +98,7 @@ inode=3675 links=1 size=5 blocks=0 type=symbolic link
 | Across file systems | no (inode numbers are per file system) | yes |
 | Directories | not allowed (to avoid cycles) | allowed |
 
-`rm` removes a *name* (`unlink`): the inode and data are freed only when the **link count is zero and no process has the file open**. That is why deleting a huge log file that a running program still holds open does not give the disk space back, a common operations puzzle (lesson 10 shows how to find it with `lsof`).
+`rm` removes a *name* (`unlink`): the inode and data are freed only when the **link count is zero and no process has the file open**. That is why deleting a huge log file that a running program still holds open does not give the disk space back, a common operations puzzle ([lesson 10](10_os_for_data_and_ml_engineers.md) shows how to find it with `lsof`).
 
 ### How much room: blocks and inodes
 
@@ -201,11 +201,11 @@ poll with nothing ready, timeout 0.2 -> [] after 0.2 s
 
 **Asynchronous I/O on Linux: `io_uring`.** Multiplexing tells you a descriptor is *ready*; you still make a system call to do the read. `io_uring` (since Linux 5.1, 2019) gives the program two **ring buffers** shared with the kernel: a submission queue to put requests in, a completion queue to read results from. Many operations can be submitted with one system call or none (kernel polling), and it works for regular files as well as sockets. It is fast and widely used by databases and storage systems, and has also been a source of security bugs: some container platforms disable it, and kernels since 6.6 provide the `kernel.io_uring_disabled` setting (on this machine it is `0`: enabled). As of November 2026, it is the fastest-growing but still not the universal choice: most applications use `epoll` through a library.
 
-**Regular files do not work with `epoll`**: a file is always "ready" as far as `epoll` is concerned, even if reading it blocks on a disk read. That is why async frameworks run file I/O in a **thread pool** (lesson 03) or use `io_uring`.
+**Regular files do not work with `epoll`**: a file is always "ready" as far as `epoll` is concerned, even if reading it blocks on a disk read. That is why async frameworks run file I/O in a **thread pool** ([lesson 03](03_threads_and_concurrency_basics.md)) or use `io_uring`.
 
 ## 6. Memory-mapped files (`mmap`)
 
-Instead of `read()` into a buffer, a program can ask the kernel to **map a file into its address space**. The file's pages then appear as ordinary memory. Nothing is read at map time: the first access to a page faults and the kernel loads it from the page cache (lesson 08: demand paging). A demo (Python 3.14.4):
+Instead of `read()` into a buffer, a program can ask the kernel to **map a file into its address space**. The file's pages then appear as ordinary memory. Nothing is read at map time: the first access to a page faults and the kernel loads it from the page cache ([lesson 08](08_virtual_memory.md): demand paging). A demo (Python 3.14.4):
 
 ```text
 mmap len 8197 bytes 8192..8197: b'hello'

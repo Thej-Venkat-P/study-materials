@@ -102,7 +102,7 @@ help: consider cloning the value if the performance cost is acceptable
   |                ++++++++
 ```
 
-**How to read it:** the compiler points at three places — where the value was created, where it was moved, and where you tried to use it afterwards. (It says *borrow* because `println!` only borrows its arguments; you'll meet borrowing in lesson 07.) Rust's error messages are detailed on purpose — read them top to bottom; they usually contain the fix.
+**How to read it:** the compiler points at three places — where the value was created, where it was moved, and where you tried to use it afterwards. (It says *borrow* because `println!` only borrows its arguments; you'll meet borrowing in [lesson 07](07_references_and_borrowing.md).) Rust's error messages are detailed on purpose — read them top to bottom; they usually contain the fix.
 
 ## 4. Clone: an explicit deep copy
 
@@ -168,7 +168,7 @@ sequenceDiagram
     f-->>f: uses s, then drops it at the closing brace
 ```
 
-Passing ownership back and forth for every function call would be tedious. That's exactly the problem **borrowing** (`&s`, lesson 07) solves: functions can *use* a value without taking ownership.
+Passing ownership back and forth for every function call would be tedious. That's exactly the problem **borrowing** (`&s`, [lesson 07](07_references_and_borrowing.md)) solves: functions can *use* a value without taking ownership.
 
 ## 7. Drop: freeing at the end of the scope
 
@@ -242,7 +242,7 @@ The example program (`cargo run -p examples --bin 06_ownership`) makes them obse
 
 Compiler errors you'll meet, in plain words:
 
-- **E0382 — use or borrow of a moved value.** You used a variable after giving its value away (by assignment, a function call or a `for` loop). Fixes: use the new owner; borrow instead of moving (lesson 07); or `.clone()` if you truly need two copies.
+- **E0382 — use or borrow of a moved value.** You used a variable after giving its value away (by assignment, a function call or a `for` loop). Fixes: use the new owner; borrow instead of moving ([lesson 07](07_references_and_borrowing.md)); or `.clone()` if you truly need two copies.
 - **Cloning everything to silence the compiler.** It compiles, but it hides unnecessary copies and usually means a borrow was wanted. Clone deliberately, not reflexively.
 - **Expecting `let b = a;` to copy a `String` or `Vec`.** Only `Copy` types are copied; everything else moves.
 - **Forgetting that `for x in v` consumes the vector.** After the loop, `v` is gone. Write `for x in &v` to borrow instead (lesson 07).

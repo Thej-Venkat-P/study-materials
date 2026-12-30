@@ -83,7 +83,7 @@ println!("{count}");
   count after four calls = 4
 ```
 
-**What just happened:** `inc` borrowed `count` mutably; the two direct calls and the two calls inside `call_twice` bumped it to 4. The borrowing rules from lesson 07 apply to the closure's captures like to any other borrow. So while `inc` is still going to be used, you cannot touch `count` yourself:
+**What just happened:** `inc` borrowed `count` mutably; the two direct calls and the two calls inside `call_twice` bumped it to 4. The borrowing rules from [lesson 07](../01-basics/07_references_and_borrowing.md) apply to the closure's captures like to any other borrow. So while `inc` is still going to be used, you cannot touch `count` yourself:
 
 ```rust
 let mut count = 0;
@@ -126,7 +126,7 @@ println!("{} / {}", n, uses_n());
   n is still usable after a move closure: 10 / 20
 ```
 
-**What just happened:** `text` now belongs to the closure; `consume` can still be called twice because the *body* only reads it. A `Copy` value like `n` is copied in, so the original is still usable. A `String` is not: using `text` after the `move` is E0382 from lesson 06, with the closure as the new owner:
+**What just happened:** `text` now belongs to the closure; `consume` can still be called twice because the *body* only reads it. A `Copy` value like `n` is copied in, so the original is still usable. A `String` is not: using `text` after the `move` is E0382 from [lesson 06](../01-basics/06_ownership.md), with the closure as the new owner:
 
 ```text
 error[E0382]: borrow of moved value: `s`
@@ -279,7 +279,7 @@ fn make_counter() -> impl FnMut() -> u32 {
   counters: 1 2 3 | other: 1
 ```
 
-**What just happened:** `impl Fn(i32) -> i32` means "some closure type that implements `Fn`"; the caller can call it but does not know what it is (lesson 02, `impl Trait` in return position). `move` is required: without it the closure would borrow `n`, a local that dies when `make_adder` returns (the dangling-reference problem from lesson 03). Each call of `make_counter` creates a closure with its **own private `count`**, which is why the second counter starts again at 1.
+**What just happened:** `impl Fn(i32) -> i32` means "some closure type that implements `Fn`"; the caller can call it but does not know what it is ([lesson 02](02_traits.md), `impl Trait` in return position). `move` is required: without it the closure would borrow `n`, a local that dies when `make_adder` returns (the dangling-reference problem from [lesson 03](03_lifetimes.md)). Each call of `make_counter` creates a closure with its **own private `count`**, which is why the second counter starts again at 1.
 
 `impl Fn` allows only **one** concrete closure type. If different branches return different closures, even two textually similar ones, you get an error:
 
@@ -373,7 +373,7 @@ println!("{}", size_of_val(&with_string));
   size of a closure capturing a String:   24
 ```
 
-**What just happened:** a closure that captures nothing takes **0 bytes**; one capturing an `i32` is 4 bytes; one capturing a `String` is 24 bytes (the `String`'s pointer, capacity and length). Because each closure has its own type, a generic function `F: Fn(i32) -> i32` is monomorphised (lesson 01) per closure, and the call is usually inlined to nothing. Only `Box<dyn Fn>` adds a pointer hop.
+**What just happened:** a closure that captures nothing takes **0 bytes**; one capturing an `i32` is 4 bytes; one capturing a `String` is 24 bytes (the `String`'s pointer, capacity and length). Because each closure has its own type, a generic function `F: Fn(i32) -> i32` is monomorphised ([lesson 01](01_generics.md)) per closure, and the call is usually inlined to nothing. Only `Box<dyn Fn>` adds a pointer hop.
 
 ## 7. `move` and threads (a preview)
 
@@ -411,7 +411,7 @@ help: to force the closure to take ownership of `v` (and any other referenced va
   |                                ++++
 ```
 
-**How to read it:** `thread::spawn` requires its closure to be `'static` (lesson 03: it holds no short-lived borrows), and the closure borrows `v`. The `help:` gives the one-word fix, and the working version of the example moves a `String` into the thread:
+**How to read it:** `thread::spawn` requires its closure to be `'static` ([lesson 03](03_lifetimes.md): it holds no short-lived borrows), and the closure borrows `v`. The `help:` gives the one-word fix, and the working version of the example moves a `String` into the thread:
 
 ```rust
 let words = String::from("one two three");
@@ -476,9 +476,9 @@ The mental-model shift: a Python closure always shares the outer variable, and i
 ## Visualize it
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph hierarchy["Closure traits: each is a subset of the next"]
-        direction LR
+        direction TB
         A["Fn: reads captures"] --> B["FnMut: may change captures"] --> C["FnOnce: may consume captures"]
     end
     subgraph accept["What a parameter bound accepts"]
@@ -489,7 +489,7 @@ flowchart LR
     hierarchy --> accept
 ```
 
-**Reading the diagram:** read left to right as "everything that is `Fn` is also `FnMut` is also `FnOnce`". The right-hand side flips it around for *parameters*: the weaker the bound you demand (`FnOnce`), the more closures a caller may pass. That is why library code asks for the weakest trait it can: `Option::map` wants `FnOnce`, `sort_by_key` wants `FnMut`, and `thread::spawn` wants `FnOnce + Send + 'static`.
+**Reading the diagram:** read the upper box from top to bottom as "everything that is `Fn` is also `FnMut` is also `FnOnce`". The lower box flips it around for *parameters*: the weaker the bound you demand (`FnOnce`), the more closures a caller may pass. That is why library code asks for the weakest trait it can: `Option::map` wants `FnOnce`, `sort_by_key` wants `FnMut`, and `thread::spawn` wants `FnOnce + Send + 'static`.
 
 ## Common mistakes
 
@@ -615,7 +615,7 @@ pub fn compose<A, B, C>(f: impl Fn(A) -> B, g: impl Fn(B) -> C) -> impl Fn(A) ->
     move |x| g(f(x))
 }
 ```
-The returned closure owns `f` and `g` (hence `move`). Generics (lesson 01) let the types flow through: `A → B → C`.
+The returned closure owns `f` and `g` (hence `move`). Generics ([lesson 01](01_generics.md)) let the types flow through: `A → B → C`.
 </details>
 
 ### Exercise 5 — build a pipeline from names (hard)

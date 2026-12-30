@@ -94,7 +94,7 @@ Build and install it into the virtual environment (this is the command used for 
 🛠 Installed pyo3-demo-0.1.0
 ```
 
-**What just happened:** `maturin develop` compiled the crate and installed the result into the active virtual environment, like `pip install -e .` would for a pure-Python project. `--release` matters: a debug build of the Rust code is slow (lesson 07). After editing the Rust code, run the command again to rebuild; then restart your Python session so it re-imports the module.
+**What just happened:** `maturin develop` compiled the crate and installed the result into the active virtual environment, like `pip install -e .` would for a pure-Python project. `--release` matters: a debug build of the Rust code is slow ([lesson 07](07_performance_and_profiling.md)). After editing the Rust code, run the command again to rebuild; then restart your Python session so it re-imports the module.
 
 Four practical notes about the build (as of November 2026, PyO3 0.30, maturin 1.16):
 
@@ -193,11 +193,11 @@ Stats(count=8, mean=5.000)
 (5.0, 4.5714)
 ```
 
-**What just happened:** the state (`count`, `mean`, `m2`) lives in Rust memory, and Python holds a reference-counted handle to it. `&mut self` in `push` works because PyO3 checks at run time that Python is not borrowing the object twice (a mutable borrow that conflicts raises `RuntimeError: Already borrowed`, the same one-writer rule as lesson 07, enforced dynamically here). The numbers pushed from Python (`int`s) were converted to `f64` at each call. This is Welford's algorithm, which updates a running mean and variance without storing the data. Exercise 3 asks you to implement it in plain Rust.
+**What just happened:** the state (`count`, `mean`, `m2`) lives in Rust memory, and Python holds a reference-counted handle to it. `&mut self` in `push` works because PyO3 checks at run time that Python is not borrowing the object twice (a mutable borrow that conflicts raises `RuntimeError: Already borrowed`, the same one-writer rule as [lesson 07](../01-basics/07_references_and_borrowing.md), enforced dynamically here). The numbers pushed from Python (`int`s) were converted to `f64` at each call. This is Welford's algorithm, which updates a running mean and variance without storing the data. Exercise 3 asks you to implement it in plain Rust.
 
 ## 4. Errors: Rust `Result` to Python exception
 
-In Rust, failure is a value (`Result<T, E>`, lesson 11). In Python, failure is an exception. PyO3 connects the two: a `#[pyfunction]` may return `PyResult<T>` (that is, `Result<T, PyErr>`), and any error type with an `impl From<MyError> for PyErr` can be returned through `?`. You decide which Python exception each Rust error becomes:
+In Rust, failure is a value (`Result<T, E>`, [lesson 11](../01-basics/11_error_handling.md)). In Python, failure is an exception. PyO3 connects the two: a `#[pyfunction]` may return `PyResult<T>` (that is, `Result<T, PyErr>`), and any error type with an `impl From<MyError> for PyErr` can be returned through `?`. You decide which Python exception each Rust error becomes:
 
 ```rust
 use pyo3::exceptions::{PyOverflowError, PyValueError};
@@ -242,7 +242,7 @@ The design lesson matches lesson 11: keep your core logic in plain Rust types wi
 
 ## 5. Releasing the GIL
 
-Python's default build runs one thread of Python at a time (the **GIL**, lesson 01 of this section and the Python concurrency lesson). While your Rust function runs it holds that lock, so every other Python thread waits, even though Rust itself could use all your cores. If the Rust code does not need to touch Python objects, it can **let go** of the lock for the duration of its work:
+Python's default build runs one thread of Python at a time (the **GIL**, [lesson 01](01_concurrency_threads_and_channels.md) of this section and the Python concurrency lesson). While your Rust function runs it holds that lock, so every other Python thread waits, even though Rust itself could use all your cores. If the Rust code does not need to touch Python objects, it can **let go** of the lock for the duration of its work:
 
 ```rust
 /// Keeps the GIL while it runs: other Python threads wait.

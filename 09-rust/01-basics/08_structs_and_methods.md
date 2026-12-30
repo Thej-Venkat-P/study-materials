@@ -89,7 +89,7 @@ error[E0063]: missing field `y` in initializer of `Point`
   |             ^^^^^ missing `y`
 ```
 
-There is no default value and no `None`: if a field can be absent, its type must say so (`Option<T>`, lesson 09).
+There is no default value and no `None`: if a field can be absent, its type must say so (`Option<T>`, [lesson 09](09_enums_and_pattern_matching.md)).
 
 ## 2. Struct update syntax
 
@@ -110,7 +110,7 @@ println!("u2 = {u2:?}");
   u1 == u2? false
 ```
 
-**What just happened:** `age` and `active` were taken from `u1`. The trap: the fields taken from the base are **moved** (lesson 06) unless they are `Copy`. Without the `.clone()`, taking the `email` out of `u1` leaves `u1` partly moved:
+**What just happened:** `age` and `active` were taken from `u1`. The trap: the fields taken from the base are **moved** ([lesson 06](06_ownership.md)) unless they are `Copy`. Without the `.clone()`, taking the `email` out of `u1` leaves `u1` partly moved:
 
 ```text
 error[E0382]: borrow of moved value: `u1.email`
@@ -177,7 +177,7 @@ impl Rectangle {
 }
 ```
 
-The three receivers are the borrowing rules from lesson 07 applied to the object:
+The three receivers are the borrowing rules from [lesson 07](07_references_and_borrowing.md) applied to the object:
 
 | Receiver | Meaning | Short for | After the call |
 |---|---|---|---|
@@ -285,7 +285,7 @@ Rectangle::area(&rect)    // the same call written as a plain function
   rect.area() = 42, Rectangle::area(&rect) = 42
 ```
 
-`self` is just a first parameter with a special name. That is why the receiver choice (`&self`, `&mut self`, `self`) is the same decision you'd make for any function parameter in lesson 07.
+`self` is just a first parameter with a special name. That is why the receiver choice (`&self`, `&mut self`, `self`) is the same decision you'd make for any function parameter in [lesson 07](07_references_and_borrowing.md).
 
 ## From Python
 
@@ -341,7 +341,7 @@ println!("{}", r == Rectangle::new(5, 6)); // true
 | `Optional` attribute defaulting to `None` | a field of type `Option<T>`, set explicitly |
 | `namedtuple` / `NamedTuple` | tuple struct or a small named struct |
 
-The mental-model shift: in Python an object is a bag you can reach into and mutate from anywhere. In Rust a struct value has **one owner**, and a method states in its signature whether it only looks, edits or consumes. Field privacy is also by module rather than by naming convention — lesson 12.
+The mental-model shift: in Python an object is a bag you can reach into and mutate from anywhere. In Rust a struct value has **one owner**, and a method states in its signature whether it only looks, edits or consumes. Field privacy is also by module rather than by naming convention — [lesson 12](12_modules_crates_and_cargo.md).
 
 ## Visualize it
 
@@ -373,7 +373,7 @@ flowchart LR
 - **Choosing `self` when `&self` is enough.** Callers lose their value after the call. Default to `&self`, then `&mut self`.
 - **Calling an associated function with a dot (`r.new(…)`).** Without a `self` parameter it needs `Type::name(…)`.
 - **Printing a struct without `Debug` (E0277).** Add `#[derive(Debug)]`.
-- **Deriving `Copy` on a struct that owns a `String`.** Not possible: `Copy` needs every field to be `Copy` (lesson 06). Use `Clone`.
+- **Deriving `Copy` on a struct that owns a `String`.** Not possible: `Copy` needs every field to be `Copy` ([lesson 06](06_ownership.md)). Use `Clone`.
 - **Recreating inheritance.** Resist it; put shared behaviour behind a trait and share data by composition.
 
 ## Interview corner
@@ -389,7 +389,7 @@ Both are defined in an `impl` block. A method's first parameter is some form of 
 
 <details><summary>Answer</summary>
 
-`&self` borrows the value immutably (many callers can run it at once), `&mut self` borrows it exclusively so the method may change fields, and `self` takes ownership, so the value is moved into the call and the caller can't use it afterwards (unless it is `Copy`). They are the borrowing rules of lesson 07 applied to the receiver.
+`&self` borrows the value immutably (many callers can run it at once), `&mut self` borrows it exclusively so the method may change fields, and `self` takes ownership, so the value is moved into the call and the caller can't use it afterwards (unless it is `Copy`). They are the borrowing rules of [lesson 07](07_references_and_borrowing.md) applied to the receiver.
 </details>
 
 **Q3. What does `#[derive(Debug, Clone, PartialEq)]` do?**

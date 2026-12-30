@@ -17,16 +17,16 @@
 
 One checkout counter, a queue of shoppers, and the cashier must decide who is served next. Serve in arrival order and a shopper with one item waits behind someone with a full trolley. Always serve the smallest basket first and the trolley shopper may wait for ever. Every rule has winners and losers. That is **CPU scheduling**: the OS has more runnable threads than CPUs, and the **scheduler** decides which one gets a CPU, and for how long.
 
-When it runs: whenever a thread **blocks** (waits for I/O), **exits**, becomes **ready** after waiting, or when the timer interrupt (lesson 01) says its slice is over. The part that actually switches is the context switch from lesson 02.
+When it runs: whenever a thread **blocks** (waits for I/O), **exits**, becomes **ready** after waiting, or when the timer interrupt ([lesson 01](01_what_an_os_does.md)) says its slice is over. The part that actually switches is the context switch from [lesson 02](02_processes.md).
 
 | Concept | Why it matters |
 |---|---|
 | Scheduling policies | decide throughput, latency and fairness of the whole machine |
 | Priorities and `nice` | how you tell the OS that a job matters more or less |
 | Fairness in Linux | what makes a laptop stay responsive during a compile |
-| The same ideas, elsewhere | container CPU limits (lesson 10), database and cloud job queues, load balancers |
+| The same ideas, elsewhere | container CPU limits ([lesson 10](10_os_for_data_and_ml_engineers.md)), database and cloud job queues, load balancers |
 
-(We say "process" below; the scheduler really schedules *threads*, lesson 03.)
+(We say "process" below; the scheduler really schedules *threads*, [lesson 03](03_threads_and_concurrency_basics.md).)
 
 ## 1. CPU bursts, and what we want to optimise
 
@@ -91,7 +91,7 @@ Each process runs for at most one **time quantum** *q*, then goes to the back of
 
 Waiting: A 4, B 4, C 2, **average 3.33**; response: A 0, B 1, C 2, **average 1.0**, the best of the non-clairvoyant policies here. Turnaround average 6.33, the same as FCFS: Round Robin is bad for turnaround of equal-sized jobs, because it finishes them all late together.
 
-**The quantum matters.** If *q* is huge, RR becomes FCFS; if *q* is tiny, most time goes into context switches (lesson 02: ≈ 1–3 µs each, plus cold caches). A quantum should be a little longer than a typical short CPU burst, so most interactive bursts finish within one quantum. Typical OS slices are in the millisecond range. The lab plots response and turnaround against *q*.
+**The quantum matters.** If *q* is huge, RR becomes FCFS; if *q* is tiny, most time goes into context switches ([lesson 02](02_processes.md): ≈ 1–3 µs each, plus cold caches). A quantum should be a little longer than a typical short CPU burst, so most interactive bursts finish within one quantum. Typical OS slices are in the millisecond range. The lab plots response and turnaround against *q*.
 
 ### Priority scheduling
 
@@ -107,7 +107,7 @@ The danger is **starvation**: a steady stream of high-priority jobs can keep a l
 | SJF | no | lowest average waiting | starvation of long jobs, needs prediction | yes |
 | SRTF | yes | lowest average waiting (optimal) | starvation, many switches | yes |
 | Round Robin | yes | response time, fairness | worse turnaround, switch overhead; depends on *q* | no |
-| Priority | either | important jobs | starvation, priority inversion (lesson 05 area) | no |
+| Priority | either | important jobs | starvation, priority inversion ([lesson 05](05_synchronization.md) area) | no |
 
 ## 3. Multilevel feedback queue (MLFQ)
 
@@ -165,7 +165,7 @@ Linux is a general-purpose, preemptive, multi-core system, so its scheduler has 
 
 The gain over CFS: latency-sensitive tasks can ask for short slices and get the CPU sooner *without* a pile of heuristics, while the long-run CPU share still follows the weights. Details (how sleeping tasks keep or lose lag, the slice length knobs) change between kernel versions; read the kernel documentation for your version before relying on them.
 
-**Multi-core.** Each CPU has its own run queue; the kernel periodically moves tasks between them (**load balancing**) while trying to keep a task on the same core to protect its cache (**affinity**) and to respect the layout of cores that share caches or memory nodes (NUMA). You can restrict tasks yourself with `taskset`, or limit a container's share with cgroups (lesson 10).
+**Multi-core.** Each CPU has its own run queue; the kernel periodically moves tasks between them (**load balancing**) while trying to keep a task on the same core to protect its cache (**affinity**) and to respect the layout of cores that share caches or memory nodes (NUMA). You can restrict tasks yourself with `taskset`, or limit a container's share with cgroups ([lesson 10](10_os_for_data_and_ml_engineers.md)).
 
 ## Visualize it
 
@@ -201,7 +201,7 @@ flowchart LR
 - **Thinking a bigger quantum is always better (or smaller).** Too large and Round Robin degenerates into FCFS with poor response; too small and context switches eat the CPU. Choose it from the typical burst length.
 - **Treating `nice` as an absolute priority.** In Linux it sets a *weight*: nice 19 against nice 0 still gets about 2% of the CPU (measured above), not zero.
 - **Saying "Linux uses CFS" without a date.** CFS was the default until 6.5; since 6.6 the kernel has been moving to EEVDF. Say which kernel version you mean.
-- **Forgetting that context switches are not free in the textbook formulas.** The Gantt charts assume zero cost; real schedulers lose time on every switch (lesson 02), which is what limits tiny quanta.
+- **Forgetting that context switches are not free in the textbook formulas.** The Gantt charts assume zero cost; real schedulers lose time on every switch ([lesson 02](02_processes.md)), which is what limits tiny quanta.
 
 ## Interview corner
 
