@@ -67,6 +67,8 @@ That adds up to about 120 problems, enough for the 75 problems of the Blind 75 l
 
 **In Rust too:** every lesson has a module of `todo!()` exercises in [`09-rust/code/exercises/src/`](../09-rust/code/exercises/src/). Run `cargo test -p exercises dsa_05` from `09-rust/code` for lesson 05, and compare with the solved copy in `solutions`. The matching data-structure lessons are in [Rust, section 05](../09-rust/05-data-structures/01_complexity_and_dsa_in_rust.md).
 
+**In Go too:** every lesson ends with a section "In Go": the main templates in Go and the typical mistakes. The code is tested, in [`13-go/code/solutions/`](../13-go/code/solutions/). Run `go test ./solutions/dsa_05...` from `13-go/code` for lesson 05. Exercises with stubs and tests are in the matching data-structure lessons, [Go, section 05](../13-go/05-data-structures/01_complexity_and_dsa_in_go.md).
+
 ## Curriculum
 
 | # | Lesson | Level | Format | Topics | Status |
