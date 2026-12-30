@@ -55,6 +55,8 @@ PROFILES: dict[str, dict] = {
     "lab": {"words": 400, "code": 3, "visuals": 1, "exercises": 2, "links": 2, "sections": LAB_SECTIONS, "level": True},
     "rust-core": {"words": 700, "code": 4, "visuals": 1, "exercises": 3, "links": 3, "sections": CORE_SECTIONS + ("From Python",), "level": True},
     "rust-stretch": {"words": 400, "code": 3, "visuals": 1, "exercises": 2, "links": 2, "sections": CORE_SECTIONS + ("From Python",), "level": True},
+    "go-core": {"words": 700, "code": 4, "visuals": 1, "exercises": 3, "links": 3, "sections": CORE_SECTIONS + ("From Python and Rust",), "level": True},
+    "go-stretch": {"words": 400, "code": 3, "visuals": 1, "exercises": 2, "links": 2, "sections": CORE_SECTIONS + ("From Python and Rust",), "level": True},
     "assignment": {"words": 150, "code": 5, "visuals": 0, "exercises": 5, "links": 2, "sections": ("How this works", "More practice"), "level": False},
     "digest": {"words": 400, "code": 0, "visuals": 1, "exercises": 0, "links": 3, "sections": (), "level": False},
     "guide": {"words": 400, "code": 0, "visuals": 0, "exercises": 0, "links": 2, "sections": (), "level": False},
@@ -74,6 +76,8 @@ def profile_of(lesson) -> str:
     base = "stretch" if lesson.level == "Stretch" else "core"
     if "09-rust" in p.parts and p.suffix == ".md":
         return f"rust-{base}"
+    if "13-go" in p.parts and p.suffix == ".md":
+        return f"go-{base}"
     return base
 
 
@@ -111,6 +115,8 @@ def evaluate(path: Path, root: Path = REPO) -> tuple[str, dict, list[str], list[
     exercises = len(EXERCISE_HEAD_RE.findall(strip_code(md)))
     solutions = len(SOLUTION_RE.findall(md))
     if prof.startswith("rust") and ("cargo test -p solutions" in md or "solutions/src" in md):
+        solutions = max(solutions, exercises)
+    if prof.startswith("go-") and "code/solutions/" in md:
         solutions = max(solutions, exercises)
     link_section = "More practice" if prof == "assignment" else "Go deeper"
     scope = md if prof in ("digest", "guide") else (section(md, link_section) or "")

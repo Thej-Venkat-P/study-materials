@@ -5,6 +5,7 @@
     python tools/ship.py 01-python/01-basics/07_lists.ipynb            # notebook already in place
     python tools/ship.py 10-system-design/01-fundamentals/05_queues.md # markdown lesson
     python tools/ship.py 09-rust/01-basics/07_borrowing.md             # Rust lesson (also runs check_rust.py)
+    python tools/ship.py 13-go/01-basics/04_arrays_slices_and_maps.md  # Go lesson (also runs check_go.py for its code)
 
 Steps, stopping at the first one that fails:
   1. build      percent draft → notebook (only when a draft is given)
@@ -12,6 +13,7 @@ Steps, stopping at the first one that fails:
                 no self-check may print ✗ in the saved outputs
   3. solutions  every hidden solution must pass its check       (notebooks; check_solutions.py)
   4. rust       fmt, clippy, build, examples, solution tests    (lessons under 09-rust; check_rust.py)
+     go         gofmt, vet, staticcheck, tests, example, and the code and output shown in the lesson (13-go; check_go.py)
   5. privacy    no home directory or login name saved in the lesson
   6. readme     link the lesson in its track README and set its status to "ready"
   7. gates      the lesson standard                             (check_lessons.py -v)
@@ -211,6 +213,8 @@ def main() -> int:
         if not step("solutions", "tools/check_solutions.py", rel):
             return 1
     if rel.startswith("09-rust/") and not step("rust", "tools/check_rust.py"):
+        return 1
+    if rel.startswith("13-go/") and not notebook and not step("go", "tools/check_go.py", rel):
         return 1
     unfinished = placeholder_text(lesson)
     if unfinished:

@@ -22,10 +22,11 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 | `python tools/check_lessons.py [paths…] [-v]` | Quality gates from the lesson standard (words, code, visuals, exercises + solutions, links, sections, header, executed, internal links, listed in a README). |
 | `python tools/check_links.py [paths…] [--online]` | Internal links (offline). `--online` also verifies external links: arXiv IDs against titles (flags a wrong paper), LeetCode slugs via its API, other URLs by HTTP. Results cached in `tools/.cache/` for 30 days (`--refresh` to ignore). Sites that block scripts can be listed, after checking by hand, in `tools/verified_links.txt` (reported as OK-MANUAL). |
 | `python tools/check_solutions.py [paths…]` | Proves the hidden solutions are right: runs each notebook, swaps every exercise stub (a `raise NotImplementedError` function, a `name = ...` value checked by `check_value`, or a SQL `query`) for the solution in the following `<details>` block, and requires the checks to print ✓. |
-| `python tools/ship.py [draft.py] lesson.ipynb` · `python tools/ship.py lesson.md` | The whole per-lesson routine in one step. Notebooks: build (from a percent draft), run, verify solutions, privacy scan, mark *ready* in the track README, quality gates, online link check, and a contact sheet of all plots in `tools/.cache/sheets/`. Markdown lessons: privacy, README, gates, links; lessons under `09-rust/` also run `check_rust.py`. `--offline` skips the online check. Several lessons can be shipped at once — shared files are updated under a lock. |
+| `python tools/ship.py [draft.py] lesson.ipynb` · `python tools/ship.py lesson.md` | The whole per-lesson routine in one step. Notebooks: build (from a percent draft), run, verify solutions, privacy scan, mark *ready* in the track README, quality gates, online link check, and a contact sheet of all plots in `tools/.cache/sheets/`. Markdown lessons: privacy, README, gates, links; lessons under `09-rust/` also run `check_rust.py`, lessons under `13-go/` run `check_go.py` for their own code. `--offline` skips the online check. Several lessons can be shipped at once — shared files are updated under a lock. |
 | `python tools/nbouts.py lesson.ipynb [skip]` | Prints the text outputs of the code cells, for proof-reading the prose against what the code really printed. |
 | `python tools/link_next.py <track>` | Turns each lesson's closing `**Next:** …` line into a link to the lesson that follows it (across sections too). Run after finishing a section; safe to repeat. |
 | `python tools/check_rust.py` | Rust workspace in `09-rust/code`: rustfmt, clippy, build (incl. exercises), run every example, test the solutions. |
+| `python tools/check_go.py [lesson.md]` | Go module in `13-go/code`: gofmt, `go vet`, staticcheck, exercises compile, solutions and projects tested with the race detector, every example run. Compares each `go` and `text` block of the lessons with the real code and output. With a lesson, only that lesson and its folders. |
 | `python tools/nbtool.py build x.py` | Turn a "percent format" draft (`# %%` / `# %% [markdown]` cells) into a notebook. `extract` does the reverse; `new` starts a lesson from a template. A code cell that is *meant* to show an error is marked `# %% tags=["raises-exception"]`. |
 
 ## Lesson profiles used by `check_lessons.py`
@@ -36,6 +37,7 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 | stretch | `Level: Stretch` | ≥ 400 words · ≥ 3 code cells · ≥ 1 visual · ≥ 2 exercises · ≥ 2 links |
 | lab | `*_lab.ipynb` companions | like stretch, lighter section list |
 | rust-core / rust-stretch | `09-rust/**/NN_*.md` | like core/stretch, counts fenced code blocks, also needs a "From Python" section |
+| go-core / go-stretch | `13-go/**/NN_*.md` | the same, needs a "From Python and Rust" section |
 | assignment | `A<N>_*.ipynb` | ≥ 5 tasks with solutions, "How this works" and "More practice" sections |
 | digest | `07-gen-ai/10-frontier/*.md` | ≥ 400 words, ≥ 3 links, a date, ≥ 1 visual |
 | guide | `11-interview-prep/*.md` | ≥ 400 words, ≥ 2 links |

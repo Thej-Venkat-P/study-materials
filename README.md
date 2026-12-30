@@ -1,6 +1,6 @@
 # Study materials — learn CS, data science, ML, Gen AI, Rust and security from scratch
 
-A self-contained course for revising and learning from the ground up: Python, core computer science, math, data science, machine learning, deep learning, generative AI (including a dated log of frontier papers), data structures and algorithms with LeetCode practice, Rust, system design, cybersecurity, and interview preparation. Every lesson explains before it shows, uses examples and visualizations, ends with exercises, and links to primary sources for depth.
+A self-contained course for revising and learning from the ground up: Python, core computer science, math, data science, machine learning, deep learning, generative AI (including a dated log of frontier papers), data structures and algorithms with LeetCode practice, Rust, Go, system design, cybersecurity, and interview preparation. Every lesson explains before it shows, uses examples and visualizations, ends with exercises, and links to primary sources for depth.
 
 > **New here?** Choose a [study path](#study-paths), copy the [progress tracker](11-interview-prep/07_progress_tracker_template.md), and start with the first track of your path. An interview date is already fixed? Then begin with the [roadmaps](11-interview-prep/01_roadmaps.md).
 
@@ -20,12 +20,13 @@ A self-contained course for revising and learning from the ground up: Python, co
 | 10 | [System design](10-system-design/README.md) | A method for every design question, building blocks with labs, 14 case studies, 27 assignments with rubrics | **ready** (19 lessons + 14 case studies + interview bank) |
 | 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps for three roles, behavioural stories, ML case interviews, take-home assignments, 19 timed mock sets, CV and portfolio, progress tracker, index of all 763 bank questions | **ready** (8 guides + interview bank) |
 | 12 | [Cybersecurity](12-cybersecurity/README.md) | Protecting yourself, your systems and your code: cryptography, web, hardening, detection, legal hacking practice, AI security, with optional Docker labs | **ready** (34 lessons + practice roadmap + interview bank) |
+| 13 | [Go](13-go/README.md) | Go for people who know some Python and Rust: slices, interfaces, goroutines, services, performance, data structures for DSA; three languages side by side | in progress (38 lessons + 3 projects planned) |
 
 ## Study paths
 
 - **A. Data science → ML → Gen AI:** 01 Python (basics, intermediate) → 03 Math → 04 Data science → 05 ML → 06 DL → 07 Gen AI. When you start to apply: 11 Interview prep.
 - **B. Interviews (CS side):** 01 Python (incl. data structures) → 08 DSA → 02 Core CS (databases first) → 10 System design → 11 Interview prep.
-- **C. Rust:** after 01 Python basics → 09 Rust.
+- **C. Rust and Go:** after 01 Python basics → 09 Rust → 13 Go. Go needs only the basics section of Rust.
 - **D. Security:** 01 Python basics → 02 Core CS (operating systems, networking) → 12 Cybersecurity. Its AI section also needs 07 Gen AI.
 
 Paths A and B work well in parallel (for example, A on weekdays and B on weekends).
@@ -45,7 +46,7 @@ Every lesson follows the same shape:
 Other conventions:
 
 - **Level:** *Core* lessons are enough for interviews; *Stretch* lessons add depth.
-- **Formats:** code-heavy lessons are Jupyter notebooks saved *with* their outputs, so you can read them (plots included) before running anything. Concept-heavy lessons (OS, networking, system design, paper digests) are markdown with diagrams, plus a notebook lab when a simulation helps. Rust lessons are markdown plus a Cargo project.
+- **Formats:** code-heavy lessons are Jupyter notebooks saved *with* their outputs, so you can read them (plots included) before running anything. Concept-heavy lessons (OS, networking, system design, paper digests) are markdown with diagrams, plus a notebook lab when a simulation helps. Rust and Go lessons are markdown plus a project with code that you run and test.
 - **Dates:** every lesson shows when it was last updated; fast-moving topics (models, tools, benchmarks) say "as of" a date.
 - **Your own notes and experiments:** name them `something.private.md` or copy a notebook to `06_loops.private.ipynb`. Files with `.private.` in the name are never committed and never overwritten by the tools.
 
@@ -75,7 +76,13 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 cd 09-rust/code && cargo run -p examples --bin 01_why_rust_and_setup
 ```
 
-**Recommended VS Code extensions:** Python, Jupyter, [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer), and [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) (renders the diagrams in markdown previews; GitHub renders them natively).
+**Go** (for track 13): install Go 1.27 from [go.dev/dl](https://go.dev/dl/), then
+
+```bash
+cd 13-go/code && go run ./examples/b04...
+```
+
+**Recommended VS Code extensions:** Python, Jupyter, [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer), [Go](https://marketplace.visualstudio.com/items?itemName=golang.go), and [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) (renders the diagrams in markdown previews; GitHub renders them natively).
 
 **Optional — Docker** (Postgres for SQL practice, plus JupyterLab): `docker compose up --build`. Details in [`docker/README.md`](docker/README.md).
 
@@ -88,4 +95,5 @@ The [`tools/`](tools/README.md) folder has the helpers lessons import (`studykit
 .venv/bin/python tools/check_lessons.py 01-python      # quality gates
 .venv/bin/python tools/check_links.py --online         # verify links (arXiv titles, LeetCode slugs, URLs)
 .venv/bin/python tools/check_rust.py                   # Rust workspace
+.venv/bin/python tools/check_go.py                     # Go module
 ```

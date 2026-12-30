@@ -9,6 +9,11 @@ __pycache__/
 # Rust build output
 **/target/
 
+# Go: programs built in the module folder, test binaries and profiles
+13-go/code/[biadp][0-9][0-9]_*
+13-go/code/**/*.test
+13-go/code/**/*.prof
+
 # Tool caches (link-check results etc.)
 tools/.cache/
 
