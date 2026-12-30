@@ -353,7 +353,7 @@ map[3:[the cat and the dog and the] 4:[bird]]
 - **Counting:** a missing word reads as 0, so `counts[w]++` needs no `Counter`.
 - **Sorted output:** `maps.Keys` gives the keys one after another, and `slices.Sorted` collects and sorts them.
 - **Grouping:** a missing group reads as a nil slice, and `append` accepts that. This is `defaultdict(list)` without the import.
-- **Set:** Go has no set type. A map with empty structs as values does the job. `struct{}` needs no memory. `map[point]bool` is easier to read and also fine.
+- **Set:** Go has no set type. A map with empty structs as values does the job. An empty struct has size 0 and says "only the key matters". `map[point]bool` is easier to read and takes just as much memory in Go 1.27 (measured in [Maps and sets](../05-data-structures/05_maps_and_sets.md#4-sets)).
 
 A key can be any type that `==` can compare: numbers, strings, arrays, structs made of those. A slice can't be a key (`invalid map key type []int`). Use an array or a string instead.
 

@@ -618,4 +618,4 @@ It's a depth-first search that keeps a maximum per module. No version is ever ta
 - [Dependency Resolution in Cargo](https://doc.rust-lang.org/cargo/reference/resolver.html) — the other approach, for comparison.
 - LeetCode, in this order: [Compare Version Numbers](https://leetcode.com/problems/compare-version-numbers/) (Medium) · [Course Schedule](https://leetcode.com/problems/course-schedule/) (Medium) · [Course Schedule II](https://leetcode.com/problems/course-schedule-ii/) (Medium).
 
-**Next:** section 02, lesson 01 — Generics.
+**Next:** [02-intermediate · lesson 01 — Generics](../02-intermediate/01_generics.md).

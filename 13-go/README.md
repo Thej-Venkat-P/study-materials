@@ -88,15 +88,15 @@ This sheet grows with the track.
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | Generics | Core | markdown | type parameters and constraints; `cmp.Ordered`; generic methods (1.27) and their limits; cost compared with Rust; when not to use them | planned |
-| 02 | Closures and iterators | Core | markdown | captured variables; `iter.Seq`; range over functions; `slices.Collect`; compared with generators and Rust iterators | planned |
-| 03 | Goroutines and channels | Core | markdown | `go`; `WaitGroup.Go`; buffered and unbuffered channels; closing; deadlocks (sequence diagrams); compared with asyncio, threads and Tokio | planned |
-| 04 | Select, context and concurrency patterns | Core | markdown | timeouts; cancelling with `context`; worker pool; fan-out and fan-in; pipelines; `errgroup`; goroutine leaks | planned |
-| 05 | Sync and the memory model | Core | markdown | `Mutex`, `RWMutex`, `Once`, atomics; happens-before; the race detector; what Rust checks at compile time and Go doesn't | planned |
-| 06 | Testing, benchmarks and fuzzing | Core | markdown | table tests and subtests; `httptest`; `testing/synctest`; `b.Loop`; fuzzing; coverage | planned |
-| 07 | IO, files, JSON and time | Core | markdown | `io.Reader` and `io.Writer`; buffered I/O; `encoding/json` and v2; struct tags; time and durations | planned |
-| 08 | HTTP services | Core | markdown | `net/http` with method and path patterns; middleware; client timeouts; graceful shutdown; `slog`; localhost only | planned |
-| 09 | Idiomatic Go and project layout | Core | markdown | accept interfaces, return structs; functional options; naming; folder layout; common traps | planned |
+| 01 | [Generics](02-intermediate/01_generics.md) | Core | markdown | type parameters and constraints; `cmp.Ordered`; generic methods (1.27) and their limits; cost compared with Rust; when not to use them | ready |
+| 02 | [Closures and iterators](02-intermediate/02_closures_and_iterators.md) | Core | markdown | captured variables; `iter.Seq`; range over functions; `slices.Collect`; compared with generators and Rust iterators | ready |
+| 03 | [Goroutines and channels](02-intermediate/03_goroutines_and_channels.md) | Core | markdown | `go`; `WaitGroup.Go`; buffered and unbuffered channels; closing; deadlocks (sequence diagrams); compared with asyncio, threads and Tokio | ready |
+| 04 | [Select, context and concurrency patterns](02-intermediate/04_select_context_and_concurrency_patterns.md) | Core | markdown | timeouts; cancelling with `context`; worker pool; fan-out and fan-in; pipelines; `errgroup`; goroutine leaks | ready |
+| 05 | [Sync and the memory model](02-intermediate/05_sync_and_the_memory_model.md) | Core | markdown | `Mutex`, `RWMutex`, `Once`, atomics; happens-before; the race detector; what Rust checks at compile time and Go doesn't | ready |
+| 06 | [Testing, benchmarks and fuzzing](02-intermediate/06_testing_benchmarks_and_fuzzing.md) | Core | markdown | table tests and subtests; `httptest`; `testing/synctest`; `b.Loop`; fuzzing; coverage | ready |
+| 07 | [I/O, files, JSON and time](02-intermediate/07_io_files_json_and_time.md) | Core | markdown | `io.Reader` and `io.Writer`; buffered I/O; `encoding/json` and v2; struct tags; time and durations | ready |
+| 08 | [HTTP services](02-intermediate/08_http_services.md) | Core | markdown | `net/http` with method and path patterns; middleware; client timeouts; graceful shutdown; `slog`; localhost only | ready |
+| 09 | [Idiomatic Go and project layout](02-intermediate/09_idiomatic_go_and_project_layout.md) | Core | markdown | accept interfaces, return structs; functional options; naming; folder layout; common traps | ready |
 
 ### 03-advanced
 
@@ -127,18 +127,18 @@ The Go counterpart of the data-structures sections of the Python and Rust tracks
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | Complexity and DSA in Go | Core | markdown | cost of every built-in operation; LeetCode's Go format; 64-bit `int`; built-in `min` and `max`; local test setup | planned |
-| 02 | Slices and sorting for DSA | Core | markdown | growth and shared memory in DSA code; `slices.SortFunc` and `cmp.Compare`; grids; two pointers and windows | planned |
-| 03 | Binary search and sorted data | Core | markdown | `slices.BinarySearch` and `sort.Search`; lower and upper bound; what to do without a sorted map; binary search on the answer | planned |
-| 04 | Strings and bytes for DSA | Core | markdown | `[]byte`; `[26]int` as a map key; building strings | planned |
-| 05 | Maps and sets | Core | markdown | Swiss tables; struct and array keys; sets; counting; order | planned |
-| 06 | Stacks, queues and deques | Core | markdown | slices as stacks and queues; the memory trap; ring buffer; monotonic stack and deque | planned |
-| 07 | Heaps and priority queues | Core | markdown | `container/heap`; a generic heap of your own; top-k, merge, median, Dijkstra | planned |
-| 08 | Linked lists and LRU cache | Core | markdown | `ListNode` patterns with plain pointers; `container/list`; LRU cache | planned |
-| 09 | Trees and tries | Core | markdown | traversals; search trees; tries; walking a tree with an iterator | planned |
-| 10 | Graphs and union-find | Core | markdown | adjacency lists; grids; BFS and DFS; topological order; Dijkstra; union-find | planned |
-| 11 | Advanced structures | Stretch | markdown | bits; prefix sums; Fenwick and segment tree; DP tables | planned |
-| 12 | Choosing the right structure | Core | markdown | decision guide; the complete Python → Rust → Go sheet for DSA; traps | planned |
+| 01 | [Complexity and DSA in Go](05-data-structures/01_complexity_and_dsa_in_go.md) | Core | markdown | cost of every built-in operation; LeetCode's Go format; 64-bit `int`; built-in `min` and `max`; local test setup | ready |
+| 02 | [Slices and sorting for DSA](05-data-structures/02_slices_and_sorting_for_dsa.md) | Core | markdown | growth and shared memory in DSA code; `slices.SortFunc` and `cmp.Compare`; grids; two pointers and windows | ready |
+| 03 | [Binary search and sorted data](05-data-structures/03_binary_search_and_sorted_data.md) | Core | markdown | `slices.BinarySearch` and `sort.Search`; lower and upper bound; what to do without a sorted map; binary search on the answer | ready |
+| 04 | [Strings and bytes for DSA](05-data-structures/04_strings_and_bytes_for_dsa.md) | Core | markdown | `[]byte`; `[26]int` as a map key; building strings | ready |
+| 05 | [Maps and sets](05-data-structures/05_maps_and_sets.md) | Core | markdown | Swiss tables; struct and array keys; sets; counting; order | ready |
+| 06 | [Stacks, queues and deques](05-data-structures/06_stacks_queues_and_deques.md) | Core | markdown | slices as stacks and queues; the memory trap; ring buffer; monotonic stack and deque | ready |
+| 07 | [Heaps and priority queues](05-data-structures/07_heaps_and_priority_queues.md) | Core | markdown | `container/heap`; a generic heap of your own; top-k, merge, median, Dijkstra | ready |
+| 08 | [Linked lists and LRU cache](05-data-structures/08_linked_lists_and_lru_cache.md) | Core | markdown | `ListNode` patterns with plain pointers; `container/list`; LRU cache | ready |
+| 09 | [Trees and tries](05-data-structures/09_trees_and_tries.md) | Core | markdown | traversals; search trees; tries; walking a tree with an iterator | ready |
+| 10 | [Graphs and union-find](05-data-structures/10_graphs_and_union_find.md) | Core | markdown | adjacency lists; grids; BFS and DFS; topological order; Dijkstra; union-find | ready |
+| 11 | [Advanced structures](05-data-structures/11_advanced_structures.md) | Stretch | markdown | bits; prefix sums; Fenwick and segment tree; DP tables | ready |
+| 12 | [Choosing the right structure](05-data-structures/12_choosing_the_right_structure.md) | Core | markdown | decision guide; the complete Python → Rust → Go sheet for DSA; traps | ready |
 
 ## Track files
 
