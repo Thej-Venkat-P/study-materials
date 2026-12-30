@@ -1,8 +1,8 @@
-# Study materials — learn CS, data science, ML, Gen AI and Rust from scratch
+# Study materials — learn CS, data science, ML, Gen AI, Rust and security from scratch
 
-A self-contained course for revising and learning from the ground up: Python, core computer science, math, data science, machine learning, deep learning, generative AI (including a dated log of frontier papers), data structures and algorithms with LeetCode practice, Rust, and system design. Every lesson explains before it shows, uses examples and visualizations, ends with exercises, and links to primary sources for depth.
+A self-contained course for revising and learning from the ground up: Python, core computer science, math, data science, machine learning, deep learning, generative AI (including a dated log of frontier papers), data structures and algorithms with LeetCode practice, Rust, system design, cybersecurity, and interview preparation. Every lesson explains before it shows, uses examples and visualizations, ends with exercises, and links to primary sources for depth.
 
-> **Status: being rebuilt (started 2026-11-10).** Tracks are being written one at a time; the table below shows what's ready. The previous version is parked in [`_legacy/`](_legacy/README.md) until each track is replaced.
+> **New here?** Choose a [study path](#study-paths), copy the [progress tracker](11-interview-prep/07_progress_tracker_template.md), and start with the first track of your path. An interview date is already fixed? Then begin with the [roadmaps](11-interview-prep/01_roadmaps.md).
 
 ## Tracks
 
@@ -18,12 +18,12 @@ A self-contained course for revising and learning from the ground up: Python, co
 | 08 | [Data structures & algorithms](08-dsa/README.md) | Patterns with visual walkthroughs and Python templates, 296 tracked LeetCode problems (NeetCode 150, Blind 75, Grind 75), the same patterns in Rust | **ready** (25 lessons + interview bank + problem tracker) |
 | 09 | [Rust](09-rust/README.md) | Rust from scratch for Python developers, with side-by-side translations | **ready** (43 lessons + 3 projects) |
 | 10 | [System design](10-system-design/README.md) | A method for every design question, building blocks with labs, 14 case studies, 27 assignments with rubrics | **ready** (19 lessons + 14 case studies + interview bank) |
-| 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps, behavioural, ML case interviews, mock sets, progress tracker | planned |
+| 11 | [Interview prep](11-interview-prep/README.md) | Roadmaps for three roles, behavioural stories, ML case interviews, take-home assignments, 19 timed mock sets, CV and portfolio, progress tracker, index of all 763 bank questions | **ready** (8 guides + interview bank) |
 | 12 | [Cybersecurity](12-cybersecurity/README.md) | Protecting yourself, your systems and your code: cryptography, web, hardening, detection, legal hacking practice, AI security, with optional Docker labs | **ready** (34 lessons + practice roadmap + interview bank) |
 
 ## Study paths
 
-- **A. Data science → ML → Gen AI:** 01 Python (basics, intermediate) → 03 Math → 04 Data science → 05 ML → 06 DL → 07 Gen AI.
+- **A. Data science → ML → Gen AI:** 01 Python (basics, intermediate) → 03 Math → 04 Data science → 05 ML → 06 DL → 07 Gen AI. When you start to apply: 11 Interview prep.
 - **B. Interviews (CS side):** 01 Python (incl. data structures) → 08 DSA → 02 Core CS (databases first) → 10 System design → 11 Interview prep.
 - **C. Rust:** after 01 Python basics → 09 Rust.
 - **D. Security:** 01 Python basics → 02 Core CS (operating systems, networking) → 12 Cybersecurity. Its AI section also needs 07 Gen AI.

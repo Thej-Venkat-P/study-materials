@@ -1,7 +1,6 @@
-# Legacy knowledge base (v0.9.1) — read-only, temporary
+# Legacy knowledge base (v0.9.1) — replaced
 
-This folder holds the previous version of these study materials (built July 2026). It is kept **only as source material** while the new tracks are written.
-- Once a new track is complete, its legacy folders are deleted.
+This folder held the previous version of these study materials (built July 2026) while the new tracks were written. All its folders are replaced and deleted. Only this table is left.
 - The full original stays in git history: `git show a279a06:<old path>`, for example `git show a279a06:02-python/fundamentals/README.md`.
 
 Study from the new tracks listed in the [root README](../README.md), not from here.
@@ -21,4 +20,4 @@ Study from the new tracks listed in the [root README](../README.md), not from he
 | ~~`07-dsa`~~ | `08-dsa/` — **deleted 2026-12-26** (track complete; still in git history) |
 | *(none — new)* | `09-rust/` |
 | ~~`08-system-design`~~ | `10-system-design/` — **deleted 2026-12-26** (track complete; still in git history) |
-| `interviews/*` | `11-interview-prep/` |
+| ~~`interviews/*`~~ | `11-interview-prep/` — **deleted 2026-12-30** (track complete; still in git history) |

@@ -1,6 +1,6 @@
 # Data science — interview question bank
 
-Level: Core · updated: 2026-11-22
+**04 · Data science › Interview bank** · 51 questions · Level: Core · updated: 2026-11-22
 
 **How to use this bank.** 51 questions in 9 groups that follow the track in order: the workflow and NumPy, pandas, data collection, cleaning, exploratory analysis and visualization, feature engineering, leakage and splitting, larger data, and the end-to-end case study. Cover the answer, say yours out loud as if to an interviewer (60 to 90 seconds, with one concrete example from your own work or from the lessons), then open the answer and compare. Every question ends with the lesson that teaches it; go back there when your answer was thin. Questions on leakage, splitting and feature engineering come up in almost every applied interview, so spend extra time on groups 6 and 7.
 

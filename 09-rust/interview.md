@@ -566,7 +566,7 @@ Lesson: [Performance and profiling](03-advanced/07_performance_and_profiling.md)
 
 ## Python interop
 
-**Q42. How would you speed up a slow Python function with Rust, and how does the pieces fit together?**
+**Q42. How would you speed up a slow Python function with Rust, and how do the pieces fit together?**
 
 <details><summary>Answer</summary>
 

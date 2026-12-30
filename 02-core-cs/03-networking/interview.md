@@ -1,6 +1,6 @@
 # Networking — interview question bank
 
-Level: Core · updated: 2026-11-20
+**02 · Core CS › 03 Networking › Interview bank** · 49 questions · Level: Core · updated: 2026-11-20
 
 **How to use this bank.** 49 questions in 10 topic groups that follow lessons 01 to 10 of the track. Cover the answer, say yours out loud as if to an interviewer (60 to 90 seconds, with one concrete example), then open the answer and compare. Every question ends with the lesson that teaches it; go back there when your answer was thin. Each group runs from basic to harder, and the "Putting it together" group is where interviewers love to start. Defaults and product names (cloud services, browser behaviour, adoption of HTTP/3 and TLS versions) change; the answers describe the situation as of November 2026 and name the standard (RFC) where there is one. The lessons also have their own Interview corner and exercises for more practice.
 

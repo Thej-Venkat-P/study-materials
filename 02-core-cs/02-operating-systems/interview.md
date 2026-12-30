@@ -1,6 +1,6 @@
 # Operating systems — interview question bank
 
-Level: Core · updated: 2026-11-20
+**02 · Core CS › 02 Operating systems › Interview bank** · 40 questions · Level: Core · updated: 2026-11-20
 
 **How to use this bank.** Forty questions in ten groups, one group per lesson of the track, in lesson order (so earlier groups are the basics and later groups build on them). Cover the answer, say yours out loud as if to an interviewer (aim for 60 to 90 seconds, with one concrete example), then open the answer and compare. Every question ends with the lesson that teaches it; go back there when your answer was thin. Linux details are for Linux (kernel 7.0 at the time of writing); other systems differ in the details but not in the ideas. Worked numbers in the answers (waiting times, address translation) are good to practise on paper.
 

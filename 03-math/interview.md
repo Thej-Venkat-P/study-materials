@@ -1,6 +1,6 @@
 # Math for data science — interview question bank
 
-Level: Core · updated: 2026-11-21
+**03 · Math › Interview bank** · 57 questions · Level: Core · updated: 2026-11-21
 
 **How to use this bank.** Fifty-seven questions in thirteen groups that follow the track in order: calculus and optimisation, linear algebra, probability, statistics, A/B testing, regression, Bayesian thinking, and information theory. Most of the weight is on probability, statistics and experimentation, because that is where data-science interviews dig deepest. Cover the answer, say yours out loud as if to an interviewer (aim for 60 to 90 seconds, with one number or one concrete example), then open the answer and compare. Every question ends with the lesson that teaches it; go back there when your answer was thin. Questions with numbers are worth practising on paper first.
 

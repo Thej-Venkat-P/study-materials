@@ -1,6 +1,6 @@
 # Databases — interview question bank
 
-Level: Core · updated: 2026-11-13
+**02 · Core CS › 01 Databases › Interview bank** · 58 questions · Level: Core · updated: 2026-11-13
 
 **How to use this bank.** Fifty-eight questions in eight groups, each group running from easy to hard. Cover the answer, say yours out loud as if to an interviewer (aim for 60–90 seconds, with one concrete example), then open the answer and compare. Every question ends with the lesson that teaches it — go back there when your answer was thin. For SQL writing practice (as opposed to explaining), use the exercises in the lessons and the practice list in [lesson 17](17_sql_interview_playbook.ipynb). Product-specific details (defaults, syntax) differ between PostgreSQL, MySQL, SQL Server and SQLite; the answers say "in PostgreSQL" where it matters.
 

@@ -1,6 +1,6 @@
 # Machine learning — interview question bank
 
-Level: Core · updated: 2026-11-28
+**05 · Machine learning › Interview bank** · 60 questions · Level: Core · updated: 2026-11-28
 
 **How to use this bank.** 60 questions in 8 groups that follow the track in order: foundations, linear models, trees and ensembles, other classifiers, unsupervised learning, evaluation and tuning, practice topics (pipelines, time series, recommenders), and production (MLOps, system design, projects). Cover the answer, say yours out loud as if to an interviewer (60 to 90 seconds, with one concrete example), then open the answer and compare. Every answer ends with the lesson that teaches it; go back there when your answer was thin. Groups 6 and 8 come up in almost every applied ML interview, and the system design questions (Q55 to Q58) are often a whole interview round of their own.
 

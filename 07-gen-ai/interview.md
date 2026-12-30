@@ -1,6 +1,6 @@
 # Generative AI — interview question bank
 
-Level: Core · updated: 2026-12-04
+**07 · Generative AI › Interview bank** · 71 questions · Level: Core · updated: 2026-12-04
 
 **How to use this bank.** 71 questions in 9 groups that follow the track in order: LLM foundations, architectures, training and alignment, inference and serving, prompting and evaluation, retrieval-augmented generation, agents, image generation, and multimodal and world models. Within each group the questions go from basic to advanced. Cover the answer, say yours out loud as if to an interviewer (60 to 90 seconds, with one concrete number, formula or example), then open the answer and compare. Every answer ends with the lesson that teaches it; go back there when your answer was thin. Groups 1, 4 and 6 come up in almost every LLM-engineering interview; groups 2 and 3 dominate research and training roles. Facts that change quickly (model names, releases) are dated in the lessons; this bank sticks to the ideas that last.
 

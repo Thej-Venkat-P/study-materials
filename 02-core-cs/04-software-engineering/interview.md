@@ -1,6 +1,6 @@
 # Software engineering and project management — interview question bank
 
-Level: Core · updated: 2026-11-20
+**02 · Core CS › 04 Software engineering › Interview bank** · 44 questions · Level: Core · updated: 2026-11-20
 
 **How to use this bank.** Forty-four questions in ten groups, one group per lesson of the track, in lesson order. Cover the answer, say yours out loud as if to an interviewer (aim for 60 to 90 seconds, with one concrete example from a project you know), then open the answer and compare. Every question ends with the lesson that teaches it; go back there when your answer was thin. Questions marked **(situational)** describe a messy real situation: interviewers use them to see your judgement, so state your assumptions, name the trade-offs and give a first step, not only a definition. Process names (Scrum, Kanban, DORA) are quoted as of November 2026; guides are revised from time to time, so check the current edition before an interview.
 

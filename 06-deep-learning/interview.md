@@ -1,6 +1,6 @@
 # Deep learning — interview question bank
 
-Level: Core · updated: 2026-11-28
+**06 · Deep learning › Interview bank** · 54 questions · Level: Core · updated: 2026-11-28
 
 **How to use this bank.** 54 questions in 9 groups that follow the track in order: neural-network foundations, optimisation and training dynamics, regularisation and normalisation, PyTorch, convolutional networks, sequence models, attention and transformers, representation learning and generative models, and practical deep learning. Cover the answer, say yours out loud as if to an interviewer (60 to 90 seconds, with one concrete example or formula), then open the answer and compare. Every answer ends with the lesson that teaches it; go back there when your answer was thin. Groups 7 and 9 come up in almost every machine-learning interview today; group 1's backpropagation and softmax questions are the classic warm-up.
 
