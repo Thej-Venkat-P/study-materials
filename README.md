@@ -79,7 +79,7 @@ cd 09-rust/code && cargo run -p examples --bin 01_why_rust_and_setup
 **Go** (for track 13): install Go 1.27 from [go.dev/dl](https://go.dev/dl/), then
 
 ```bash
-cd 13-go/code && go run ./examples/b04...
+cd 13-go/code && go run ./examples/b01...
 ```
 
 **Recommended VS Code extensions:** Python, Jupyter, [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer), [Go](https://marketplace.visualstudio.com/items?itemName=golang.go), and [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) (renders the diagrams in markdown previews; GitHub renders them natively).

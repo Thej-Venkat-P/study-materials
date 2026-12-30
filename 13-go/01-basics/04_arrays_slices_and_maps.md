@@ -1,6 +1,6 @@
 # Arrays, slices and maps — know when two slices share memory
 
-**13 · Go › Basics · Lesson 04** · ~75 min · Level: Core · Prerequisites: lessons 01–03 of this section (setup, variables, functions), [Python list internals](../../01-python/04-data-structures/02_list_internals.ipynb), [Rust collections](../../09-rust/01-basics/10_collections.md) · updated: 2026-12-30
+**13 · Go › Basics · Lesson 04** · ~75 min · Level: Core · Prerequisites: [Variables, types and zero values](02_variables_types_and_zero_values.md), [Control flow and functions](03_control_flow_and_functions.md), [Python list internals](../../01-python/04-data-structures/02_list_internals.ipynb), [Rust collections](../../09-rust/01-basics/10_collections.md) · updated: 2026-12-30
 
 > **Run the example** (from `13-go/code`): `go run ./examples/b04...`
 > **Check your exercises:** `go test ./exercises/b04...`, one exercise only: `go test ./exercises/b04... -run TestChunk` · solutions in `code/solutions/b04_arrays_slices_and_maps/`
@@ -308,7 +308,7 @@ broken["x"] = 1
 panic: assignment to entry in nil map
 ```
 
-**What just happened:** a nil map reads like an empty one, but there's no table to write to. `append` can solve this for slices because it returns a new header. An assignment to a map returns nothing. So create a map with `map[string]int{}` or `make(map[string]int)`. (`defer` and `recover` caught the panic here, so that the example can go on. Lesson 08 explains both.)
+**What just happened:** a nil map reads like an empty one, but there's no table to write to. `append` can solve this for slices because it returns a new header. An assignment to a map returns nothing. So create a map with `map[string]int{}` or `make(map[string]int)`. (`defer` and `recover` caught the panic here, so that the example can go on. [Lesson 08](08_errors_defer_and_panic.md) explains both.)
 
 **The order is random on purpose.** Two loops over the same map may give different orders, so that nobody relies on one. `fmt.Println` sorts the keys, which is why the output above is stable.
 
@@ -605,4 +605,4 @@ All stored subsets were windows onto the few arrays that `path` used on its way.
 - [Robust generic functions on slices](https://go.dev/blog/generic-slice-functions) — why `slices.Delete` sets the freed places to zero.
 - LeetCode, in this order: [Remove Element](https://leetcode.com/problems/remove-element/) (Easy) · [Group Anagrams](https://leetcode.com/problems/group-anagrams/) (Medium) · [Top K Frequent Words](https://leetcode.com/problems/top-k-frequent-words/) (Medium) · [Subsets](https://leetcode.com/problems/subsets/) (Medium).
 
-**Next:** lesson 05 — Strings, runes and bytes.
+**Next:** [lesson 05 — Strings, runes and bytes](05_strings_runes_and_bytes.md).

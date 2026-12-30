@@ -40,13 +40,13 @@ go version            # go1.27.x
 go env GOPATH         # where downloaded packages and tools go, usually ~/go
 ```
 
-Run all commands of this track in the folder `13-go/code`, which is one Go module. The three dots save you from typing long folder names: `b04...` finds the folder that starts with `b04`.
+Run all commands of this track in the folder `13-go/code`, which is one Go module. The three dots save you from typing long folder names: `b01...` finds the folder that starts with `b01`.
 
 ```bash
 cd 13-go/code
-go run ./examples/b04...                      # the example of basics lesson 04
-go test ./exercises/b04...                    # YOUR exercises: fail until you solve them
-go test ./exercises/b04... -run TestChunk     # one exercise
+go run ./examples/b01...                      # the example of basics lesson 01
+go test ./exercises/b01...                    # YOUR exercises: fail until you solve them
+go test ./exercises/b01... -run TestArea      # one exercise
 go test ./solutions/...                       # the reference solutions: all pass
 ```
 
@@ -74,15 +74,15 @@ This sheet grows with the track.
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | Why Go and setup | Core | markdown | what Go was made for; fast builds, one binary, garbage collector; where it runs today; `go mod init`, `run`, `build`, `test`, `fmt`, `vet`; how a program is compiled (picture) | planned |
-| 02 | Variables, types and zero values | Core | markdown | `var` and `:=`; zero values; constants and `iota`; integer sizes and wrap-around; explicit conversions; the shadowing trap | planned |
-| 03 | Control flow and functions | Core | markdown | `if` with a start statement; one `for` for everything; `range` over numbers; `switch`; several return values; variadic functions; first look at `defer` | planned |
+| 01 | [Why Go and setup](01-basics/01_why_go_and_setup.md) | Core | markdown | what Go was made for; fast builds, one binary, garbage collector; where it runs today; `go mod init`, `run`, `build`, `test`, `fmt`, `vet`; how a program is compiled (picture) | ready |
+| 02 | [Variables, types and zero values](01-basics/02_variables_types_and_zero_values.md) | Core | markdown | `var` and `:=`; zero values; constants and `iota`; integer sizes and wrap-around; explicit conversions; the shadowing trap | ready |
+| 03 | [Control flow and functions](01-basics/03_control_flow_and_functions.md) | Core | markdown | `if` with a start statement; one `for` for everything; `range` over numbers; `switch`; several return values; variadic functions; first look at `defer` | ready |
 | 04 | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) | Core | markdown | the slice header; `append` and shared memory; `copy`, nil and empty; maps, comma ok, random order; packages `slices` and `maps` | ready |
-| 05 | Strings, runes and bytes | Core | markdown | UTF-8; indexing gives bytes; `strings.Builder`; `strconv`; `fmt` verbs | planned |
-| 06 | Structs, methods and pointers | Core | markdown | pointers compared with Rust references; value and pointer receivers; embedding instead of inheritance; `new(value)` | planned |
-| 07 | Interfaces | Core | markdown | satisfied without saying so; small interfaces; type switches; the nil-interface trap; compared with traits and `Protocol` | planned |
-| 08 | Errors, defer and panic | Core | markdown | errors as values; wrapping with `%w`; `errors.Is` and `errors.AsType`; order of `defer`; `panic` and `recover`; compared with exceptions and `Result` | planned |
-| 09 | Packages, modules and tooling | Core | markdown | exported names; `internal`; `go.mod` and `go.sum`; versions; workspaces; `go vet`, `staticcheck`, `go fix`, `go doc` | planned |
+| 05 | [Strings, runes and bytes](01-basics/05_strings_runes_and_bytes.md) | Core | markdown | UTF-8; indexing gives bytes; `strings.Builder`; `strconv`; `fmt` verbs | ready |
+| 06 | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) | Core | markdown | pointers compared with Rust references; value and pointer receivers; embedding instead of inheritance; `new(value)` | ready |
+| 07 | [Interfaces](01-basics/07_interfaces.md) | Core | markdown | satisfied without saying so; small interfaces; type switches; the nil-interface trap; compared with traits and `Protocol` | ready |
+| 08 | [Errors, defer and panic](01-basics/08_errors_defer_and_panic.md) | Core | markdown | errors as values; wrapping with `%w`; `errors.Is` and `errors.AsType`; order of `defer`; `panic` and `recover`; compared with exceptions and `Result` | ready |
+| 09 | [Packages, modules and tooling](01-basics/09_packages_modules_and_tooling.md) | Core | markdown | exported names; `internal`; `go.mod` and `go.sum`; versions; workspaces; `go vet`, `staticcheck`, `go fix`, `go doc` | ready |
 
 ### 02-intermediate
 
