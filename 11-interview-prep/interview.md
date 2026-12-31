@@ -1,6 +1,6 @@
-# Interview questions — the index of all 14 banks, and 28 questions that no single bank contains
+# Interview questions — the index of all 15 banks, and 28 questions that no single bank contains
 
-**11 · Interview preparation › Interview bank** · 28 cross-topic questions, 763 in the other banks · Level: Core · updated: 2026-12-30
+**11 · Interview preparation › Interview bank** · 28 cross-topic questions, 823 in the other banks · Level: Core · updated: 2026-12-31
 
 **How to use this page.** Choose your banks with the table and the diagram. Go through them with the two-week plan. Then answer the 28 questions at the end: each one connects two or three tracks, as real interviews do. Always answer **aloud** first, and open the answer afterwards.
 
@@ -28,9 +28,10 @@ For practice with a clock, use [the mock interview sets](06_mock_interview_sets.
 | [Generative AI](../07-gen-ai/interview.md) | 71 | basic → advanced in each group | Gen AI, LLM system design | 2 | 2 | 1 | 3 h |
 | [Data structures and algorithms](../08-dsa/interview.md) | 57 | 18 basic, 23 intermediate, 16 advanced | live coding | 2 | 1 | 2 | 2 h 20 |
 | [Rust](../09-rust/interview.md) | 55 | by topic, from ownership to Python interop | coding in Rust, if the ad asks for it | 3 | 3 | 3 | 2 h 10 |
+| [Go](../13-go/interview.md) | 60 | by topic, from slices to services; mostly bugs to find | coding in Go, if the ad asks for it | 3 | 3 | 3 | 2 h 50 |
 | [System design](../10-system-design/interview.md) | 52 | 19 basic, 20 intermediate, 13 advanced | system design | 3 | 1 | 1 | 2 h 10 |
 | [Cybersecurity](../12-cybersecurity/interview.md) | 53 | 13 easy, 30 medium, 10 hard | security questions, AI security | 3 | 3 | 2 | 2 h 30 |
-| **All 14** | **763** | | | | | | **30 h 50** |
+| **All 15** | **823** | | | | | | **33 h 40** |
 
 *One pass* is an estimate: 2 minutes per question to think, speak and mark, plus the time to read the answer (200 words per minute), rounded to 10 minutes. The questions were counted by a script in December 2026.
 
@@ -40,9 +41,9 @@ What this means for your role:
 |---|---|---|---|
 | Banks with a 1 | 288 questions, 11 h 30 | 231 questions, 9 h 30 | 239 questions, 10 h |
 | Banks with a 2 | 226 questions, 9 h 10 | 335 questions, 13 h 20 | 321 questions, 13 h |
-| Banks with a 3 | 249 questions, 10 h 10 | 197 questions, 8 h | 203 questions, 7 h 50 |
+| Banks with a 3 | 309 questions, 13 h | 257 questions, 10 h 50 | 263 questions, 10 h 40 |
 
-Start with the banks marked 1. That is 9 to 12 hours, or two weeks with an hour a day. The numbers are a suggestion: **the job ad wins**. If it says "Rust" three times, Rust is a 1.
+Start with the banks marked 1. That is 9 to 12 hours, or two weeks with an hour a day. The numbers are a suggestion: **the job ad wins**. If it says "Rust" or "Go" three times, that language is a 1.
 
 ---
 
@@ -89,10 +90,11 @@ This plan is a **repetition**, one hour a day. You need it when you have worked 
 | 3 | Data structures and algorithms Q1–Q29, Data science Q1–Q26 | 55 | 10 | Data structures and algorithms Q30–Q57, Data science Q27–Q51 | 53 |
 | 4 | Deep learning Q1–Q27, Generative AI Q1–Q36 | 63 | 11 | Deep learning Q28–Q54, Generative AI Q37–Q71 | 62 |
 | 5 | System design Q1–Q26, Software engineering Q1–Q22, Networking Q1–Q25 | 73 | 12 | System design Q27–Q52, Software engineering Q23–Q44, Networking Q26–Q49 | 72 |
-| 6 | Operating systems Q1–Q20, Rust Q1–Q28, Cybersecurity Q1–Q27 | 75 | 13 | Operating systems Q21–Q40, Rust Q29–Q55, Cybersecurity Q28–Q53 | 73 |
+| 6 | Operating systems Q1–Q20, Rust Q1–Q28 or Go Q1–Q31, Cybersecurity Q1–Q27 | 75 to 78 | 13 | Operating systems Q21–Q40, Rust Q29–Q55 or Go Q32–Q60, Cybersecurity Q28–Q53 | 73 to 75 |
 | 7 | everything marked with −, then cross-topic Q1–Q14 | | 14 | everything still marked with −, then cross-topic Q15–Q28 | |
 
 - **Check your + marks.** Each day, answer two of them aloud. If one fails, you mark too kindly.
+- **Rust or Go:** the plan has room for one of them. Take the language from the job ad. If it names neither, leave both out.
 - **Shorter for your role:** leave out the banks marked 3. Days 6 and 13 then become free or short. Use them for lessons behind the − questions.
 - **An interview in four days?** Take only the banks for the rounds in your invitation, and only step 1 and step 2.
 

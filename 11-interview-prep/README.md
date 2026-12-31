@@ -14,7 +14,7 @@ Turns the other tracks into a plan for an interview: roadmaps by role, behaviour
 | "I'm still learning, no interview yet." | [Progress tracker](07_progress_tracker_template.md): copy it, and tick off the lessons |
 | "I send applications and hear nothing." | [CV and portfolio](08_resume_and_portfolio.md) |
 | "I know the topics but get nervous." | [Mock interview sets](06_mock_interview_sets.md): begin with set 1 |
-| "I need questions to practise." | [The index of all 14 banks](interview.md), with a two-week plan |
+| "I need questions to practise." | [The index of all 15 banks](interview.md), with a two-week plan |
 
 ## Curriculum
 
@@ -25,13 +25,13 @@ Turns the other tracks into a plan for an interview: roadmaps by role, behaviour
 | 03 | [Behavioral STAR](03_behavioral_star.md) | Core | markdown | STAR method; story-bank template; common questions; leadership-principle-style prompts | ready |
 | 04 | [ML case interviews](04_ml_case_interviews.md) | Core | markdown | product/ML case framework; metrics and experimentation cases; worked examples | ready |
 | 05 | [Take home assignments](05_take_home_assignments.md) | Core | markdown | approach; structure; what graders look for; template | ready |
-| 06 | [Mock interview sets](06_mock_interview_sets.md) | Core | markdown | timed mixed sets per round (coding, SQL, stats, ML, GenAI, SD, Rust, behavioural) linking to the track banks | ready |
+| 06 | [Mock interview sets](06_mock_interview_sets.md) | Core | markdown | timed mixed sets per round (coding, SQL, stats, ML, GenAI, SD, behavioural, Rust, security, Go) linking to the track banks | ready |
 | 07 | [Progress tracker template](07_progress_tracker_template.md) | Core | markdown | copy to `PROGRESS.private.md` (gitignored); per-track checklists | ready |
 | 08 | [Resume and portfolio](08_resume_and_portfolio.md) | Stretch | markdown | resume tips; portfolio projects mapped to tracks | ready |
 
 ## Track files
 
-- [interview.md](interview.md) — the index of all 14 question banks, a two-week plan, and 28 questions that connect several tracks
+- [interview.md](interview.md) — the index of all 15 question banks, a two-week plan, and 28 questions that connect several tracks
 
 ## Sources and further study
 

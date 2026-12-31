@@ -1,6 +1,6 @@
 # 13 · Go — from scratch, for people who know some Python and Rust
 
-> **Status: in progress (started 2026-12-30).** Lessons marked `ready` in the [curriculum](#curriculum) are written and checked: every example, solution and project is built and tested by `tools/check_go.py`. The others are planned and have no link yet.
+> **Status: complete (2026-12-31).** All 38 lessons (26 core language and practice + 12 data structures for DSA), the Python lab, the 3 projects and the interview bank are written and checked. Every example, solution and project is built and tested by `tools/check_go.py`, which also compares the code and output in the text with the files.
 
 Go from the basics to advanced topics: slices, structs and interfaces, errors as values, generics and iterators, goroutines and channels, HTTP services, performance, databases, and data structures for DSA. The track is built like the [Rust track](../09-rust/README.md), but it assumes that you know the basics of Python and Rust. No lesson explains what a loop or a struct is. Each one shows how Go does it, compares the three languages side by side, and spends its time on what is new.
 
@@ -58,15 +58,54 @@ Useful extras: the VS Code extension [Go](https://marketplace.visualstudio.com/i
 
 ## Python to Rust to Go cheat sheet
 
-This sheet grows with the track.
+Go features that are newer than Go 1.21 show their version. The last column tells you where the details are.
 
 | Task | Python | Rust | Go | Learn it in |
 |---|---|---|---|---|
+| run, test | `python main.py`, `pytest` | `cargo run`, `cargo test` | `go run .`, `go test ./...` | [Why Go and setup](01-basics/01_why_go_and_setup.md) |
+| new variable | `n = 5` | `let mut n = 5;` | `n := 5` | [Variables, types and zero values](01-basics/02_variables_types_and_zero_values.md) |
+| variable without a value | `n = None` | `let n: i32;`, not readable yet | `var n int`, starts at 0 | [Variables, types and zero values](01-basics/02_variables_types_and_zero_values.md) |
+| integer to float | `float(n)` | `n as f64` | `float64(n)` | [Variables, types and zero values](01-basics/02_variables_types_and_zero_values.md) |
+| named constants | `class Color(Enum):` | `enum Color { Red, Green }` | `const ( Red Color = iota; Green )` | [Variables, types and zero values](01-basics/02_variables_types_and_zero_values.md) |
+| count from 0 to 9 | `for i in range(10):` | `for i in 0..10 { … }` | `for i := range 10 { … }` (Go 1.22) | [Control flow and functions](01-basics/03_control_flow_and_functions.md) |
+| index and value | `for i, v in enumerate(a):` | `for (i, v) in a.iter().enumerate() { … }` | `for i, v := range a { … }` | [Control flow and functions](01-basics/03_control_flow_and_functions.md) |
+| repeat while true | `while n > 0:` | `while n > 0 { … }` | `for n > 0 { … }` | [Control flow and functions](01-basics/03_control_flow_and_functions.md) |
 | growable list | `a = [1, 2]` | `let mut a = vec![1, 2];` | `a := []int{1, 2}` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
 | append | `a.append(3)` | `a.push(3);` | `a = append(a, 3)` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
 | part of a list | `a[1:3]`, a copy | `&a[1..3]`, a borrowed view | `a[1:3]`, a view that shares memory | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
+| real copy of a list | `a.copy()` | `a.clone()` | `slices.Clone(a)` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
+| sort | `a.sort()` | `a.sort();` | `slices.Sort(a)` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
 | dictionary | `{"tea": 4}` | `HashMap::from([("tea", 4)])` | `map[string]int{"tea": 4}` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
 | is the key there? | `k in d` | `d.contains_key(&k)` | `_, ok := d[k]` | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
+| keys in order | `sorted(d)` | collect `d.keys()`, then sort | `slices.Sorted(maps.Keys(d))` (Go 1.23) | [Arrays, slices and maps](01-basics/04_arrays_slices_and_maps.md) |
+| values in a text | `f"{name}: {n}"` | `format!("{name}: {n}")` | `fmt.Sprintf("%s: %d", name, n)` | [Strings, runes and bytes](01-basics/05_strings_runes_and_bytes.md) |
+| text to number | `int(s)` | `s.parse::<i32>()` | `n, err := strconv.Atoi(s)` | [Strings, runes and bytes](01-basics/05_strings_runes_and_bytes.md) |
+| characters of a text | `for c in s:` | `for c in s.chars() { … }` | `for _, r := range s { … }` | [Strings, runes and bytes](01-basics/05_strings_runes_and_bytes.md) |
+| split a text | `s.split(",")` | `s.split(',')` | `strings.Split(s, ",")` | [Strings, runes and bytes](01-basics/05_strings_runes_and_bytes.md) |
+| type with fields | `@dataclass` | `struct P { x: i32 }` | `type P struct { X int }` | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| method that reads | `def area(self):` | `fn area(&self) -> f64` | `func (s Square) Area() float64` | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| method that changes | `def inc(self):` | `fn inc(&mut self)` | `func (c *Counter) Inc()` | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| build on another type | `class Dog(Animal):` | a field `animal: Animal` | `type Dog struct { Animal }` | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| create such a value | `Dog("Rex")` | `Dog { animal: Animal { name } }` | `Dog{Animal: Animal{Name: "Rex"}}`; the short `Dog{Name: "Rex"}` needs Go 1.27 | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| value or "not set" | `limit: int \| None = None` | `Option<i32>` | `*int`, set with `new(5)` (Go 1.26) | [Structs, methods and pointers](01-basics/06_structs_methods_and_pointers.md) |
+| describe behaviour | `class Shape(Protocol):` | `trait Shape { fn area(&self) -> f64; }` | `type Shape interface { Area() float64 }` | [Interfaces](01-basics/07_interfaces.md) |
+| which type is inside? | `isinstance(x, str)` | `match` on an `enum` | `s, ok := x.(string)` | [Interfaces](01-basics/07_interfaces.md) |
+| report an error | `raise ValueError("bad")` | `return Err("bad".into());` | `return errors.New("bad")` | [Errors, defer and panic](01-basics/08_errors_defer_and_panic.md) |
+| pass an error on | happens by itself | `let v = load()?;` | `if err != nil { return fmt.Errorf("load: %w", err) }` | [Errors, defer and panic](01-basics/08_errors_defer_and_panic.md) |
+| recognise an error | `except FileNotFoundError:` | `e.kind() == ErrorKind::NotFound` | `errors.Is(err, os.ErrNotExist)` | [Errors, defer and panic](01-basics/08_errors_defer_and_panic.md) |
+| close at the end | `with open(p) as f:` | by itself, through `Drop` | `defer f.Close()` | [Errors, defer and panic](01-basics/08_errors_defer_and_panic.md) |
+| public or private | `_name` is private by convention | `pub fn name()` is public | `Name` is public, `name` is private | [Packages, modules and tooling](01-basics/09_packages_modules_and_tooling.md) |
+| generic function | `def first[T](a: list[T]) -> T:` | `fn first<T>(a: &[T]) -> &T` | `func First[T any](a []T) T` | [Generics](02-intermediate/01_generics.md) |
+| values one by one | `yield v` | `impl Iterator<Item = i32>` | `iter.Seq[int]` (Go 1.23) | [Closures and iterators](02-intermediate/02_closures_and_iterators.md) |
+| start tasks and wait | `await asyncio.gather(f(), g())` | `thread::spawn(f).join()` | `wg.Go(f)`, then `wg.Wait()` (Go 1.25) | [Goroutines and channels](02-intermediate/03_goroutines_and_channels.md) |
+| channel with 10 places | `queue.Queue(10)` | `mpsc::sync_channel(10)` | `make(chan int, 10)` | [Goroutines and channels](02-intermediate/03_goroutines_and_channels.md) |
+| time limit | `async with asyncio.timeout(2):` | `rx.recv_timeout(limit)` | `context.WithTimeout(ctx, 2*time.Second)` | [Select, context and concurrency patterns](02-intermediate/04_select_context_and_concurrency_patterns.md) |
+| protect shared data | `with lock:` | `*m.lock().unwrap() += 1;` | `mu.Lock()`, then `defer mu.Unlock()` | [Sync and the memory model](02-intermediate/05_sync_and_the_memory_model.md) |
+| write a test | `def test_add():` with `assert` | `#[test]` with `assert_eq!` | `func TestAdd(t *testing.T)` with `t.Errorf` | [Testing, benchmarks and fuzzing](02-intermediate/06_testing_benchmarks_and_fuzzing.md) |
+| value to JSON | `json.dumps(v)` | `serde_json::to_string(&v)` (crate) | `json.Marshal(v)` | [I/O, files, JSON and time](02-intermediate/07_io_files_json_and_time.md) |
+| HTTP with a time limit | `urlopen(url, timeout=5)` | a crate, for example `reqwest` | `http.Client{Timeout: 5 * time.Second}` | [HTTP services](02-intermediate/08_http_services.md) |
+| query with a value | `cur.execute(sql, (id,))` | a crate, for example `sqlx` | `db.QueryContext(ctx, sql, id)` | [Databases and SQL](03-advanced/04_databases_and_sql.md) |
+| everything for DSA | sheet in lesson 12 | sheet in lesson 12 | sheet in lesson 12 | [Choosing the right structure](05-data-structures/12_choosing_the_right_structure.md) |
 
 ## Curriculum
 
@@ -102,14 +141,14 @@ This sheet grows with the track.
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | Scheduler and garbage collector | Core | markdown | goroutines, threads and processors (picture); growing stacks; the collector with `GOGC` and `GOMEMLIMIT`; the Green Tea collector | planned |
-| 02 | Memory layout and performance | Core | markdown | padding; escape analysis; `pprof`; `benchstat`; profile-guided optimisation; one task measured in Python, Go and Rust | planned |
-| 03 | Advanced concurrency | Core | markdown | semaphores; `singleflight`; rate limiting; backpressure; `sync.Map` and `sync.Pool`; the goroutine-leak profile | planned |
-| 04 | Databases and SQL | Core | markdown | `database/sql`: pool, context, transactions; SQL injection; SQLite in one file | planned |
-| 05 | Services in production | Core | markdown | configuration; health checks; logs and metrics; small container images; gRPC explained | planned |
-| 06 | Reflection, code generation and cgo | Stretch | markdown | struct tags with `reflect`; `go generate`; `embed`; build tags; `unsafe` and cgo | planned |
-| 07 | Go and Python | Core | markdown + lab | three bridges: HTTP, a child process, a shared library called with `ctypes`; measured in a notebook | planned |
-| 08 | Go for data and AI | Stretch | markdown | where Go is strong (serving, vector databases, tools around models) and where Python stays; dated, with links | planned |
+| 01 | [Scheduler and garbage collector](03-advanced/01_scheduler_and_garbage_collector.md) | Core | markdown | goroutines, threads and processors (picture); growing stacks; the collector with `GOGC` and `GOMEMLIMIT`; the Green Tea collector | ready |
+| 02 | [Memory layout and performance](03-advanced/02_memory_layout_and_performance.md) | Core | markdown | padding; escape analysis; `pprof`; `benchstat`; profile-guided optimisation; one task measured in Python, Go and Rust | ready |
+| 03 | [Advanced concurrency](03-advanced/03_advanced_concurrency.md) | Core | markdown | semaphores; `singleflight`; rate limiting; backpressure; `sync.Map` and `sync.Pool`; the goroutine-leak profile | ready |
+| 04 | [Databases and SQL](03-advanced/04_databases_and_sql.md) | Core | markdown | `database/sql`: pool, context, transactions; SQL injection; SQLite in one file | ready |
+| 05 | [Services in production](03-advanced/05_services_in_production.md) | Core | markdown | configuration; health checks; logs and metrics; small container images; gRPC explained | ready |
+| 06 | [Reflection, code generation and cgo](03-advanced/06_reflection_code_generation_and_cgo.md) | Stretch | markdown | struct tags with `reflect`; `go generate`; `embed`; build tags; `unsafe` and cgo | ready |
+| 07 | [Go and Python](03-advanced/07_go_and_python.md) · [lab](03-advanced/07_go_and_python_lab.ipynb) | Core | markdown + lab | three bridges: HTTP, a child process, a shared library called with `ctypes`; measured in a notebook | ready |
+| 08 | [Go for data and AI](03-advanced/08_go_for_data_and_ai.md) | Stretch | markdown | where Go is strong (serving, vector databases, tools around models) and where Python stays; dated, with links | ready |
 
 ### 04-projects
 
@@ -117,9 +156,9 @@ Each project is a brief with milestones and acceptance tests, plus a finished re
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | CLI tool | Core | markdown | the same search tool as in the Rust track, so that you can compare both versions line by line | planned |
-| 02 | Key value store | Core | markdown | map plus append-only log; HTTP interface; recovery after a crash | planned |
-| 03 | Model gateway | Stretch | markdown | a small proxy in front of a fake model server: rate limit, cache, retries, streaming; localhost only | planned |
+| 01 | [CLI tool](04-projects/01_cli_tool.md) | Core | markdown | the same search tool as in the Rust track, so that you can compare both versions line by line | ready |
+| 02 | [Key value store](04-projects/02_key_value_store.md) | Core | markdown | map plus append-only log; HTTP interface; recovery after a crash | ready |
+| 03 | [Model gateway](04-projects/03_model_gateway.md) | Stretch | markdown | a small proxy in front of a fake model server: rate limit, cache, retries, streaming; localhost only | ready |
 
 ### 05-data-structures
 
@@ -143,7 +182,7 @@ The Go counterpart of the data-structures sections of the Python and Rust tracks
 ## Track files
 
 - `code/`: one Go module with `examples` (one per lesson), `exercises` (with tests), `solutions` (same tests) and `projects`; see its [README](code/README.md)
-- `interview.md` (planned): about 50 interview questions with answers, each linked to its lesson
+- [`interview.md`](interview.md): 60 interview questions with collapsible answers, mostly code to read and bugs to find, each linked to its lesson
 
 ## Sources and further study
 

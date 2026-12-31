@@ -1,4 +1,4 @@
-# Mock interview sets — 19 timed rounds, one scoring sheet, three full loops
+# Mock interview sets — 20 timed rounds, one scoring sheet, three full loops
 
 **11 · Interview preparation · Lesson 06** · ~45 min (without the rounds) · Level: Core · Prerequisites: [progress tracker](07_progress_tracker_template.md) for the mistakes log · updated: 2026-12-30
 
@@ -134,6 +134,7 @@ Then write one line into the [mistakes log](07_progress_tracker_template.md#3-th
 | [Set 17](#set-17--the-hiring-manager-your-project-and-five-situations-45-min) | The hiring manager: your project and five situations | 45 | train | train | train |
 | [Set 18](#set-18--rust-45-min) | Rust | 45 | if needed | if needed | if needed |
 | [Set 19](#set-19--security-45-min) | Security | 45 | if needed | if needed | train |
+| [Set 20](#set-20--go-45-min) | Go | 45 | if needed | if needed | if needed |
 
 No question appears in two sets.
 
@@ -930,7 +931,7 @@ For the row *correctness*, ask: did the story answer the question that was asked
 - Lessons: [project management](../02-core-cs/04-software-engineering/05_project_management_essentials.md), [data science projects](../02-core-cs/04-software-engineering/06_data_science_project_lifecycle.md)
 </details>
 
-## 10. Two options
+## 10. Three options
 
 ### Set 18 — Rust (45 min)
 
@@ -1006,6 +1007,52 @@ Then the scenario, 15 minutes: [Security Q46](../12-cybersecurity/interview.md#s
 - The [practice plan of the security bank](../12-cybersecurity/interview.md#practice-plan) has four more rounds.
 </details>
 
+### Set 20 — Go (45 min)
+
+**Goal:** solve a small problem in Go, and find bugs in code that you see for the first time. Take this set only if Go is in the job ad or in your CV.
+
+**Time plan:** 15 min problem + 25 min five questions + 5 min follow-ups = **45 min**
+
+<details><summary>Tasks: open when the clock runs</summary>
+
+1. [933 · Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/) (Easy), in Go (15 minutes)
+2. [Go Q2](../13-go/interview.md#values-slices-maps-and-strings), [Go Q10](../13-go/interview.md#interfaces-and-errors), [Go Q22](../13-go/interview.md#goroutines-channels-and-context), [Go Q28](../13-go/interview.md#goroutines-channels-and-context), [Go Q36](../13-go/interview.md#services) (5 minutes each). All five show code that is wrong. Name the bug first, then explain it, then repair it.
+</details>
+
+<details><summary>Follow-ups: open at minute 40</summary>
+
+- "You cut the slice at the front. What happens to the memory there?"
+- "Why does `Ping` need a pointer receiver?"
+</details>
+
+<details><summary>Solutions and a passing answer: open after scoring</summary>
+
+**Pattern:** a queue. New calls come in at the back, and old ones leave at the front.
+
+```go
+// RecentCounter keeps the times of the calls from the last 3000 ms, the oldest first.
+type RecentCounter struct {
+	calls []int
+}
+
+func Constructor() RecentCounter { return RecentCounter{} }
+
+// Ping adds a call at time t and returns how many calls lie in [t-3000, t].
+func (r *RecentCounter) Ping(t int) int {
+	r.calls = append(r.calls, t)
+	for r.calls[0] < t-3000 {
+		r.calls = r.calls[1:]
+	}
+	return len(r.calls)
+}
+```
+
+- **The memory in front:** after `r.calls[1:]`, nobody can reach the first place any more, but it still belongs to the array. It is freed when `append` finds no room and moves the rest to a new array. So the memory doesn't grow without end. In a test with 5 million calls, one per millisecond, the capacity never went above 4,095.
+- **Pointer receiver:** `append` changes the header of the slice. With a value receiver, `Ping` would change a copy, and every call would return 1.
+- **A passing answer** says why the loop can't run past the end: the new call is always inside the window. It also names the cost. A single `Ping` can remove many calls, but each call is added once and removed once. So the average is O(1).
+- Lessons: [slices](../13-go/01-basics/04_arrays_slices_and_maps.md), [stacks, queues and deques](../13-go/05-data-structures/06_stacks_queues_and_deques.md)
+</details>
+
 ## 11. Three full loops
 
 Many companies spread their process over weeks: a talk with a recruiter, one or two technical screens, then several interviews in one day. A loop trains what single rounds can't: the fourth hour.
@@ -1072,7 +1119,7 @@ Do you follow a plan from the [roadmaps](01_roadmaps.md)? Then a step isn't extr
 - **4 weeks:** two rounds per week, so about 3 hours. This only works if you know most topics already. Keep three or four days between the loop and the interview.
 - **8 weeks:** one round per week, from the first week on. Don't wait until you feel ready.
 - **12 weeks:** the first week is for the lessons. Week 12 stays empty of new things: sleep, your stories, your questions for the team.
-- Is Rust or security in the job ad? Then replace one step by set 18 or 19.
+- Is Rust, security or Go in the job ad? Then replace one step by set 18, 19 or 20.
 - Used all sets? Go on with the [LeetCode list](../08-dsa/problems.md), the [design rounds](../10-system-design/interview.md#mock-interview-plan), and the [cross-topic questions](interview.md#cross-topic-questions).
 
 ## Visualize it

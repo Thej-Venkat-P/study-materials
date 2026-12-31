@@ -16,7 +16,7 @@
 
 Think of packing for a trip. You own a full wardrobe, but the suitcase has a fixed size. Nobody packs the whole wardrobe. You look at the weather and the plans, and you choose.
 
-This course is the wardrobe. Its lessons add up to about 595 hours. If you study 12 hours a week, that is almost a year. The longest plan on this page has 144 hours, and only 62 to 66 of them are lessons. So every plan here is a **selection**: about 3 % of the lesson time in 4 weeks, 7 % in 8 weeks, 11 % in 12 weeks.
+This course is the wardrobe. Its lessons add up to about 650 hours. If you study 12 hours a week, that is more than a year. The longest plan on this page has 144 hours, and only 62 to 66 of them are lessons. So every plan here is a **selection**: about 3 % of the lesson time in 4 weeks, 6 % in 8 weeks, 10 % in 12 weeks.
 
 That sounds little. But an interview doesn't test how much you have read. It tests what you can explain, write and decide in 45 minutes, while somebody is watching. That is why more than half of each plan is something other than new lessons.
 
@@ -484,7 +484,8 @@ Each card fits into a 12-hour week, so you can exchange one for another without 
 | 09 · Rust | 60:55 | – | – | – | only for adverts that ask for it |
 | 10 · System design | 52:30 | – | 12:35 | 8:35 | big product designs belong to backend interviews |
 | 12 · Cybersecurity | 50:20 | – | – | – | see the add-on in section 9 |
-| **Sum** | **594:35** | **64:40** | **65:55** | **62:00** | |
+| 13 · Go | 55:45 | – | – | – | only for adverts that ask for it |
+| **Sum** | **650:20** | **64:40** | **65:55** | **62:00** | |
 
 Leaving something out is a decision, not a failure. If somebody asks about a topic that you skipped, say what you know, say where it ends, and say how you would find out.
 
@@ -644,7 +645,7 @@ Three weeks are two cards and week F. Done are S1 and T2. The core of the role i
 
 ## Recap
 
-- A plan is a selection: 48, 96 or 144 hours out of a course with about 595 hours of lessons.
+- A plan is a selection: 48, 96 or 144 hours out of a course with about 650 hours of lessons.
 - One hour of self-test decides the plan and the starting point.
 - Every week has the same five parts. Lessons are only about half of it.
 - Cards can be exchanged, but the cards of the 4-week plan are the core.

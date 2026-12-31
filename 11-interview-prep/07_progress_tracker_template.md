@@ -1,6 +1,6 @@
 # Progress tracker — see what you know, and what comes next
 
-**11 · Interview preparation · Lesson 07** · ~20 min · Level: Core · Prerequisites: none · updated: 2026-12-30
+**11 · Interview preparation · Lesson 07** · ~20 min · Level: Core · Prerequisites: none · updated: 2026-12-31
 
 <!-- waive: code — this page is a checklist, there is nothing to run -->
 <!-- waive: links — every link on this page leads to a lesson of the course -->
@@ -110,7 +110,8 @@ The hours are the sum of the times at the top of the lessons. LeetCode problems,
 | [09 · Rust — from scratch, for Python developers](#09--rust--from-scratch-for-python-developers) | 46 | 55 h | 61 h | 0 |
 | [10 · System design](#10--system-design) | 33 | 48 h | 52 h | 0 |
 | [12 · Cybersecurity](#12--cybersecurity) | 34 | 45 h | 50 h | 0 |
-| **All** | **401** | **562 h** | **595 h** | |
+| [13 · Go — from scratch, for people who know some Python and Rust](#13--go--from-scratch-for-people-who-know-some-python-and-rust) | 41 | 50 h | 56 h | 0 |
+| **All** | **442** | **612 h** | **650 h** | |
 
 ## 7. The checklists
 
@@ -699,6 +700,66 @@ The hours are the sum of the times at the top of the lessons. LeetCode problems,
 - [ ] `0` 02 [Attacks on ML models](../12-cybersecurity/07-ai-security/02_attacks_on_ml_models.ipynb) · 100 min
 
 - [ ] `0` [Interview bank](../12-cybersecurity/interview.md): all questions answered aloud
+
+### 13 · Go — from scratch, for people who know some Python and Rust
+
+**01-basics** · 11 h
+
+- [ ] `0` 01 [Why Go and setup](../13-go/01-basics/01_why_go_and_setup.md) · 60 min
+- [ ] `0` 02 [Variables, types and zero values](../13-go/01-basics/02_variables_types_and_zero_values.md) · 60 min
+- [ ] `0` 03 [Control flow and functions](../13-go/01-basics/03_control_flow_and_functions.md) · 70 min
+- [ ] `0` 04 [Arrays, slices and maps](../13-go/01-basics/04_arrays_slices_and_maps.md) · 75 min
+- [ ] `0` 05 [Strings, runes and bytes](../13-go/01-basics/05_strings_runes_and_bytes.md) · 70 min
+- [ ] `0` 06 [Structs, methods and pointers](../13-go/01-basics/06_structs_methods_and_pointers.md) · 75 min
+- [ ] `0` 07 [Interfaces](../13-go/01-basics/07_interfaces.md) · 75 min
+- [ ] `0` 08 [Errors, defer and panic](../13-go/01-basics/08_errors_defer_and_panic.md) · 80 min
+- [ ] `0` 09 [Packages, modules and tooling](../13-go/01-basics/09_packages_modules_and_tooling.md) · 75 min
+
+**02-intermediate** · 12 h
+
+- [ ] `0` 01 [Generics](../13-go/02-intermediate/01_generics.md) · 75 min
+- [ ] `0` 02 [Closures and iterators](../13-go/02-intermediate/02_closures_and_iterators.md) · 75 min
+- [ ] `0` 03 [Goroutines and channels](../13-go/02-intermediate/03_goroutines_and_channels.md) · 75 min
+- [ ] `0` 04 [Select, context and concurrency patterns](../13-go/02-intermediate/04_select_context_and_concurrency_patterns.md) · 80 min
+- [ ] `0` 05 [Sync and the memory model](../13-go/02-intermediate/05_sync_and_the_memory_model.md) · 80 min
+- [ ] `0` 06 [Testing, benchmarks and fuzzing](../13-go/02-intermediate/06_testing_benchmarks_and_fuzzing.md) · 85 min
+- [ ] `0` 07 [I/O, files, JSON and time](../13-go/02-intermediate/07_io_files_json_and_time.md) · 85 min
+- [ ] `0` 08 [HTTP services](../13-go/02-intermediate/08_http_services.md) · 90 min
+- [ ] `0` 09 [Idiomatic Go and project layout](../13-go/02-intermediate/09_idiomatic_go_and_project_layout.md) · 80 min
+
+**03-advanced** · 11 h
+
+- [ ] `0` 01 [Scheduler and garbage collector](../13-go/03-advanced/01_scheduler_and_garbage_collector.md) · 80 min
+- [ ] `0` 02 [Memory layout and performance](../13-go/03-advanced/02_memory_layout_and_performance.md) · 85 min
+- [ ] `0` 03 [Advanced concurrency](../13-go/03-advanced/03_advanced_concurrency.md) · 80 min
+- [ ] `0` 04 [Databases and SQL](../13-go/03-advanced/04_databases_and_sql.md) · 80 min
+- [ ] `0` 05 [Services in production](../13-go/03-advanced/05_services_in_production.md) · 90 min
+- [ ] `0` 06 [Reflection, code generation and cgo](../13-go/03-advanced/06_reflection_code_generation_and_cgo.md) · Stretch · 60 min
+- [ ] `0` 07 [Go and Python](../13-go/03-advanced/07_go_and_python.md) + [lab](../13-go/03-advanced/07_go_and_python_lab.ipynb) · 120 min
+- [ ] `0` 08 [Go for data and AI](../13-go/03-advanced/08_go_for_data_and_ai.md) · Stretch · 60 min
+
+**04-projects** · 7 h
+
+- [ ] `0` 01 [CLI tool](../13-go/04-projects/01_cli_tool.md) · 120 min
+- [ ] `0` 02 [Key value store](../13-go/04-projects/02_key_value_store.md) · 150 min
+- [ ] `0` 03 [Model gateway](../13-go/04-projects/03_model_gateway.md) · Stretch · 150 min
+
+**05-data-structures** · 15 h
+
+- [ ] `0` 01 [Complexity and DSA in Go](../13-go/05-data-structures/01_complexity_and_dsa_in_go.md) · 75 min
+- [ ] `0` 02 [Slices and sorting for DSA](../13-go/05-data-structures/02_slices_and_sorting_for_dsa.md) · 80 min
+- [ ] `0` 03 [Binary search and sorted data](../13-go/05-data-structures/03_binary_search_and_sorted_data.md) · 75 min
+- [ ] `0` 04 [Strings and bytes for DSA](../13-go/05-data-structures/04_strings_and_bytes_for_dsa.md) · 75 min
+- [ ] `0` 05 [Maps and sets](../13-go/05-data-structures/05_maps_and_sets.md) · 75 min
+- [ ] `0` 06 [Stacks, queues and deques](../13-go/05-data-structures/06_stacks_queues_and_deques.md) · 80 min
+- [ ] `0` 07 [Heaps and priority queues](../13-go/05-data-structures/07_heaps_and_priority_queues.md) · 75 min
+- [ ] `0` 08 [Linked lists and LRU cache](../13-go/05-data-structures/08_linked_lists_and_lru_cache.md) · 75 min
+- [ ] `0` 09 [Trees and tries](../13-go/05-data-structures/09_trees_and_tries.md) · 75 min
+- [ ] `0` 10 [Graphs and union-find](../13-go/05-data-structures/10_graphs_and_union_find.md) · 80 min
+- [ ] `0` 11 [Advanced structures](../13-go/05-data-structures/11_advanced_structures.md) · Stretch · 50 min
+- [ ] `0` 12 [Choosing the right structure](../13-go/05-data-structures/12_choosing_the_right_structure.md) · 90 min
+
+- [ ] `0` [Interview bank](../13-go/interview.md): all questions answered aloud
 
 ## Common mistakes
 
