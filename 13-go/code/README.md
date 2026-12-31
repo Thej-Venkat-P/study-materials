@@ -20,4 +20,4 @@ go vet ./... && gofmt -l .                    # find suspicious code and unforma
 
 From the root of the repository, `.venv/bin/python tools/check_go.py` runs all checks of the track.
 
-Please don't run `go mod tidy` while the track is in progress. It would remove packages that later lessons need.
+`go.mod` is complete, so you don't need `go mod tidy` here. If you want to try out other packages, make a module of your own (`go mod init example.com/try` in a new folder), so that the checks of the course keep working.

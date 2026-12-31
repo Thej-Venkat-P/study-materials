@@ -716,4 +716,4 @@ func (c *Cart) Check() error {
 - [100 Go Mistakes](https://100go.co/) — short versions of all mistakes from the book.
 - LeetCode, for practising flat code: solve [Validate IP Address](https://leetcode.com/problems/validate-ip-address/) (Medium) and [String to Integer (atoi)](https://leetcode.com/problems/string-to-integer-atoi/) (Medium) with early returns and small functions.
 
-**Next:** [05-data-structures · lesson 01 — Complexity and DSA in Go](../05-data-structures/01_complexity_and_dsa_in_go.md).
+**Next:** [03-advanced · lesson 01 — Scheduler and garbage collector](../03-advanced/01_scheduler_and_garbage_collector.md).

@@ -321,7 +321,7 @@ The example starts 100,000 goroutines. Each one sends its number, and `main` add
 4999950000
 ```
 
-That's no problem at all. A goroutine starts with a stack of about 2 KB, which grows when needed. The runtime spreads the goroutines over a few operating system threads, normally as many as there are processor cores. How it does that is the topic of lesson 01 of the advanced section.
+That's no problem at all. A goroutine starts with a stack of about 2 KB, which grows when needed. The runtime spreads the goroutines over a few operating system threads, normally as many as there are processor cores. How it does that is the topic of [Scheduler and garbage collector](../03-advanced/01_scheduler_and_garbage_collector.md).
 
 These are the costs (`go test -bench . ./examples/i03...`, 30 December 2026, on the author's machine, a laptop with an i5-1335U):
 

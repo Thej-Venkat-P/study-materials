@@ -198,7 +198,7 @@ less than 20 MB held now:    true
 the collector ran:           true
 ```
 
-**What just happened:** the program asked for about 1 GB (a bit more, because memory comes in pages of 8 KB) and never held more than a few MB of it. Nobody called `free` or `drop`, and no block had an owner. The collector does most of its work while your program keeps running. The advanced section shows how, and what it costs.
+**What just happened:** the program asked for about 1 GB (a bit more, because memory comes in pages of 8 KB) and never held more than a few MB of it. Nobody called `free` or `drop`, and no block had an owner. The collector does most of its work while your program keeps running. [Scheduler and garbage collector](../03-advanced/01_scheduler_and_garbage_collector.md) shows how, and what it costs.
 
 ## 6. One binary for every system
 

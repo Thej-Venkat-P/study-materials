@@ -1,0 +1,62 @@
+// Package a01 holds the exercises for "Scheduler and garbage collector".
+// Replace each TODO with your solution, then run
+//
+//	go test ./exercises/a01...
+package a01
+
+// NextGC returns the heap size in MB at which the next collection should be finished.
+//
+//   - liveMB is in use after the last collection, rootsMB are the stacks and global variables.
+//   - gogc is the value of GOGC, and -1 means GOGC=off.
+//   - limitMB is GOMEMLIMIT, and 0 means no limit. To keep it simple, only the heap counts.
+//
+// If there is neither GOGC nor a limit, the answer is -1: never.
+func NextGC(liveMB, rootsMB, gogc, limitMB int) int {
+	return 0 // TODO: exercise 1
+}
+
+// MaxProcs returns the default for GOMAXPROCS on a machine with the given number of processors.
+// limit is the CPU limit of the container, for example 2.5, and 0 means no limit.
+func MaxProcs(cpus int, limit float64) int {
+	return 0 // TODO: exercise 2
+}
+
+// Sweep returns the names of all objects that the collector frees, sorted.
+// heap maps every object to the objects that it points to.
+func Sweep(heap map[string][]string, roots []string) []string {
+	return nil // TODO: exercise 3
+}
+
+// Stack is a stack of any type. Its zero value is ready to use.
+type Stack[T any] struct {
+	items []T
+}
+
+// Push puts v on top.
+func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
+
+// Pop removes the top value and returns it, or false if the stack is empty.
+// It returns the right values, but it keeps memory that nobody needs any more.
+func (s *Stack[T]) Pop() (T, bool) { // TODO: exercise 4, find the leak and repair it
+	var zero T
+	if len(s.items) == 0 {
+		return zero, false
+	}
+	last := len(s.items) - 1
+	top := s.items[last]
+	s.items = s.items[:last]
+	return top, true
+}
+
+// Ticks plays the scheduler and returns how many ticks it needs for all jobs.
+//
+// queues[p] holds the jobs of processor p: for each job, the number of ticks that it takes.
+// In every tick the processors have their turn in the order 0, 1, 2, …
+//
+//  1. A processor without a current job takes the first one of its queue.
+//  2. If its queue is empty, it first steals half of the waiting jobs, rounded up, from the front
+//     of the longest queue. Of two equally long queues it takes the one with the lower number.
+//  3. Then it works one tick on its job. If there's nothing to steal, it stays idle.
+func Ticks(queues [][]int) int {
+	return -1 // TODO: exercise 5
+}

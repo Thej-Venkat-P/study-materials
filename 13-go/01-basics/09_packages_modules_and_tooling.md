@@ -160,8 +160,13 @@ module example.com/studygo
 go 1.27.0
 
 require (
-	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/time v0.16.0 // indirect
+	golang.org/x/sync v0.25.0
+	golang.org/x/time v0.16.0
+	modernc.org/sqlite v1.64.0
+)
+
+require (
+	golang.org/x/sys v0.49.0 // indirect
 )
 ```
 
@@ -170,10 +175,10 @@ require (
 | `module` | the path at which the imports of this module start |
 | `go` | the oldest Go version that may build the module, and the language version |
 | `require` | a dependency and the **lowest** version that you accept |
-| `// indirect` | no package of your module imports it directly, or `go mod tidy` hasn't sorted it yet |
+| `// indirect` | no package of your module imports it directly, another dependency needs it |
 | `replace` | use a different version or a folder on disk instead |
 
-(The packages are marked `indirect` because later lessons need them and nothing imports them yet.)
+(The three packages in the first block are imported by later lessons and projects. `golang.org/x/sys` is there because the SQLite package needs it.)
 
 `go.sum` holds checksums:
 

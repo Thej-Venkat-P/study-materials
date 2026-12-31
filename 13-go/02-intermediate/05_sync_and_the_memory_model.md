@@ -216,7 +216,7 @@ fmt.Println(old.Limit, current.Load().Limit)
 
 Atomics protect **one** variable. As soon as two values must fit together (a sum and a count, a balance and a limit), take a mutex. `if n.Load() < 10 { n.Add(1) }` is wrong again, because somebody can come in between the two calls.
 
-For completeness: `sync.Cond` lets goroutines wait until some condition on shared data becomes true, but a channel is nearly always the clearer way. `sync.Map` and `sync.Pool` are part of lesson 03 of the advanced section.
+For completeness: `sync.Cond` lets goroutines wait until some condition on shared data becomes true, but a channel is nearly always the clearer way. `sync.Map` and `sync.Pool` are part of [Advanced concurrency](../03-advanced/03_advanced_concurrency.md).
 
 ## 6. Happens before
 
@@ -576,7 +576,7 @@ func Memo[K comparable, V any](f func(K) V) func(K) V {
 	}
 }
 ```
-The map holds a promise for each key and not the value. The lock protects only the map and is free again after a few nanoseconds. Whoever comes first for a key runs `f` inside `get()`, and everybody else with this key waits there. Others aren't affected. Letting all callers share one running call is known as *singleflight*, and lesson 03 of the advanced section uses a finished package for it.
+The map holds a promise for each key and not the value. The lock protects only the map and is free again after a few nanoseconds. Whoever comes first for a key runs `f` inside `get()`, and everybody else with this key waits there. Others aren't affected. Letting all callers share one running call is known as *singleflight*, and [Advanced concurrency](../03-advanced/03_advanced_concurrency.md) uses a finished package for it.
 </details>
 
 ## Recap

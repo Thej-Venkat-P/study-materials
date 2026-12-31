@@ -1,0 +1,2 @@
+Dear {name},
+thank you for the payment.

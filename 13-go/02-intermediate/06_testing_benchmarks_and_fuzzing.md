@@ -308,7 +308,7 @@ Parse-12   36.61n ± 2%   19.43n ± 2%  -46.91% (p=0.000 n=10)
 
 **What just happened:** `-col /impl` compared the parts after `impl=` in the names. The median fell by 47 %, and the small p-value says that chance is an unlikely explanation. If there's no clear difference, `benchstat` prints `~`. (Measured on 30 December 2026 on the author's machine.) To compare two versions of your code, run the same benchmark before and after the change, and call `benchstat old.txt new.txt`.
 
-Allocation counts, unlike times, are the same in nearly every run. So a normal test can check them: `testing.AllocsPerRun`. Exercise 3 does. Where allocations come from is a topic of the advanced section.
+Allocation counts, unlike times, are the same in nearly every run. So a normal test can check them: `testing.AllocsPerRun`. Exercise 3 does. Where allocations come from is a topic of [Memory layout and performance](../03-advanced/02_memory_layout_and_performance.md).
 
 ## 9. Fuzzing: a real bug
 

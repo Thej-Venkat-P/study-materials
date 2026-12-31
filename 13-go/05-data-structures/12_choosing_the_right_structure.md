@@ -591,4 +591,4 @@ The nodes are the **buses**, since they are what you count. Two buses are neighb
 - [SliceTricks](https://go.dev/wiki/SliceTricks) — the classic collection of slice patterns. Most of them are now functions of the package `slices`.
 - LeetCode, a mixed round without a hint about the pattern: [Majority Element](https://leetcode.com/problems/majority-element/) (Easy) · [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) (Medium) · [Rotate Image](https://leetcode.com/problems/rotate-image/) (Medium) · [Decode String](https://leetcode.com/problems/decode-string/) (Medium) · [Word Break](https://leetcode.com/problems/word-break/) (Medium) · [Reorganize String](https://leetcode.com/problems/reorganize-string/) (Medium) · [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/) (Hard).
 
-**Next:** the projects in section 04, or the DSA track with Go as your language.
+**Next:** the [DSA track](../../08-dsa/README.md) with Go as your language. Each lesson there has a section "In Go" with templates. If you came here early, go on with [Goroutines and channels](../02-intermediate/03_goroutines_and_channels.md).

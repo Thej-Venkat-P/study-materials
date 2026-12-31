@@ -1,0 +1,2 @@
+Dear {name},
+your order is on its way.

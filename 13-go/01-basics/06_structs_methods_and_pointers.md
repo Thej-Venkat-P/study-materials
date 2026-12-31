@@ -151,7 +151,7 @@ error[E0515]: cannot return reference to local variable `p`
   |     ^^ returns a reference to data owned by the current function
 ```
 
-The Go compiler sees that the address leaves the function and puts `p` on the heap instead of the stack. The garbage collector frees it when nobody points to it any more. This decision is called **escape analysis**, and lesson 02 of the advanced section measures what it costs.
+The Go compiler sees that the address leaves the function and puts `p` on the heap instead of the stack. The garbage collector frees it when nobody points to it any more. This decision is called **escape analysis**, and [Memory layout and performance](../03-advanced/02_memory_layout_and_performance.md) measures what it costs.
 
 `&Point{0, 0}` creates the struct and takes its address in one step. You'll see this form most often.
 
