@@ -122,7 +122,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | 13 | [ML system: recommendations](02-case-studies/13_ml_system_recommendations.md) | Core | markdown | candidate generation → ranking → re-ranking; feature store; online/offline | ready |
 | 14 | [LLM application platform](02-case-studies/14_llm_application_platform.md) | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | ready |
 | 15 | [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md) | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | ready |
-| 16 | Live video: Zoom and Twitch | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | planned |
+| 16 | [Live video: Zoom and Twitch](02-case-studies/16_live_video_zoom_and_twitch.md) | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | ready |
 | 17 | Maps and navigation | Stretch | markdown | map tiles; routing on a huge graph; arrival time; live traffic | planned |
 | 18 | [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md) | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | ready |
 | 19 | Ad clicks and top-k | Core | markdown | windows and late events; duplicates; exact and approximate counts; trends | planned |
