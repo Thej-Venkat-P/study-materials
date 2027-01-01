@@ -1,6 +1,6 @@
 # Video streaming platform — one upload, three hundred small jobs, half a million viewers
 
-**10 · System design › Case studies · Lesson 07** · ~100 min · Level: Core · Prerequisites: [estimation](../01-fundamentals/01_estimation_and_latency_numbers.md), [CDN and edge](../01-fundamentals/05_cdn_and_edge.md), [message queues](../01-fundamentals/09_message_queues_and_streaming.md), [storage](../01-fundamentals/15_storage_and_data_platforms.md) · updated: 2026-12-26
+**10 · System design › Case studies · Lesson 07** · ~115 min · Level: Core · Prerequisites: [estimation](../01-fundamentals/01_estimation_and_latency_numbers.md), [CDN and edge](../01-fundamentals/05_cdn_and_edge.md), [message queues](../01-fundamentals/09_message_queues_and_streaming.md), [storage](../01-fundamentals/15_storage_and_data_platforms.md) · updated: 2027-01-01
 
 > **Before you read:** set a timer to 45 minutes and design it yourself. The task in one sentence: *"Design a platform on which people upload videos and everybody else can watch them, on any device and any connection."*
 
@@ -13,6 +13,7 @@
 - Decide which videos deserve an expensive, better encoding.
 - Count views at 54,000 events per second, and say what a "view" is.
 - Describe what changes for **live** video.
+- Extend the design to YouTube: **subscriptions, comments and Shorts**.
 
 ## Big picture
 
@@ -57,7 +58,7 @@ What makes this system special:
 
 The first two targets are not arbitrary. A study of 23 million views found that viewers start to give up after about 2 seconds, and that each additional second of delay raises the abandonment rate by 5.8 %. Viewers whose video froze for 1 % of its length or more watched about 5 % less ([Krishnan and Sitaraman, 2012](https://people.cs.umass.edu/~ramesh/Site/HOME_files/imc208-krishnan.pdf)).
 
-**Out of scope:** recommendations, search, comments, advertising, copyright detection. (Recommendations are [case 13](13_ml_system_recommendations.md).)
+**Out of scope:** recommendations, search, advertising, copyright detection. (Recommendations are [case 13](13_ml_system_recommendations.md).) Subscriptions, comments and Shorts come as an extension in section 6.7.
 
 ## 2. Estimates
 
@@ -356,6 +357,51 @@ The page shows a cached number that is up to a minute old. If creators are paid 
 
 The HLS specification tells players not to start closer than three target durations to the end of a live playlist. With 6 s segments that is 18 s of delay, plus encoding. Shorter segments, or segments delivered in parts while they are still being produced (*low-latency HLS*), bring it down to a few seconds. A video *call* needs well under half a second; that is another technology (WebRTC) and another design.
 
+### 6.7 From a video platform to YouTube: subscriptions, comments, Shorts
+
+If the interviewer says "design YouTube", sections 1 to 6.6 are the core. Three more features often come as follow-up questions. Each one looks like a system you already know, and each one differs in one important number.
+
+**Subscriptions: pull, not push.** A viewer opens the page "Subscriptions" and wants the newest videos of 100 channels. The [news feed](04_news_feed.md) offers two ways: write each new video into the list of every subscriber (push), or collect when the page is opened (pull). Assume that 20 % of the 10 million daily viewers open the page once, and that an upload has 1,000 subscribers on average:
+
+| | Work | Result |
+|---|---|---|
+| Push | 200,000 uploads × 1,000 subscribers | 2,000 writes/s, 6,000/s at peak, and 100 million writes at once for the largest channels |
+| Pull | 2 million page views × 100 channels | 20 page views/s, 60/s at peak, so 6,000 small reads/s at peak |
+
+The averages are similar, but the reads come from a cache that holds "the last 20 videos" per channel. One Redis node does about 100,000 simple operations per second, and no channel causes a spike. So we pull, and merge 100 short sorted lists ([k-way merge](../../08-dsa/13_heaps_and_priority_queues.ipynb)). On Twitter the balance is different, because people read their feed many times a day.
+
+The **notification** to the phone is a push in any case, and there the large channel hurts. If 5 million people open the same new video within one minute, that is 83,000 starts per second, against 1,800 for the whole platform. Three measures help: send the messages over ten minutes (8,300 starts per second), fill the CDN with the first segments *before* the first message leaves, and don't notify everybody. (On YouTube a normal subscription brings notifications only for "some uploads"; for more, the viewer has to choose "All" ([help page](https://support.google.com/youtube/answer/3382248), as of January 2027).) How the messages are sent is the topic of [case 06](06_notification_system.md).
+
+**Comments: two levels, two orders.** Assume one comment per 200 plays: 300,000 per day, 9 per second at peak. Writing is easy. Reading is not: every watch page could ask for them, 1,800 times per second.
+
+- *Load them late.* Ask for comments only when the viewer scrolls down. If one in five does, 360 requests per second remain.
+- *Keep the tree flat.* A comment belongs to a video, and a reply belongs to a comment. Replies to replies are stored as replies to the same comment. So one page needs two simple queries, never a walk through a deep tree.
+- *Newest first* is free: the key is `(video_id, comment_id)` and the ID contains the time. *Top comments* need a score from likes, replies and age. We recalculate the top 500 of a video in the background, every minute for hot videos, and keep them in the cache.
+- *A million comments* of 500 bytes are 500 MB under one `video_id`. We split the key into buckets by month, so that no partition grows without limit.
+- *Filter before others see it.* A new comment is `pending` until the spam check has run, usually in less than a second. Its author sees it at once, so nobody sends it twice.
+
+**Shorts: the next video has to be there already.** On YouTube, square or vertical videos of up to three minutes count as Shorts ([for uploads since 15 October 2024](https://support.google.com/youtube/answer/15424877)). The viewer swipes, and each swipe is a new start. At 20 seconds per video, half an hour means 90 starts instead of 6. If everybody watched like this, we'd have 27,000 starts per second at peak instead of 1,800.
+
+```mermaid
+sequenceDiagram
+    participant P as Player
+    participant R as Recommendation service
+    participant C as CDN
+    P->>R: next 10 videos, please
+    R-->>P: 10 entries, each with its manifest and cookie
+    P->>C: video 1, play
+    P->>C: first 2 s of videos 2, 3 and 4
+    Note over P: swipe, video 2 starts from memory
+    P->>C: rest of video 2, first 2 s of video 5
+    P-->>R: watched 1 for 18 s, skipped 2 after 1 s
+```
+
+*Reading the diagram:* three things change.
+
+1. The list of the next videos **contains everything needed to play them**, so no swipe waits for the playback service.
+2. The player **loads ahead**, but only the first two seconds of the next three videos: 3 × 0.75 MB = 2.25 MB at 3 Mbit/s. More would be thrown away when the viewer leaves, and delivery is our largest cost.
+3. The signal goes back **within seconds**. "Skipped after one second" should change the next ten videos, not tomorrow's. How the ranking works is [case 13](13_ml_system_recommendations.md).
+
 ## 7. Failure modes and operations
 
 | What breaks | What users see | How you notice | What the design does |
@@ -540,6 +586,7 @@ Marketing wants *all* videos in the new codec of section 6.4, "to save 30 % of t
 - Versioned, unchangeable file names make caching, re-encoding and rollback simple.
 - Count from events in windows, publish a definition, correct at night.
 - Measure start-up time and rebuffering in the player.
+- YouTube on top of it: pull for the subscription page, a flat comment tree with a prepared top list, and the next three Shorts loaded ahead.
 
 ## Go deeper
 
