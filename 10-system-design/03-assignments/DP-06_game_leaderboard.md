@@ -111,7 +111,7 @@ Database, partitioned by `player_id`:
 
 At about 1,500 transactions/s per partition: 2 partitions for stage A, 20 for stage B.
 
-Memory: one sorted set per board and period, for example `board:2026-W52`. A sorted set keeps members ordered by score ([skip list plus hash table](https://redis.io/docs/latest/develop/data-types/sorted-sets/)); an update or a rank query takes O(log N) steps.
+Memory: one sorted set per board and period, for example `board:2026-W52`. A sorted set keeps members ordered by score ([skip list plus hash table](https://redis.io/docs/latest/develop/data-types/sorted-sets/); since Redis 8.12, November 2026, a B+ tree instead of the skip list for large sets, see [DSA lesson 28](../../08-dsa/28_b_trees_and_skip_lists.ipynb)); an update or a rank query takes O(log N) steps.
 
 | View | Operation |
 |---|---|
