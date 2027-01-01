@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# The labs of this track: every lesson has a folder here, for example c03_data_networks_and_compose.
+#
+#   ./lab list          all labs
+#   ./lab start c03     copy the files to ~/cloud-labs/c03 and open a safe shell there
+#   ./lab clean c03     remove everything the lab created in Docker, and the copy
+#   ./lab status        what is still there from all labs
+#
+# The safe shell can't reach a real account: it has made-up AWS keys, an address on this computer,
+# and its own file for Kubernetes clusters. The prompt shows the name of the lab.
+set -euo pipefail
+
+LABS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COPIES="${LAB_HOME:-$HOME/cloud-labs}"
+
+stop() { echo "lab: $*" >&2; exit 1; }
+
+folder_of() {                                   # c03 → …/labs/c03_data_networks_and_compose
+    local found=("$LABS/$1"_*/)
+    [[ -d "${found[0]}" ]] || stop "there is no lab '$1'. Try: ./lab list"
+    echo "${found[0]%/}"
+}
+
+need_key() { [[ "${1:-}" =~ ^[a-z][0-9][0-9]$ ]] || stop "which lab? A letter and two digits, for example c03"; }
+
+remove_all() {                                  # only things whose name begins with lab-<key>
+    local name="lab-$1" ids
+    command -v docker > /dev/null || return 0
+    ids="$(docker ps -aq --filter "name=^${name}(-|\$)")"
+    [[ -z "$ids" ]] || xargs docker rm -f <<< "$ids" > /dev/null
+    for kind in network volume; do
+        ids="$(docker "$kind" ls --format '{{.Name}}' | grep -E "^${name}(-|_|\$)" || true)"
+        [[ -z "$ids" ]] || xargs docker "$kind" rm <<< "$ids" > /dev/null
+    done
+    ids="$(docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E "^(localhost:[0-9]+/)?${name}[-:]" || true)"
+    [[ -z "$ids" ]] || xargs docker image rm -f <<< "$ids" > /dev/null
+}
+
+case "${1:-}" in
+    list)
+        for d in "$LABS"/[a-z][0-9][0-9]_*/; do basename "$d"; done ;;
+    start)
+        need_key "${2:-}"
+        from="$(folder_of "$2")"
+        to="$COPIES/$2"
+        if [[ -e "$to" ]]; then
+            echo "Your files from last time are still in $to. (Fresh start: ./lab clean $2)"
+        else
+            mkdir -p "$COPIES"
+            cp -R "$from" "$to"
+        fi
+        cd "$to"
+        export LAB="$2" LABS
+        exec bash --rcfile "$LABS/shared/env.sh" -i ;;
+    clean)
+        need_key "${2:-}"
+        remove_all "$2"
+        rm -rf -- "${COPIES:?}/$2"
+        echo "lab $2: containers, networks, volumes, images and the copy are gone" ;;
+    status)
+        command -v docker > /dev/null || stop "Docker isn't installed"
+        docker ps -a --filter 'name=^lab-' --format 'container  {{.Names}}  {{.Status}}'
+        docker volume ls --format '{{.Name}}' | sed -n 's/^lab-/volume     lab-/p'
+        docker image ls --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | sed -n 's/^lab-/image      lab-/p'
+        for d in "$COPIES"/*/; do [[ ! -d "$d" ]] || echo "files      $d"; done ;;
+    *)
+        sed -n '2,11s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" ;;
+esac

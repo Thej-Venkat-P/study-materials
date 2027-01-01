@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# awslab = the AWS command line, talking to a stand-in on this computer (the Moto server in Docker).
+#
+#   awslab start          start the stand-in for this lab, empty
+#   awslab stop           throw it away
+#   awslab s3 ls …        every other command is passed on to `aws`
+set -euo pipefail
+
+IMAGE="motoserver/moto:5.2.7"
+: "${LAB:?awslab works only in a lab shell: ./lab start a05}"
+NAME="lab-$LAB-aws"
+
+port() { docker port "$NAME" 5000/tcp 2> /dev/null | sed -n '1s/.*://p'; }
+
+case "${1:-}" in
+    start)
+        docker rm -f "$NAME" > /dev/null 2>&1 || true
+        docker network inspect "lab-$LAB" > /dev/null 2>&1 || docker network create "lab-$LAB" > /dev/null
+        docker run -d --name "$NAME" --network "lab-$LAB" -p 127.0.0.1::5000 "$IMAGE" > /dev/null
+        for _ in {1..60}; do
+            if curl -sf -o /dev/null "http://127.0.0.1:$(port)/moto-api/"; then
+                echo "stand-in for AWS is ready (empty)"; exit 0
+            fi
+            sleep 0.25
+        done
+        echo "awslab: the stand-in doesn't answer. Look at: docker logs $NAME" >&2; exit 1 ;;
+    stop)
+        docker rm -f "$NAME" > /dev/null; echo "stand-in removed" ;;
+    *)
+        p="$(port)"
+        [[ -n "$p" ]] || { echo "awslab: the stand-in isn't running. Start it with: awslab start" >&2; exit 1; }
+        # Keys and files are set here again, so that this command is safe whatever the shell says.
+        exec env -u AWS_PROFILE -u AWS_SESSION_TOKEN -u AWS_IGNORE_CONFIGURED_ENDPOINT_URLS \
+            AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test \
+            AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null \
+            AWS_ENDPOINT_URL="http://127.0.0.1:$p" aws "$@" ;;
+esac
