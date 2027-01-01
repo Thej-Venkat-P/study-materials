@@ -396,4 +396,4 @@ A year ago a company turned its monolith into 25 services for 20 engineers. Now:
 - [Martin Fowler — event sourcing](https://martinfowler.com/eaaDev/EventSourcing.html) — the detailed explanation with replays and corrections.
 - [Sagas (Garcia-Molina and Salem, 1987)](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf) — the original paper, readable and short.
 
-**Next:** [02-case-studies · lesson 01 — URL shortener](../02-case-studies/01_url_shortener.md).
+**Next:** [lesson 19 — Unique IDs and clocks](19_unique_ids_and_clocks.md).

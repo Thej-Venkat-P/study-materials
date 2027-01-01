@@ -718,4 +718,4 @@ An alternative is the recording on the doctor's device. It's simpler, but the fi
 - [RFC 9605: Secure Frame (SFrame)](https://www.rfc-editor.org/rfc/rfc9605.html) — end-to-end encryption that an SFU can forward.
 - [WhatsApp Encryption Overview (white paper)](https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf) — the section "Group Calling" is one page long and very clear.
 
-**Next:** [case study 17 — Maps and navigation: Google Maps](17_maps_and_navigation.md).
+**Next:** [lesson 17 — Maps and navigation: Google Maps](17_maps_and_navigation.md).

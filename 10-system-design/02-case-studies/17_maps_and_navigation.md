@@ -767,4 +767,4 @@ An electric car has energy for 300 km, and the trip has 700 km. Find the fastest
 - [OSRM: running your own route server](https://github.com/Project-OSRM/osrm-backend/wiki/Running-OSRM) — try both methods with open data of your region.
 - [Protomaps](https://docs.protomaps.com/basemaps/downloads) — the whole world as one file of vector tiles, which you can put into object storage.
 
-**Next:** [case study 18 — Online shop and flash sales: Amazon](18_online_shop_and_flash_sales.md).
+**Next:** [lesson 18 — Online shop and flash sales: Amazon](18_online_shop_and_flash_sales.md).

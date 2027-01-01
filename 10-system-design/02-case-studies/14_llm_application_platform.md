@@ -492,4 +492,4 @@ The basics are in [agent evaluation and safety](../../07-gen-ai/07-agents/08_age
 - [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection (2023)](https://arxiv.org/abs/2302.12173) — attacks through retrieved content.
 - [Document-level access control in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview) — how one search product filters by permission at query time.
 
-**Next:** the [design problems](../03-assignments/assignments.md#design-problems), starting with [DP-01 — Pastebin](../03-assignments/DP-01_pastebin.md). Then test yourself with the [interview bank](../interview.md).
+**Next:** [lesson 15 — Photo sharing: Instagram](15_photo_sharing_instagram.md).

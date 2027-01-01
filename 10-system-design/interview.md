@@ -1,10 +1,10 @@
 # System design interview questions — connect the lessons, decide, give a number
 
-**10 · System design › Interview bank** · 52 questions · Level: Core · updated: 2026-12-26
+**10 · System design › Interview bank** · 106 questions · Level: Core · updated: 2027-01-02
 
 **How to use this.** Read a question, answer it **aloud** for up to two minutes, and only then open the answer. Every lesson has its own "Interview corner" about its details. The questions here are different: they connect several lessons, set a limit, ask for a number, or ask what breaks first. If your answer was shaky, go back to the lesson named at the end.
 
-**Contents:** [Basic](#basic) (Q1–Q19) · [Intermediate](#intermediate) (Q20–Q39) · [Advanced](#advanced) (Q40–Q52) · [Decision tree](#what-is-overloaded-and-what-helps) · [Flashcards](#trade-off-flashcards) · [Numbers](#numbers-to-know-by-heart) · [Phrases](#phrases-that-help-and-phrases-that-hurt) · [Mock interviews](#mock-interview-plan)
+**Contents:** [Basic](#basic) (Q1–Q19) · [Intermediate](#intermediate) (Q20–Q39) · [Advanced](#advanced) (Q40–Q52) · [More systems](#more-systems) (Q53–Q82) · [Low-level design](#low-level-design) (Q83–Q106) · [Decision tree](#what-is-overloaded-and-what-helps) · [Flashcards](#trade-off-flashcards) · [Numbers](#numbers-to-know-by-heart) · [Phrases](#phrases-that-help-and-phrases-that-hurt) · [Mock interviews](#mock-interview-plan)
 
 **How you are assessed.** Nobody counts your boxes. Interviewers judge four things: whether you find the real problem, whether your design works from end to end, how deep your knowledge goes, and how you decide and communicate. [Lesson 00](01-fundamentals/00_how_to_approach_system_design.md) explains each of them, and what changes between a junior and a senior interview.
 
@@ -565,7 +565,7 @@ Two regions can't both decide about the same piece without talking to each other
 
 I take the split for a flash sale and the home region otherwise. If the regions lose contact, the split still sells safely. That is the CAP choice, made per product.
 
-Lesson: [Consistency, CAP and consensus](01-fundamentals/08_consistency_cap_and_consensus.md)
+Lessons: [Consistency, CAP and consensus](01-fundamentals/08_consistency_cap_and_consensus.md), [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md)
 </details>
 
 **Q42. A push message goes to 30 million users, and 5 % open the app within one minute. What happens, and what do you prepare?**
@@ -718,6 +718,578 @@ Lesson: [Security fundamentals](01-fundamentals/14_security_fundamentals.md)
 **Never left out:** permission checks on every object, a backup that was restored once as a test, timeouts on every call, idempotency wherever money moves, and one alert that notices when users can't work. These are cheap now and very expensive to add after the first accident.
 
 Lessons: [How to approach system design](01-fundamentals/00_how_to_approach_system_design.md), [Microservices](01-fundamentals/18_microservices_and_architecture_patterns.md), [Queues](01-fundamentals/09_message_queues_and_streaming.md)
+</details>
+
+---
+
+## More systems
+
+IDs and clocks, several regions, and the case studies 15 to 22. The easier questions come first.
+
+**Q53. Why should a phone upload a photo directly to object storage instead of sending it to your API?**
+
+<details><summary>Answer</summary>
+
+Because my API servers would only carry bytes. 600 uploads per second of 2 MB at 5 Mbit/s keep about 1,900 connections open for more than 3 seconds each, and an upload peak would slow down all other requests. So the API only checks the user and signs an address: this method, this key, this size, valid for 15 minutes. Object storage checks the signature itself.
+
+The price is a second step: the file arrives without my code seeing it. So it goes to a separate bucket, a worker checks it and writes its own result to the bucket that the CDN reads, and the photo becomes visible only after that.
+
+Lessons: [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md), [CDN and edge](01-fundamentals/05_cdn_and_edge.md)
+</details>
+
+**Q54. A video call and a live stream both send video over the internet. Why does one use UDP and the other HTTP?**
+
+<details><summary>Answer</summary>
+
+Because of the allowed delay. In a conversation, a picture that comes 300 ms late is useless, so there is no point in waiting for it. TCP, and HTTP on top of it, would hold back everything new until the lost packet has arrived again. With UDP the app skips the hole, or asks for the one packet if there's still time.
+
+A live stream may be seconds late. So the video is cut into files, lost packets are simply sent again, and the most important advantage comes for free: an ordinary CDN can cache the files and deliver them to a million viewers. In a call nobody else wants my packets, so a cache would have nothing to do.
+
+Lesson: [Live video: Zoom and Twitch](02-case-studies/16_live_video_zoom_and_twitch.md)
+</details>
+
+**Q55. How does a map app show the whole world on a phone without downloading it?**
+
+<details><summary>Answer</summary>
+
+The map is cut into square tiles. On zoom level 0 the world is one tile, and each level divides every tile into four, so level z has 4^z tiles. The phone calculates from its position and zoom level which tiles the screen needs, usually fewer than ten, and asks for them by z, x and y. All users get the same files, so a CDN answers nearly everything.
+
+Modern maps send vector tiles: lines and names as coordinates, and the phone draws them. They are small, stay sharp between two levels, and work for each language and for dark mode. Traffic colours are a separate small layer, because they change each minute and the map doesn't. A new map version gets new addresses, so old tiles may stay in the caches.
+
+Lesson: [Maps and navigation](02-case-studies/17_maps_and_navigation.md)
+</details>
+
+**Q56. Why does a shop store "on hand" and "reserved" as two numbers, and not just "available"?**
+
+<details><summary>Answer</summary>
+
+Because they change for different reasons. `on_hand` is what lies in the warehouse: it changes when goods arrive, leave or are counted. `reserved` is what open orders have been promised: it changes with orders, cancellations and expired holds. `available` is the difference.
+
+With only one number I can't explain a mismatch: if the shelf has 12 units and the system says 9, is that a theft in reverse or three open orders? With two numbers the shelf can be compared with `on_hand` at any time, and a job can compare `reserved` with the sum of the open reservations. Both checks find bugs that customers would find otherwise.
+
+Lesson: [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md)
+</details>
+
+**Q57. Why does a system that bills clicks keep the raw events, although it stores the sums anyway?**
+
+<details><summary>Answer</summary>
+
+Because the sums are results of events *and* rules, and the rules will change or contain errors. With the raw events I can calculate any day again: after a bug, after a new rule against fraud, or if a customer asks for proof. A sum alone can't be checked or repaired, because nobody can see whether it contains an event twice.
+
+It also allows two speeds. A stream gives a provisional number within a minute, and the next day a recount of the closed files writes the final one. Invalid events are marked with a reason and never deleted. 1 billion clicks of 500 bytes are 183 TB per year, which is little for object storage.
+
+Lessons: [Ad clicks and top-k](02-case-studies/19_ad_clicks_and_top_k.md), [Batch and stream processing](01-fundamentals/16_batch_and_stream_processing.md)
+</details>
+
+**Q58. What is the difference between a zone and a region, and which failures does each one cover?**
+
+<details><summary>Answer</summary>
+
+A region is a place, for example Frankfurt. It consists of several zones: separate data centres with their own power and network, about one millisecond apart. Because they are so close, I can copy each write synchronously and switch automatically, without losing data. So several zones cover the common failures: a machine, a rack, a whole building.
+
+Regions are tens to hundreds of milliseconds apart. A second region covers rare events that hit a whole place, and it brings data closer to far users. But copies are usually asynchronous, so a failover can lose the last seconds. My default is one region with three zones, and backups in another region.
+
+Lessons: [Systems in several regions](01-fundamentals/20_multi_region_systems.md), [Availability](01-fundamentals/02_scalability_availability_reliability.md)
+</details>
+
+**Q59. Which data structures do you need for an order book, and what does each operation cost?**
+
+<details><summary>Answer</summary>
+
+Three structures. First, for each side a map from price to a queue of orders, oldest first: this gives time priority. Second, something that finds the best price: a heap, a sorted tree, or an array with one place per price step and a pointer to the best one. Third, a dictionary from order ID to the order, because most messages are cancels, and a cancel names only the ID.
+
+Adding an order to an existing price is O(1), at a new price O(log P) with a heap or tree, where P is the number of different prices. Cancelling is O(1), if the queue is a linked list or the order is only marked as empty. Matching costs O(1) per trade, plus finding the next price when a level becomes empty. Prices are integers in the smallest unit, never floating-point numbers.
+
+Lessons: [Stock exchange](02-case-studies/20_stock_exchange.md), [its lab](02-case-studies/20_stock_exchange_lab.ipynb)
+</details>
+
+**Q60. How does a log like Kafka find a record by its offset without an index entry for each record?**
+
+<details><summary>Answer</summary>
+
+A partition is stored in files called segments, and the name of a file is the offset of its first record. So the right file is the one with the largest name that isn't above the wanted offset. Next to each file lies a small index with one entry per 4 KB of data: offset and position. A binary search gives the last entry before the wanted record, and from there the broker reads forward a few records.
+
+The index stays small enough for memory, about 2 MiB for a segment of 1 GiB, and the short scan costs nothing, because the data comes in one block from the disk. It works because records are only added at the end and never changed.
+
+Lessons: [Distributed message queue](02-case-studies/21_distributed_message_queue.md), [its lab](02-case-studies/21_distributed_message_queue_lab.ipynb)
+</details>
+
+**Q61. Why does an object store keep the metadata apart from the data?**
+
+<details><summary>Answer</summary>
+
+They have opposite needs. The metadata is small, changes often, must be exactly right, and is asked by name and by range. That is a job for a partitioned database with a majority protocol. The data is a thousand times larger, never changes, and only needs cheap space and long sequential reads. That is a job for simple servers full of disks.
+
+The separation also gives a clear moment of truth. First the bytes are written, then one row is committed, and only then the object exists. And it makes repair cheap: between the object row and the disks there is a container, so when a disk dies, only the row of each container changes, and not the rows of millions of objects.
+
+Lesson: [Object storage](02-case-studies/22_object_storage.md)
+</details>
+
+**Q62. "Content must disappear after 24 hours" and "we must keep invoices for ten years": what do these two requirements have in common?**
+
+<details><summary>Answer</summary>
+
+Both are rules about the *lifetime* of data, and both go wrong if I leave them to the storage alone. Automatic deletion is late (a TTL in a database can take days, a lifecycle rule works in whole days), and it doesn't know about copies in caches, search indexes and backups.
+
+So I separate two questions. *Who may see it now?* is a check when reading, exact to the second. *When do the bytes go away?* is a background job with a generous deadline, a list of all places where copies live, and a metric "oldest item that should be gone". For invoices the same metric works the other way round: a lock against deletion, and a test that an old invoice can still be opened.
+
+Lessons: [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md), [Storage and data platforms](01-fundamentals/15_storage_and_data_platforms.md)
+</details>
+
+**Q63. You spread a hot key over 64 buckets. What did you make worse, and how do you limit the damage?**
+
+<details><summary>Answer</summary>
+
+Writes are now spread, but every question about the whole key must read 64 places: the sum, the list, "does it exist?" if I don't know the bucket. So I choose the bucket by something that the common question already knows. For likes that is the user: "did Ana like photo 7?" still reads one bucket, and a second like by Ana meets the first one there. Only the rare question "who liked it?" reads all 64.
+
+Two more rules. Only hot keys get buckets, so the number is stored with the object. And when I raise the number later, I must still look into the old bucket, otherwise uniqueness breaks. For the sum I don't read the buckets at all: a job adds up the changes and stores the result.
+
+Lessons: [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md), [Partitioning](01-fundamentals/07_replication_partitioning_consistent_hashing.md)
+</details>
+
+**Q64. Eight people are in a video call. Compare the upload of each person in a mesh and with an SFU, at 1.5 Mbit/s per video. What does the SFU cost instead?**
+
+<details><summary>Answer</summary>
+
+Mesh: seven copies, 10.5 Mbit/s up for everybody. Many connections can't do that, and the phone gets hot. With an SFU each person sends once, 1.5 Mbit/s, or about 2.2 if the phone sends three sizes (simulcast).
+
+The cost moves to the server. Without sizes it would send 8 × 7 × 1.5 = 84 Mbit/s. With sizes, each person gets one large picture and six small ones of 0.15: 2.4 Mbit/s, so about 19 Mbit/s for the meeting. The server only copies packets, so one machine handles thousands of people. It also becomes a point of failure, so the list of participants must be stored outside of it.
+
+Lesson: [Live video: Zoom and Twitch](02-case-studies/16_live_video_zoom_and_twitch.md)
+</details>
+
+**Q65. A stream is 20 seconds behind reality. The product manager wants 3. Where do you look first, and what will it cost?**
+
+<details><summary>Answer</summary>
+
+First at the distance that the player keeps from the end of the list. With 6-second segments it is three segments, 18 of the 20 seconds. Everything else (encoding, transcoding, network) is one or two seconds.
+
+Shorter segments of 2 seconds bring about 10. For 3 seconds I need low-latency HLS: segments are published in parts of a third of a second, the server holds a request until the next part exists, and the player keeps one second of distance. The cost: about 18 times more requests at the CDN, which must merge equal requests, and a reserve of only one second. So each short problem becomes visible. I'd offer it for channels with a chat, and keep the classic way for films and sport.
+
+Lessons: [Live video: Zoom and Twitch](02-case-studies/16_live_video_zoom_and_twitch.md), [Video streaming platform](02-case-studies/07_video_streaming_platform.md)
+</details>
+
+**Q66. Dijkstra finds the fastest route. Why does no navigation service use it alone, and what do they do instead?**
+
+<details><summary>Answer</summary>
+
+Dijkstra visits every junction that is nearer to the start than the goal. On the road network of Western Europe with 18 million junctions that is on average 9 million visits and about 2 seconds. With tens of thousands of searches per second, this would need tens of thousands of cores. Searching from both ends halves the work, and A* helps a little more.
+
+The large step is to prepare the map. A contraction hierarchy removes the junctions in the order of their importance and adds shortcuts where a fastest way would be lost. A query then only climbs from both ends to more important junctions, and visits some hundred. The weakness: shortcuts contain travel times, so new traffic means a new preparation. With live traffic I'd divide the map into cells and store for each cell a small table of times between its border junctions. A query crosses a cell in one jump, and a jam only changes the table of its cell. Queries take 1 to 2 ms, and new times for a continent are ready in less than a second.
+
+Lessons: [Maps and navigation](02-case-studies/17_maps_and_navigation.md), [its lab](02-case-studies/17_maps_and_navigation_lab.ipynb), [Shortest paths](../08-dsa/16_shortest_paths_and_mst.ipynb)
+</details>
+
+**Q67. How do the positions of phones become a live arrival time, and what about privacy?**
+
+<details><summary>Answer</summary>
+
+Phones that navigate send their points in small groups. Map matching looks at the chain of points, not at single ones, and finds the most probable chain of roads, because GPS can't distinguish a motorway from the side road next to it. Two matched points give a speed. Per road and minute I take the median over all trips and mix it with the usual time for this hour: the more phones, the more weight for the live value.
+
+The arrival time isn't the sum of the current times, because I reach the last road only in an hour. So I need a prediction for each road at the time when the car gets there. After the trip I know the truth, so I measure the share of bad promises, not only an average.
+
+For privacy: a random number for each trip instead of the account, the first and last 500 metres are never sent, a speed is published only with several different trips, and raw points are deleted after a day. Removing the name alone isn't enough, because few people drive from this house to that office.
+
+Lessons: [Maps and navigation](02-case-studies/17_maps_and_navigation.md), [Batch and stream processing](01-fundamentals/16_batch_and_stream_processing.md)
+</details>
+
+**Q68. One database row takes 200 updates per second, because each transaction holds its lock for 5 ms. Name three ways to sell faster, and what each one costs.**
+
+<details><summary>Answer</summary>
+
+First I ask how many units there are. 1,000 units are gone in 5 seconds, and then the row isn't my problem.
+
+- **Shorter transactions.** Touch the hot row last, never call another service inside. From 5 to 2 ms means 500 per second. Free, so I do it first.
+- **Split the stock into N rows.** N times faster. The cost appears at the end: some rows are empty while others still have units, so "sold out" needs a second look.
+- **Group the requests.** One worker reserves for 50 customers in one transaction, 10,000 per second. The cost is a queue, some milliseconds of delay, and a worker that must be replaced when it dies.
+
+A counter in memory would be faster still, but then the stock and the orders live in two systems without a common transaction. I use it only to say "certainly sold out".
+
+Lessons: [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md), [Transactions and concurrency](../02-core-cs/01-databases/11_transactions_and_concurrency.md)
+</details>
+
+**Q69. Product asks for "first come, first served" in a sale with 1,000 units and a million people. What do you answer?**
+
+<details><summary>Answer</summary>
+
+That it will be "first robot, first served". A program clicks within milliseconds, so all units are gone before the first person has moved a finger. And half a million clicks in one second have to be paid for.
+
+I offer two alternatives. *A waiting room with random order:* everybody who is there at 12:00 gets a random place. It keeps the feeling of an event. *A draw before the sale:* people enter during a day, places are drawn, and the system reserves the units for the winners before the door opens. Speed is worth nothing, and only the number of accounts counts, so I check accounts: age, earlier purchases, one per card and address.
+
+With 1,000 units for a million people I recommend the draw, and I publish afterwards how it was calculated.
+
+Lessons: [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md), [DP-05 Ticket booking](03-assignments/DP-05_ticket_booking_ticketmaster.md)
+</details>
+
+**Q70. Ten servers each send their top 100 searches, and you merge the lists. What can go wrong, and how do you repair it?**
+
+<details><summary>Answer</summary>
+
+If the searches are spread randomly or by region, an item that is on place 101 everywhere is in no list, although its sum may be the largest of all. The counts of the others are wrong too, because their clicks on servers where they missed the list aren't included.
+
+I can check a result: an unseen item has at most the sum of the smallest counts of all lists. If this is below the count on place k, no unseen item can be missing. In general I avoid the problem: count each item on one server, by partitioning with a hash of the item, and then merging the lists is right. Or merge the full counters. If these are too large, I use a Count-Min sketch per server, because such tables can be added cell by cell. The same mistake exists in time: a top list for a day can't be built from lists for an hour.
+
+Lessons: [Ad clicks and top-k](02-case-studies/19_ad_clicks_and_top_k.md), [its lab](02-case-studies/19_ad_clicks_and_top_k_lab.ipynb)
+</details>
+
+**Q71. In a stream job, one key gets 20 % of all events, and its worker can't follow. The job also has to remove duplicates. What do you change?**
+
+<details><summary>Answer</summary>
+
+I partition by something that is spread evenly and is the same for all copies of an event, so by the event ID. Then each worker removes the duplicates in its own part, exactly and without asking anybody. It adds up per key for ten seconds and sends one partial sum. A second stage is partitioned by key and adds the partial sums. With 32 workers the hot key causes 3 messages per second instead of 6,000. The price is ten seconds of delay.
+
+Adding a random number to the key alone would spread the load too, but two copies of an event could land on different workers and would both be counted. And it works only for functions that can be added in stages: sums, counts, minimum, maximum. For the number of different users I'd send a HyperLogLog per worker instead of a number.
+
+Lesson: [Ad clicks and top-k](02-case-studies/19_ad_clicks_and_top_k.md)
+</details>
+
+**Q72. An API returns the newest posts with `?after_id=…`, and the IDs are Snowflakes. Users report that a post is sometimes missing for ever. What happens, and how do you fix it?**
+
+<details><summary>Answer</summary>
+
+Snowflake IDs are sorted by time only roughly. The reader has already received ID 9,000. Then a post with ID 8,990 becomes visible: its worker's clock was some milliseconds behind, or its transaction was committed later than it was started. The reader asks for everything after 9,000 and never sees it.
+
+Three fixes, from cheap to thorough. First, give out only posts that are older than a few seconds, so that late ones have arrived; the price is a small delay. Second, let the reader ask again with an overlap (the last 10 seconds) and ignore IDs it knows. Third, for consumers that must not miss anything, use a log whose position is assigned when the event is written, not when the ID was created. For a feed on a phone I take the first, for a payment export the third.
+
+Lessons: [Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md), [Message queues](01-fundamentals/09_message_queues_and_streaming.md)
+</details>
+
+**Q73. A colleague wants to replace all BIGINT keys with UUIDs "to be ready for sharding". The database has 40 million rows and grows by 10 % per year. What do you say?**
+
+<details><summary>Answer</summary>
+
+I ask what problem we have. 40 million rows with this growth fit on one node for many years, so sharding is not in sight, and the migration touches every table, index and client. That is a large risk for no benefit today.
+
+If there is a real reason, for example objects that are created offline or in two regions, I would use UUIDv7 for *these* tables and not version 4, because random keys scatter the inserts over the whole index. Size is not my argument: 8 extra bytes × 40 million rows × 3 places are about 1 GB. A public random ID beside the internal number often solves the actual wish, which is not to show sequential numbers in links.
+
+Lessons: [Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md), [Databases in system design](01-fundamentals/06_databases_in_system_design.md)
+</details>
+
+**Q74. Your main region fails. The copy in the second region is two minutes behind. Do you switch?**
+
+<details><summary>Answer</summary>
+
+The question is what costs more: two minutes of lost writes, or the time until the region is back. So I need three facts: what kind of data is in those two minutes, whether it can be recovered from elsewhere (a queue, the payment provider, the apps of the users), and what the provider says about the duration.
+
+For a social app I would switch after a few minutes. For a bank I would rather stop, or open the second region only for reading first. I write this rule down *before* the emergency, with a name of who decides. Afterwards I ask why the copy was two minutes behind: I want an alarm on the lag, and the valuable writes copied synchronously.
+
+Lessons: [Systems in several regions](01-fundamentals/20_multi_region_systems.md), [Replication](01-fundamentals/07_replication_partitioning_consistent_hashing.md)
+</details>
+
+**Q75. You keep a second copy of a service by replaying the same log of events. After a week, the two copies differ. Where do you look?**
+
+<details><summary>Answer</summary>
+
+I look for inputs that aren't in the log. The usual ones: the clock, random numbers and generated IDs, the order of elements in a set or a hash map, the timing of several threads, answers of other services, and settings or program versions that differ between the machines. Each of them must become an event in the log, or disappear. The time, for example, is written into the event by the process that gives the numbers.
+
+To find the place, both copies publish a checksum of their state every 10,000 events, for example. The first pair that differs gives me a small range. I replay this range in a test and compare after each event. I'd keep these checksums in operation afterwards, because a standby that is silently wrong is worse than none. And before each release I replay a real day with the old and the new version and explain every difference.
+
+Lessons: [Stock exchange](02-case-studies/20_stock_exchange.md), [its lab](02-case-studies/20_stock_exchange_lab.ipynb)
+</details>
+
+**Q76. A service handles 1 million events per second in one thread, and the average load is 20,000. Users still complain about delays of several milliseconds. How can that be?**
+
+<details><summary>Answer</summary>
+
+The average hides bursts. If 2 events per microsecond arrive for 5 ms and the thread finishes 1, the queue grows to 5,000 events, and the last one waits 5 ms. Afterwards the queue needs another 5 ms to become empty, so events that arrive after the burst wait too. Over a whole second, this is invisible.
+
+So I measure the delay per event, and look at p99 and p99.9 and at the longest queue per millisecond, not at the load per second. Then I can choose: make the work per event shorter, move everything out of the thread that isn't needed for the decision, divide the keys among more threads, or limit how much one client may send. I also check pauses that have nothing to do with the load: garbage collection, writing to disk in the same thread, or another program on the same core.
+
+Lessons: [Stock exchange](02-case-studies/20_stock_exchange.md), [its lab](02-case-studies/20_stock_exchange_lab.ipynb)
+</details>
+
+**Q77. You run a topic with three copies. Which settings make sure that the failure of one server neither loses a confirmed record nor stops the writes?**
+
+<details><summary>Answer</summary>
+
+Three settings that belong together: three copies in three zones, `acks=all` in the producer, and `min.insync.replicas=2`. `acks=all` means that the leader confirms only when all copies that are in sync have the record. Alone it isn't enough, because the set of copies in sync can shrink to the leader. The minimum of two refuses writes in this case.
+
+With a minimum of three, each restart of a broker would stop the writes. With one, a second failure loses confirmed data. If each broker is down for 0.1 % of the time, a minimum of two refuses writes for about 95 seconds per year, and a minimum of three for 26 hours. In addition, unclean leader election stays off, so that a copy that was behind can't become the leader.
+
+Lesson: [Distributed message queue](02-case-studies/21_distributed_message_queue.md)
+</details>
+
+**Q78. Your team uses SQS for everything. When would you change to a log, and when not?**
+
+<details><summary>Answer</summary>
+
+I'd change when several teams need the same events, when somebody must read them again after a bug, or when the order per customer matters at high rates. In a log a reader is only a number, its offset, so the tenth reader costs network but no extra bookkeeping. With SQS, each reader needs its own queue with its own copies, usually behind SNS, and after processing the message is gone.
+
+I'd stay with SQS for jobs that one worker does, above all if their durations differ. In a log a job of 20 minutes blocks everything behind it in its partition, and the number of partitions limits the workers. SQS keeps a state for each message, so a slow or broken message disturbs no other, and there's nothing to operate. Kafka's share groups offer the same model on top of a log, if a cluster is there already.
+
+Lessons: [Distributed message queue](02-case-studies/21_distributed_message_queue.md), [Message queues and streaming](01-fundamentals/09_message_queues_and_streaming.md)
+</details>
+
+**Q79. You have three zones and want less than twice the space. Somebody proposes the erasure code 10 + 4. What do you answer?**
+
+<details><summary>Answer</summary>
+
+It needs 1.4 times the space and survives any four lost shards. But 14 shards in three zones means that one zone holds five. If that zone is gone, five are missing, and nothing can be read. 10 + 4 is a good code inside of one building.
+
+For three zones, the number of parity shards must be at least the number of shards in the largest zone, plus the reserve I want during the outage. 6 + 3 or 10 + 5 survive a zone without any reserve. 10 + 8 puts six shards in each zone, survives the loss of a zone and two more disks, and needs 1.8 times the space, against 3.0 for three copies. With four zones it gets cheaper: 8 + 4 needs 1.5 and still has one in reserve.
+
+Lessons: [Object storage](02-case-studies/22_object_storage.md), [Storage and data platforms](01-fundamentals/15_storage_and_data_platforms.md)
+</details>
+
+**Q80. A cleaning job deletes blocks that no object refers to. How can it destroy living data, and how do you prevent this?**
+
+<details><summary>Answer</summary>
+
+An upload writes the bytes first and the row afterwards. If the job looks between these two steps, the bytes look like garbage. The upload then finishes, the user gets a confirmation, and the job deletes the bytes, in all copies. Shared blocks with a counter have the same race between "the block exists" and "add one to the counter".
+
+I use three rules. Only bytes that have had no row for longer than any upload can last may go, for example seven days. The job marks first, makes the block unreadable, waits, checks again and then deletes, so a mistake becomes visible while it can still be undone. And the job has a limit: if it wants to delete much more than on a normal day, it stops and asks a person.
+
+Lesson: [Object storage](02-case-studies/22_object_storage.md)
+</details>
+
+**Q81. Your Snowflake library has run for two years without trouble. Today the insert log shows 40 duplicate-key errors within one second. Lead the investigation.**
+
+<details><summary>Answer</summary>
+
+First the damage: the primary key refused the second row, so no data was overwritten, but 40 users got an error. Retrying with a *new* ID repairs these requests, and I check that the client does exactly that.
+
+Then I decode the duplicate IDs. Each contains the time, the worker number and the sequence, so the evidence is in the IDs themselves:
+
+- **All from one worker number, and two machines report it:** the number was given out twice. I look for a copied configuration, a second cluster, or a process that was frozen and woke up after its lease had ended. Stop one of them now; later check the lease before each ID.
+- **One worker number and one machine, and the time in the IDs lies before the process start:** a restart while the clock was corrected backwards. Store the last used time.
+- **One machine without a restart:** the clock jumped back and the library ignored it. The metric "clock offset" of the machine shows the jump.
+
+Afterwards: an alarm on duplicate-key errors, a start that refuses a number in use, and a test with a fake clock that goes back.
+
+Lessons: [Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md), [Consistency and consensus](01-fundamentals/08_consistency_cap_and_consensus.md)
+</details>
+
+**Q82. What does "static stability" mean, and how would you check a failover plan for it?**
+
+<details><summary>Answer</summary>
+
+A system is statically stable if it continues to work when a dependency fails, without starting or changing anything. Example: I need 6 servers and run 9 in three zones. If a zone fails, 6 are left. Nobody has to start one.
+
+To check a plan, I go through each step and ask: does it only use things that are already running (the data plane), or does it need a system that makes changes (the control plane)? Starting servers, creating a database, editing DNS records, a deployment: all of these may be overloaded or broken in a large outage. I replace them by prepared things: running capacity, records for both regions with health checks, configuration that is already there. I also ask where the tools themselves run: sign-in, secrets, the script. Then I test it by cutting off a region in a drill.
+
+Lessons: [Systems in several regions](01-fundamentals/20_multi_region_systems.md), [Resilience patterns](01-fundamentals/12_resilience_patterns.md)
+</details>
+
+---
+
+## Low-level design
+
+Classes, rules and threads inside one program, from the [low-level design lessons](README.md).
+
+**Q83. You get three sentences: "A library lends books. A member may have five books for three weeks. Late books cost a fee." Which class is hidden in this text, and why does it matter?**
+
+<details><summary>Answer</summary>
+
+The **loan**. The text names book and member, but the date, the deadline and the fee belong to neither of them. A book existed before the loan, and a member has up to five loans at once. So the loan gets its own class with the copy, the member, the start and the end. There is a second hidden class: the **copy**. The library may own three copies of one title, and a member borrows a copy and not a title. Whoever misses this stores `borrowed_by` in the book and can't lend the second copy. My rule: look for the event or the relationship with a beginning and an end. In a parking lot it's the ticket, in a cinema the booking.
+
+Lesson: [Method and class diagrams](04-low-level-design/01_method_and_class_diagrams.ipynb)
+</details>
+
+**Q84. In a high-level design you say "the service checks the rule". In a low-level design you must say where. How do you find the place?**
+
+<details><summary>Answer</summary>
+
+I ask which object has all the data for the decision, and I take the smallest one that has it. "Does this parcel fit?" needs one compartment, so the compartment decides. "Which compartment is the best?" needs all of them, so the station decides. Then I check that no second path around the rule exists: if the compartment refuses a second parcel itself, no new method of the station can break the rule by mistake. In a system with several servers the same question has another answer: then the rule must also hold in the database, for example as a unique constraint, because two processes don't share objects.
+
+Lessons: [Method and class diagrams](04-low-level-design/01_method_and_class_diagrams.ipynb), [Databases in system design](01-fundamentals/06_databases_in_system_design.md)
+</details>
+
+**Q85. Somebody shows you a class diagram with 25 classes for a 45-minute task. What do you ask?**
+
+<details><summary>Answer</summary>
+
+Three questions. First: which use case runs today? If none does, the diagram is a plan for a plan. Second: which of these classes have neither data that changes nor a rule of their own? They can become a field, an enum value or a dictionary entry. Third: which two subclasses differ only in a value? They are one class with a parameter. Usually five to eight classes stay. I'd also say what is good: names that the customer would understand, and lines that run in one direction only.
+
+Lesson: [Method and class diagrams](04-low-level-design/01_method_and_class_diagrams.ipynb)
+</details>
+
+**Q86. Your colleague wants to hide a payment provider behind an interface "so that we can change it later". Is that a good use of a pattern?**
+
+<details><summary>Answer</summary>
+
+Yes, but for a better reason than the one given. Most teams change their provider rarely, and then the new one behaves differently anyway. The interface pays off on the first day, because tests can use a fake that declines a card, answers slowly or fails. So I make the interface as small as our own need, for example `charge` and `refund`, and not a copy of the provider's 40 methods. The class behind it is an **adapter**. Logging, retry and a time limit can be **decorators** with the same interface. What no pattern solves: a retry may charge twice, so the call needs an idempotency key.
+
+Lessons: [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb), [Payment system](02-case-studies/11_payment_system.md)
+</details>
+
+**Q87. An observer inside one program and a message queue between services look alike. When do you go from one to the other?**
+
+<details><summary>Answer</summary>
+
+Both separate the source from the receivers. The observer is a list of functions: the calls are fast, happen in the same process, and are lost if the program stops. That's fine for a screen or a counter. I go to a queue if one of three things is true: a receiver runs in another service, an event must survive a crash, or a slow receiver must not block the source. The price is another system to run, delivery at least once, so receivers must tolerate duplicates, and a delay. A step in between is a queue in memory with a worker thread: no blocking, but still no safety against a crash.
+
+Lessons: [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb), [Message queues and streaming](01-fundamentals/09_message_queues_and_streaming.md)
+</details>
+
+**Q88. An order has the fields `is_paid`, `is_packed`, `is_sent` and `is_cancelled`, and support reports "impossible" orders. What do you change in the code, and what in the database?**
+
+<details><summary>Answer</summary>
+
+In the code: one field `status` with an enum and a table of allowed steps, and a single method that changes it. Then a cancelled order can't be sent by accident. In the database: one column instead of four, and the step as a conditional update, `UPDATE orders SET status = 'sent' WHERE id = 7 AND status = 'packed'`. If it changes zero rows, somebody else was faster or the step isn't allowed. Without this condition, two servers could each read "packed" and go different ways. Before the migration I count the existing combinations of the four flags and decide for each strange one what it should become.
+
+Lessons: [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb), [Databases in system design](01-fundamentals/06_databases_in_system_design.md)
+</details>
+
+**Q89. Design a parking lot: where does the high-level design begin and the low-level design end?**
+
+<details><summary>Answer</summary>
+
+One building with two gates is a low-level problem: classes for spots, tickets and prices, one lock, and a small database so that a restart loses nothing. I'd say so, and ask whether that's what is meant. It becomes a high-level problem when the question changes: 2,000 parking lots of one company, an app that shows free places, payments, reservations. Then the decision "is this spot free?" stays in the lot, because the gate must also work without a network. The centre receives events ("car entered", "car left") through a queue and shows numbers that may be a few seconds old. A reservation is the only thing that needs an answer from the lot itself.
+
+Lessons: [Parking lot](04-low-level-design/03_parking_lot.ipynb), [Message queues and streaming](01-fundamentals/09_message_queues_and_streaming.md)
+</details>
+
+**Q90. Two threads each run `if spot.is_free: spot.take()`. Show me how you prove that this is broken, and how you prove that your repair works.**
+
+<details><summary>Answer</summary>
+
+I don't start a thousand threads and hope. I make the gap certain: a barrier between the check and the change, so that both threads have checked before one of them takes the spot. With the old code the test fails in every run. The repair puts the check and the change under one lock. The same test must now pass, so the wait at the barrier needs a time limit: the second thread can't reach it while the first one holds the lock. In a database I do the same in one statement, `UPDATE … WHERE vehicle IS NULL`, and look at the number of changed rows.
+
+Lessons: [Parking lot](04-low-level-design/03_parking_lot.ipynb), [Consistency, CAP and consensus](01-fundamentals/08_consistency_cap_and_consensus.md)
+</details>
+
+**Q91. In Python you need a check so that a ticket can't be used twice. In Rust you don't. Why?**
+
+<details><summary>Answer</summary>
+
+In Rust, `leave(ticket: Ticket)` takes the ticket by value. The value is moved into the method, and the caller no longer has it, so a second call doesn't compile. Two conditions belong to it: `Ticket` has no `Clone`, and its fields are private, so nobody can build one by hand. The type is a proof that somebody entered. It doesn't replace every check: a ticket from another parking lot has the right type too. And as soon as the ticket is printed on paper or sent as JSON, it's only data again, and the server must check it at run time.
+
+Lesson: [Parking lot](04-low-level-design/03_parking_lot.ipynb), section "In Rust"
+</details>
+
+**Q92. "The elevators are too slow," says the owner of an office building. You may look at the control software. What do you do first?**
+
+<details><summary>Answer</summary>
+
+I ask what "slow" means: the wait in front of the door, or the whole trip? And when: in the morning, at lunch, always? Then I measure before I change anything: log each button press and each opening for a week, and look at the mean, the 95th percentile and the longest wait for each hour. If only the morning is bad, a better choice of the car or free cars that wait at the entrance may be enough. In the lesson's simulation, a dispatcher that estimates the time did with three cars what taking turns needed four for. If the cars are full all the time, software for choosing a car doesn't help much, and express zones or a choice of the floor in the lobby increase the capacity.
+
+Lessons: [Elevator](04-low-level-design/04_elevator.ipynb), [Observability](01-fundamentals/13_observability.md)
+</details>
+
+**Q93. "Send the request to the closest one" fails for elevators. Does the same mistake exist in server systems?**
+
+<details><summary>Answer</summary>
+
+Yes, whenever distance stands for time and the load is ignored. A load balancer that always prefers the nearest data centre overloads it while others are idle. A cache or a shard that looks cheapest attracts all requests. The repair is the same: estimate when the work will be *finished*, so add the queue to the distance. Least outstanding requests is such an estimate. There's a second trap: if many dispatchers decide with the same old numbers, they all choose the same server. Choosing the better one of two random servers avoids that.
+
+Lessons: [Elevator](04-low-level-design/04_elevator.ipynb), [Load balancing and proxies](01-fundamentals/03_load_balancing_and_proxies.md)
+</details>
+
+**Q94. How do you test software that controls a machine and depends on time?**
+
+<details><summary>Answer</summary>
+
+I take the clock out of the logic. The machine has a method `step` that does one thing, and a loop outside calls it: with a real timer in production, as fast as possible in a test. Then a whole morning takes less than a second. The tests come in three kinds: single situations ("a button is pressed during the ride"), random runs that check rules in every step ("never moves with open doors", "everybody arrives"), and measurements that compare two strategies with the same random input. The real sensors and motors hide behind small interfaces, and they need their own tests with the real device.
+
+Lessons: [Elevator](04-low-level-design/04_elevator.ipynb), [Method and class diagrams](04-low-level-design/01_method_and_class_diagrams.ipynb)
+</details>
+
+**Q95. A bill of 100.00 is split by percent: 33.3, 33.3 and 33.4. How do you store the percentages and the parts?**
+
+<details><summary>Answer</summary>
+
+Not as `float`. I ask how many decimals the screen allows, and store whole numbers of that unit: 333, 333 and 334 per mille, with the rule that they add up to 1,000. The amount is in cents: 10,000. Each part is `cents * weight // 1000`, rounded down, and the remainders tell me who gets the missing cents. Here nothing is missing: 3,330 + 3,330 + 3,340. I store the calculated parts with the bill, because they are what the people agreed on. The percentages are only additional information for the edit screen. If a user enters 33 three times, I refuse and show "1 percent is missing". The program should never guess who pays it.
+
+Lesson: [Expense sharing: Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb)
+</details>
+
+**Q96. How do you test a program whose results are money, without writing down hundreds of expected numbers?**
+
+<details><summary>Answer</summary>
+
+With properties that hold for every input. For a division: the parts add up to the bill, and each part is less than one cent away from the exact value. For a group: all balances together are 0. For a suggestion: after the payments everybody is at 0, and there are at most n − 1 of them. Then I let a random generator with a fixed seed produce thousands of bills and check the properties after each step. In addition I calculate one result in two ways, for example the net balance directly and as the sum of the debts between pairs. A few tests with written numbers remain for the cases that people ask about: one cent for three people, a person with share 0, a bill of 0.
+
+Lessons: [Expense sharing: Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb), [Testing and quality](../02-core-cs/04-software-engineering/08_testing_and_quality.md)
+</details>
+
+**Q97. Your class works for one group of friends. What changes for an app with 50 million users?**
+
+<details><summary>Answer</summary>
+
+Surprisingly little in the core. A group is small, and groups have nothing to do with each other, so the group is the natural unit: all entries of one group are on one database node, and a new bill is one local transaction. The classes for entries, splits and suggestions stay. New are the things around them: an API with an idempotency key, so that a repeated request doesn't create a second bill; a list of all my groups with my balance in each, which I keep as a copy and update through events; notifications through a queue; and offline use, where phones create entries with their own IDs and send them later. Because entries are only added and never changed, late entries cause no conflict. They only change the balance.
+
+Lessons: [Expense sharing: Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb), [Partitioning](01-fundamentals/07_replication_partitioning_consistent_hashing.md), [API design](01-fundamentals/10_api_design.md)
+</details>
+
+**Q98. A program with threads hangs in production, about once a week. How do you find out whether it's a deadlock?**
+
+<details><summary>Answer</summary>
+
+First I look at what the threads are doing, before anybody restarts the program. In Python, `faulthandler.dump_traceback_later` or a signal registered with `faulthandler.register` prints the stack of every thread; other languages have thread dumps too. A deadlock looks like this: two or more threads stand at a line that takes a lock, the processor is idle, and the picture is the same ten seconds later. Then I write down for each thread which locks it has and which one it wants, and look for the circle. The repair is an order for the locks, or one lock instead of two. As a safety net I use a time limit when taking the lock and write a log entry with the name of the lock. That doesn't remove the mistake, but it turns a silent stop into an error message.
+
+Lessons: [Ticket booking with threads](04-low-level-design/06_ticket_booking_with_threads.ipynb), [Deadlocks](../02-core-cs/02-operating-systems/06_deadlocks.md)
+</details>
+
+**Q99. In a booking system, when is a hold with a deadline better than a lock, and when is a lock better than a hold?**
+
+<details><summary>Answer</summary>
+
+A lock is for microseconds and lives in the memory of one process. Others wait for it without being told why, and if the owner dies, the lock must go with them. A hold is for minutes. It's a row in the data: everybody can see it, nobody waits at it, it survives a restart, and it ends by itself. So a person who thinks, or a bank that answers slowly, gets a hold. The short step that creates the hold gets a lock, or a conditional `UPDATE`. I need both: without the lock two customers could create a hold for the same seat, and without the hold I'd have to keep the lock during the payment.
+
+Lessons: [Ticket booking with threads](04-low-level-design/06_ticket_booking_with_threads.ipynb), [Ticketmaster](03-assignments/DP-05_ticket_booking_ticketmaster.md)
+</details>
+
+**Q100. Your colleague says: "I added locks to every method of the class, so now it's thread-safe." What do you check?**
+
+<details><summary>Answer</summary>
+
+Four things. Do callers combine several calls? `if show.is_free(seat): show.hold(seat)` is a race even if both methods are locked, so the class needs one method for the whole step. Do methods hand out inner objects? If `free()` returns the real list instead of a copy, others change it without the lock. Is something slow or unknown inside the lock, such as a payment or a listener? Then the class is correct but everybody waits, or there's a deadlock. And is there a second lock somewhere, and in which order are they taken? "Thread-safe" is a statement about the rules that stay true, not about the number of locks. So I'd ask for the list of rules and for a test that makes the most dangerous gap certain with a barrier.
+
+Lesson: [Ticket booking with threads](04-low-level-design/06_ticket_booking_with_threads.ipynb)
+</details>
+
+**Q101. You design a board game, and next month the company wants five more of them. What do you share between the games?**
+
+<details><summary>Answer</summary>
+
+Less than most people think. The layers are the same: a position (data), rules (functions from a position to allowed moves), a history of changes, and players who name a move. So the history with undo, the clock, the computer player with its search, and the network part can be shared, if they only use four operations: legal moves, do, undo, and "is it over, and who has won?". That is the interface. I don't share a class `Piece` with a method `move`, because noughts and crosses has no moving pieces, and cards have no board. I'd build the second game first, without a framework, and then take out what is really the same in both.
+
+Lessons: [Chess](04-low-level-design/07_chess.ipynb), [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb)
+</details>
+
+**Q102. All your tests are green. How do you find out whether they would notice a mistake?**
+
+<details><summary>Answer</summary>
+
+I put mistakes in and look whether a test becomes red. In the chess lesson, the famous counts 20, 400 and 8,902 stay exactly the same when castling, en passant and promotion are missing, because none of them can occur in the first three moves. So these tests say nothing about three rules. After switching off one rule at a time, I know which positions I need. Tools can do this automatically: they change a `<` into `<=` or remove a line, and report the changes that no test has noticed. It's called mutation testing. The coverage of lines is a weaker measure, because a line can be executed without any check of its result.
+
+Lessons: [Chess](04-low-level-design/07_chess.ipynb), [Testing and quality](../02-core-cs/04-software-engineering/08_testing_and_quality.md)
+</details>
+
+**Q103. Undo with reversible changes, or with a copy of the state before each step? How do you decide?**
+
+<details><summary>Answer</summary>
+
+Three questions. How large is the state? A chess position has 32 entries, and a copy is as fast as calculating a change and taking it back. A document with a million words isn't copied for every key. Do I need the list of what was done? For a score sheet, a log or a "redo" button, changes are useful anyway. And what reaches the world outside? A sent e-mail can't be restored from a copy; it needs a compensating action. Copies are simpler, and with immutable objects nearly impossible to get wrong. If I use changes, I store before *and* after of everything that was touched, and I test that a long random sequence followed by the same number of undos ends exactly at the start.
+
+Lessons: [Chess](04-low-level-design/07_chess.ipynb), [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb), section 6
+</details>
+
+**Q104. You write a library that other teams use. What may it log, and what must it leave to the application?**
+
+<details><summary>Answer</summary>
+
+The library creates records: it takes a logger with its own name, and writes messages with a fitting level. Everything else belongs to the application: which levels are wanted, where the lines go, and how they look. So a library adds no handlers that write somewhere, and doesn't change the level of the root logger. In Python it adds at most a `NullHandler`, which does nothing. Otherwise an application with five libraries gets five formats and every line twice. I'd also avoid an error line for something that I report with an exception anyway, because the caller decides whether it's an error. This is the same separation as in the lesson: logger on one side, handlers and formatters on the other.
+
+Lesson: [Thread-safe cache and logger](04-low-level-design/08_thread_safe_cache_and_logger.ipynb)
+</details>
+
+**Q105. A service with a cache, a log queue and an event bus slowly uses more and more memory. Where do you look?**
+
+<details><summary>Answer</summary>
+
+At everything that grows without a limit. The cache: is the limit a number of entries, while single entries can be huge? Then I limit the bytes. Entries that have expired also stay until somebody asks for them or space is needed, so a large limit means much dead memory. The queues: is there a maximum? A slow disk or a slow listener lets a queue without a limit grow until the process dies. So I show the length of each queue as a metric and give it a limit. The listeners: does everybody who subscribes also leave? A forgotten listener keeps its object, its thread and its queue alive. And small dictionaries on the side, such as "last time I logged this text", need a limit too.
+
+Lessons: [Thread-safe cache and logger](04-low-level-design/08_thread_safe_cache_and_logger.ipynb), [Observability](01-fundamentals/13_observability.md)
+</details>
+
+**Q106. "Load once per key" works in one process. You have 20 servers behind a load balancer. What changes?**
+
+<details><summary>Answer</summary>
+
+With the class from the lesson, a popular key is loaded at most 20 times instead of thousands of times. Often that's good enough, and I'd say so first. If not, there are three steps. A shared cache in front of the source, so that usually only the first server loads. A short lock in the shared cache ("server 7 is loading until 12:00:05"), and the others show the old value or wait briefly; the lock needs a deadline, because its owner can die. Or the load balancer sends the same key always to the same server, by consistent hashing; then the simple class is enough again, but a popular key hits one server. In all cases expiry times get a small random part, so that many keys don't expire in the same second.
+
+Lessons: [Thread-safe cache and logger](04-low-level-design/08_thread_safe_cache_and_logger.ipynb), [Caching](01-fundamentals/04_caching.md)
 </details>
 
 ---

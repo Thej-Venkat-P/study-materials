@@ -1,8 +1,8 @@
 # 10 · System design
 
-> **Status: complete (2026-12-26).** All 19 fundamentals lessons (six with a lab), 14 case studies, 27 assignments and the interview bank (52 questions) are written and checked. Every lesson follows the [lesson format](../README.md#how-lessons-work); the labs run offline in seconds.
+> **Status: complete (2027-01-02).** All 21 fundamentals lessons (eight with a lab), 22 case studies (four with a lab), 8 low-level design lessons, 39 assignments and the interview bank (106 questions) are written and checked. Every lesson follows the [lesson format](../README.md#how-lessons-work); the labs run offline in seconds.
 
-System design is the skill of turning a vague wish ("build something like WhatsApp") into a structure of servers, data stores and queues that you can defend with numbers. This track teaches a method that works for every question, the building blocks with their prices and limits, and 14 systems designed from the first question to the trade-offs. The assignments let you do the same on your own, and score yourself.
+System design is the skill of turning a vague wish ("build something like WhatsApp") into a structure of servers, data stores and queues that you can defend with numbers. This track teaches a method that works for every question, the building blocks with their prices and limits, and 22 systems designed from the first question to the trade-offs. A section on **low-level design** covers the other kind of design interview: classes, rules and threads in one program, with tested code. The assignments let you do the same on your own, and score yourself.
 
 **Prerequisites:** [Databases](../02-core-cs/01-databases/README.md) and [networking](../02-core-cs/03-networking/README.md). For case study 08 also [tries](../08-dsa/17_tries.ipynb), for 13 the [machine learning track](../05-machine-learning/README.md), for 14 the [Gen AI track](../07-gen-ai/README.md).
 **Format:** Markdown with mermaid diagrams, plus notebook labs for estimation, caching, consistent hashing, rate limiting, retries and tail latency.
@@ -18,14 +18,15 @@ flowchart TD
     B --> D["Connect: queues,<br/>API design (09, 10)"]
     C --> E["Survive: rate limits,<br/>resilience, observability,<br/>security (11–14)"]
     D --> E
-    E --> F["Larger parts: storage,<br/>streams, search,<br/>microservices (15–18)"]
-    F --> G["14 case studies"]
-    G --> H["8 design problems<br/>and mock interviews"]
+    E --> F["Larger parts: storage,<br/>streams, search, services,<br/>IDs, regions (15–20)"]
+    F --> G["22 case studies"]
+    G --> H["14 design problems<br/>and mock interviews"]
+    L["Low-level design:<br/>8 programs,<br/>4 timed problems"] --> H
 ```
 
-*Reading the diagram:* the numbers are the lessons. Each block is a group of tools that solves one kind of problem. You don't have to wait for the end of the chain: the first case study fits right after lesson 04.
+*Reading the diagram:* the numbers are the lessons. Each block is a group of tools that solves one kind of problem. You don't have to wait for the end of the chain: the first case study fits right after lesson 04. Low-level design needs only Python, so you can begin with it at any time.
 
-## Study plan: 6 weeks at 11–13 hours a week
+## Study plan: 6 weeks at 11–13 hours a week, then 5 more if you like
 
 | Week | Lessons, each with its assignment | Case studies and problems |
 |---|---|---|
@@ -36,7 +37,19 @@ flowchart TD
 | 5 | 16–17 (stretch): streams, search | 07 Video, 10 Ride sharing, 11 Payments; [mock interviews](interview.md#mock-interview-plan) 1 and 2 |
 | 6 | review with the [interview bank](interview.md) | 08 Autocomplete, 09 Crawler, 13 Recommendations, 14 LLM platform; mocks 3 and 4 |
 
-Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two hardest problems ([DP-03 File sync](03-assignments/DP-03_file_sync_dropbox.md) and [DP-04 Collaborative editor](03-assignments/DP-04_collaborative_editor_google_docs.md)), and case study 12 (stretch).
+These six weeks are enough for most interviews. The second round goes deeper, and the weeks can change places:
+
+| Week | Lessons | Case studies and problems |
+|---|---|---|
+| 7 | 19–20: IDs and clocks, several regions, with their labs and assignments | 15 Instagram, 18 Online shop |
+| 8 | Low-level design 01–04 | 16 Live video; LD-01, LD-02 |
+| 9 | Low-level design 05–08 | LD-03, LD-04; DP-14 Room booking |
+| 10 | – | 17 Maps, 19 Ad clicks, 21 Message queue (each with its lab), 22 Object storage |
+| 11 | – | 20 Stock exchange with its lab, 12 Job scheduler; four of the problems DP-09 to DP-13 |
+
+Does your interview have a round about classes and code ("design a parking lot")? Then do weeks 8 and 9 first.
+
+Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, and the two hardest problems ([DP-03 File sync](03-assignments/DP-03_file_sync_dropbox.md) and [DP-04 Collaborative editor](03-assignments/DP-04_collaborative_editor_google_docs.md)).
 
 **Only three weeks, about 8 hours each?** Read lessons 00, 01, 02, 04, 06, 07, 08, 09, 10 and 11, work through case studies 01, 02, 04, 10 and 11, and do mocks 1, 2 and 4. From the other lessons, read the recap and the interview corner.
 
@@ -160,11 +173,11 @@ The other kind of design interview: classes and working code instead of servers 
 
 ## Track files
 
-- [`interview.md`](interview.md) — 52 questions that connect several lessons (basic → intermediate → advanced), 24 trade-off flashcards, the numbers to know, phrases that help or hurt, and a plan for six mock interviews with a scoring sheet
+- [`interview.md`](interview.md) — 106 questions that connect several lessons (basic → intermediate → advanced, then the newer systems and low-level design), 24 trade-off flashcards, the numbers to know, phrases that help or hurt, and a plan for six mock interviews with a scoring sheet
 
 ## Sources and further study
 
-All links were checked online in December 2026.
+All links were checked online in January 2027.
 
 - [System Design Primer](https://github.com/donnemartin/system-design-primer)
 - [ByteByteGo blog](https://blog.bytebytego.com/)

@@ -606,4 +606,4 @@ Each new object is to be copied to another region within 15 minutes. Design it. 
 - [Finding a Needle in Haystack: Facebook's Photo Storage (2010)](https://www.usenix.org/conference/osdi10/finding-needle-haystack-facebooks-photo-storage) — the clearest text about packing small files.
 - [Cloud storage durability (Backblaze, 2018)](https://www.backblaze.com/blog/cloud-storage-durability/) — a durability calculation with all its steps, and why the authors don't trust it too much.
 
-**Next:** the [design problems](../03-assignments/assignments.md#design-problems), starting with [DP-01 — Pastebin](../03-assignments/DP-01_pastebin.md).
+**Next:** [04-low-level-design · lesson 01 — Low-level design: method and class diagrams](../04-low-level-design/01_method_and_class_diagrams.ipynb). Or test yourself with the [design problems](../03-assignments/assignments.md#design-problems) first, starting with [DP-01 — Pastebin](../03-assignments/DP-01_pastebin.md).

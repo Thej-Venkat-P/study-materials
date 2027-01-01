@@ -656,4 +656,4 @@ Sending to the target topic and deleting from the store are two systems, so a cr
 - [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) — the exact rules of the other model.
 - [KIP-848: the next generation of the consumer rebalance protocol](https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol) — epochs and assignments in detail.
 
-**Next:** [case study 22 — Object storage](22_object_storage.md).
+**Next:** [lesson 22 — Object storage](22_object_storage.md).

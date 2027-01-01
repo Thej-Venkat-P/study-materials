@@ -546,4 +546,4 @@ The alternative, dividing $10 million into $1 million per engine, is simple and 
 - [Nasdaq TotalView-ITCH specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification.pdf) — real messages of a real exchange. With them you could rebuild the book of each share.
 - [MoldUDP64 protocol](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf) — five pages on numbered packets and asking again.
 
-**Next:** [case study 21 — Distributed message queue](21_distributed_message_queue.md).
+**Next:** [lesson 21 — Distributed message queue](21_distributed_message_queue.md).
