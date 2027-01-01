@@ -190,3 +190,21 @@ def test_flowchart_labels_of_a_bent_edge_pair_sit_outside_the_arcs():
 def test_array_frames_rejects_rows_of_the_wrong_length():
     with pytest.raises(ValueError, match="expected 3"):
         viz.array_frames([3, 1, 2], [{"values": [1, 2]}])
+
+
+def test_class_diagram_sizes_boxes_to_their_text_and_rejects_unknown_relations():
+    classes = {
+        "Vehicle": {"xy": (2, 3), "kind": "abstract", "fields": ["plate: str"], "methods": ["size() -> Size"]},
+        "Car": {"xy": (1, 1.4)},
+        "Truck": {"xy": (3, 1.4), "methods": ["a_much_longer_method_name(argument) -> Result"]},
+    }
+    fig, ax = viz.class_diagram(classes, [("Car", "Vehicle", "inherits"), ("Truck", "Vehicle", "inherits", "is a")])
+    texts = {t.get_text() for t in ax.texts}
+    assert {"«abstract»", "Vehicle", "plate: str", "is a"} <= texts
+    fig.canvas.draw()
+    long_line = next(t for t in ax.texts if t.get_text().startswith("a_much_longer"))
+    right = ax.transData.inverted().transform(long_line.get_window_extent())[1][0]
+    assert right <= viz._class_box("Truck", classes["Truck"])["right"]
+    with pytest.raises(ValueError, match="unknown relation"):
+        viz.class_diagram(classes, [("Car", "Truck", "likes")])
+    plt.close("all")

@@ -99,6 +99,30 @@ That adds up to about 120 problems, enough for the 75 problems of the Blind 75 l
 | 23 | [Advanced data structures](23_advanced_data_structures.ipynb) | Stretch | notebook | segment tree (range query/update visual); Fenwick tree; sparse table; ordered sets | ready |
 | 24 | [String algorithms](24_string_algorithms.ipynb) | Stretch | notebook | KMP prefix function (visual); Z-algorithm; Rabin–Karp rolling hash; Manacher and suffix arrays (pointers only) | ready |
 
+### Advanced and niche
+
+These lessons go beyond what most interviews ask. Read them when the core lessons are easy for you, or when a topic makes you curious. They are in Python and Rust.
+
+| # | Lesson | Level | Format | Topics | Status |
+|---|---|---|---|---|---|
+| 25 | Design a data structure | Core | notebook | LFU cache; All O(1); snapshot array; max-frequency stack; hit counter | planned |
+| 26 | AVL trees | Stretch | notebook | rotations; insert and delete; rank and k-th smallest; measured heights | planned |
+| 27 | Red–black trees and treaps | Stretch | notebook | colour rules; insert and delete; 2-3-4 trees; split and merge | planned |
+| 28 | B-trees and skip lists | Stretch | notebook | splitting nodes; B+ trees and range scans; page size and height; skip list | planned |
+| 29 | Segment tree variants | Stretch | notebook | trees that grow on demand; compressed coordinates; interval tree; persistent versions; 2-D Fenwick | planned |
+| 30 | Square-root decomposition and Mo's algorithm | Stretch | notebook | blocks; Mo's order; offline queries | planned |
+| 31 | Advanced tries | Stretch | notebook | radix trie; binary trie; Huffman codes; Aho–Corasick | planned |
+| 32 | Suffix arrays and palindromes | Stretch | notebook | suffix array; LCP; suffix automaton; Manacher | planned |
+| 33 | Graph connectivity | Core | notebook | strongly connected components; bridges; articulation points; Euler paths; 2-SAT | planned |
+| 34 | Queries on trees | Stretch | notebook | binary lifting; Euler tour; re-rooting; heavy-light and centroid decomposition | planned |
+| 35 | Max flow and matching | Stretch | notebook | residual graph; Edmonds–Karp; Dinic; min cut; bipartite matching | planned |
+| 36 | Digit and bitmask DP | Core | notebook | counting numbers digit by digit; subsets; travelling salesman; broken profile | planned |
+| 37 | DP optimisations | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | planned |
+| 38 | Number theory and counting | Stretch | notebook | extended Euclid; modular inverse; nCr modulo p; inclusion–exclusion; Catalan numbers | planned |
+| 39 | Game theory | Stretch | notebook | win and lose positions; minimax; alpha–beta; Nim; Grundy numbers | planned |
+| 40 | Geometry and spatial structures | Stretch | notebook | cross product; convex hull; closest pair; k-d tree; quadtree | planned |
+| 41 | Probabilistic data structures | Stretch | notebook | Bloom and cuckoo filter; Count-Min sketch; HyperLogLog; MinHash | planned |
+
 ## Track files
 
 - [`interview.md`](interview.md) — 57 interview questions (basic → intermediate → advanced): choosing a structure, defending a complexity, follow-ups such as "what if it doesn't fit in memory?", and behaviour in the interview; collapsible answers, each linked to its lesson

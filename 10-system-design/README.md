@@ -67,6 +67,8 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 | 16 | [Batch and stream processing](01-fundamentals/16_batch_and_stream_processing.md) | Stretch | markdown | MapReduce; Spark DAGs; Flink/Kafka Streams; windows and watermarks; lambda vs kappa | ready |
 | 17 | [Search systems](01-fundamentals/17_search_systems.md) | Stretch | markdown | inverted index; BM25 ranking; Elasticsearch shards/replicas; typeahead basics | ready |
 | 18 | [Microservices and architecture patterns](01-fundamentals/18_microservices_and_architecture_patterns.md) | Core | markdown | monolith vs microservices vs modular monolith; service discovery; BFF; sidecars/mesh; event sourcing/CQRS; sagas; strangler fig | ready |
+| 19 | Unique IDs and clocks | Core | markdown | auto-increment; ticket servers; UUIDv4 and v7; ULID; Snowflake bit by bit; clocks that jump back; index locality | planned |
+| 20 | Systems in several regions | Core | markdown | active–passive, active–active; replication delay and conflicts; home region; data residency; cells; failover drills | planned |
 
 ### 02-case-studies
 
@@ -86,6 +88,14 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 | 12 | [Distributed job scheduler](02-case-studies/12_distributed_job_scheduler.md) | Stretch | markdown | finding due jobs; leases, heartbeats and fencing; at-least-once runs; time zones; missed runs | ready |
 | 13 | [ML system: recommendations](02-case-studies/13_ml_system_recommendations.md) | Core | markdown | candidate generation → ranking → re-ranking; feature store; online/offline | ready |
 | 14 | [LLM application platform](02-case-studies/14_llm_application_platform.md) | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | ready |
+| 15 | Photo sharing: Instagram | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | planned |
+| 16 | Live video: Zoom and Twitch | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | planned |
+| 17 | Maps and navigation | Stretch | markdown | map tiles; routing on a huge graph; arrival time; live traffic | planned |
+| 18 | Online shop and flash sales | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | planned |
+| 19 | Ad clicks and top-k | Core | markdown | windows and late events; duplicates; exact and approximate counts; trends | planned |
+| 20 | Stock exchange | Stretch | markdown | order book; one ordered log; replay and standby; fair market data | planned |
+| 21 | Distributed message queue | Stretch | markdown | log segments; replicas in sync; consumer groups; tiered storage | planned |
+| 22 | Object storage | Stretch | markdown | metadata apart from data; erasure coding; multipart uploads; repair | planned |
 
 ### 03-assignments
 
@@ -93,6 +103,21 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 |---|---|---|---|---|---|
 | SD-00 … SD-18 | [Lesson assignments](03-assignments/assignments.md#lesson-assignments) | Core (16, 17: Stretch) | markdown | one new scenario per fundamentals lesson; rubric, hint ladder, reference outline | ready |
 | DP-01 … DP-08 | [Design problems](03-assignments/assignments.md#design-problems) | Core | markdown | Pastebin, photo sharing, file sync, collaborative editor, ticket booking, leaderboard, metrics and logging, food delivery | ready |
+
+### 04-low-level-design
+
+The other kind of design interview: classes and working code instead of servers and queues. Every lesson builds a small, tested program in Python.
+
+| # | Lesson | Level | Format | Topics | Status |
+|---|---|---|---|---|---|
+| 01 | Method and class diagrams | Core | notebook | seven steps; from nouns to classes; enough UML; what gets scored | planned |
+| 02 | Patterns in interviews | Core | notebook | strategy; state; observer; factory; decorator; command; composite; singleton and its price | planned |
+| 03 | Parking lot | Core | notebook | sizes and spots; tickets and prices; strategies; a Rust version | planned |
+| 04 | Elevator | Core | notebook | state machine; scheduling several cars; measured waiting times | planned |
+| 05 | Expense sharing: Splitwise | Core | notebook | split types; money without rounding errors; simplifying debts | planned |
+| 06 | Ticket booking with threads | Core | notebook | seat holds that expire; a race shown and fixed; locks | planned |
+| 07 | Chess | Stretch | notebook | pieces and moves; check and checkmate; undo | planned |
+| 08 | Thread-safe cache and logger | Core | notebook | LRU with expiry; logging library; publish and subscribe | planned |
 
 ## Track files
 

@@ -14,6 +14,7 @@ Functions:
     graph           a small graph via networkx, with optional highlights
     tree            a binary tree (LeetCode level order) or a nested recursion tree
     dp_table        a dynamic-programming table with the cell being filled and its inputs
+    class_diagram   classes with fields, methods and relations (object-oriented design)
 """
 
 from __future__ import annotations
@@ -670,5 +671,145 @@ def dp_table(
                                          color=PALETTE["blue"], lw=1.2, shrinkA=9, shrinkB=9, zorder=4))
     ax.set_xlim(-1.0, n_c * cell + 0.3)
     ax.set_ylim(-(n_r - 1) * cell - 0.3, cell + 0.6)
+    ax.set_aspect("equal")
+    return fig, ax
+
+
+# --------------------------------------------------------------------------- class diagram
+_CHAR_W, _LINE_H = 0.079, 0.165  # inches per character (rounded up at 90 dpi) and per line, 8.5 pt monospace
+
+
+def _class_box(name: str, spec: Mapping[str, Any]) -> dict[str, Any]:
+    """Text and size (in inches) of one class box; ``xy`` is the middle of its top edge."""
+    kind = spec.get("kind", "class")
+    head = ([f"«{kind}»"] if kind != "class" else []) + [name]
+    fields, methods = list(spec.get("fields", ())), list(spec.get("methods", ()))
+    longest = max(len(line) for line in head + fields + methods)
+    w = max(1.1, longest * _CHAR_W + 0.2)
+    h = sum(len(part) * _LINE_H + 0.1 for part in (head, fields, methods) if part)
+    x, top = spec["xy"]
+    return {"head": head, "fields": fields, "methods": methods, "kind": kind, "color": spec.get("color"),
+            "left": x - w / 2, "right": x + w / 2, "top": top, "bottom": top - h, "x": x, "y": top - h / 2}
+
+
+def class_diagram(
+    classes: Mapping[str, Mapping[str, Any]],
+    relations: Sequence[Sequence[str]] = (),
+    *,
+    title: str | None = None,
+):
+    """Draw a small UML class diagram. One unit is one inch, and the boxes size themselves to their text.
+
+    classes:   ``{"ParkingLot": {"xy": (x, y), "kind": "class" | "abstract" | "interface" | "enum",
+               "fields": ["floors: list[Floor]"], "methods": ["park(v) -> Ticket"], "color": "#hex"}}``
+               ``xy`` is the **middle of the top edge**. Leave about 0.8 between boxes for the lines.
+    relations: ``[(src, dst, kind), (src, dst, kind, "label")]`` with the kinds
+               ``"inherits"``    src is a subclass of dst: solid line, hollow triangle at dst,
+               ``"implements"``  src fulfils the interface dst: dashed line, hollow triangle at dst,
+               ``"owns"``        src is made of dst (composition): filled diamond at src,
+               ``"has"``         src keeps a reference to dst: open arrow at dst,
+               ``"uses"``        src only calls dst: dashed line, open arrow at dst.
+    """
+    boxes = {name: _class_box(name, spec) for name, spec in classes.items()}
+    kinds = {"inherits", "implements", "owns", "has", "uses"}
+    links: list[dict[str, Any]] = []
+    for rel in relations:
+        src, dst, kind = rel[:3]
+        if kind not in kinds:
+            raise ValueError(f"unknown relation {kind!r}: use one of {sorted(kinds)}")
+        a, b = boxes[src], boxes[dst]
+        if a["bottom"] >= b["top"] or b["bottom"] >= a["top"]:  # one above the other
+            sides = ("bottom", "top") if a["bottom"] >= b["top"] else ("top", "bottom")
+        else:
+            sides = ("right", "left") if a["x"] <= b["x"] else ("left", "right")
+        links.append({"src": src, "dst": dst, "kind": kind, "label": rel[3] if len(rel) > 3 else None, "sides": sides})
+
+    # Spread the line ends along each side of a box; arrows of the same hierarchy share one end.
+    ports: dict[tuple[str, str], dict[Any, float]] = {}
+    for i, k in enumerate(links):
+        for own, other, side in ((k["src"], k["dst"], k["sides"][0]), (k["dst"], k["src"], k["sides"][1])):
+            tree = own == k["dst"] and k["kind"] in ("inherits", "implements")
+            axis = "x" if side in ("top", "bottom") else "y"
+            key = k["kind"] if tree else i
+            k["port_src" if own == k["src"] else "port_dst"] = (own, side, key)
+            group = ports.setdefault((own, side), {})
+            group[key] = boxes[own][axis] if tree else boxes[other][axis]
+
+    def end(port: tuple[str, str, Any]) -> tuple[float, float]:
+        own, side, key = port
+        box, order = boxes[own], sorted(ports[own, side], key=lambda q: (ports[own, side][q], str(q)))
+        share = (order.index(key) + 1) / (len(order) + 1)
+        if side in ("top", "bottom"):
+            return box["left"] + share * (box["right"] - box["left"]), box[side]
+        return box[side], box["bottom"] + share * (box["top"] - box["bottom"])
+
+    lo_x, hi_x = min(b["left"] for b in boxes.values()) - 0.3, max(b["right"] for b in boxes.values()) + 0.3
+    lo_y, hi_y = min(b["bottom"] for b in boxes.values()) - 0.2, max(b["top"] for b in boxes.values()) + 0.2
+    fig = plt.figure(figsize=(hi_x - lo_x, hi_y - lo_y + (0.4 if title else 0)))
+    ax = fig.add_axes([0, 0, 1, (hi_y - lo_y) / fig.get_figheight()])
+    ax.set_axis_off()
+    if title:
+        ax.set_title(title)
+
+    fills = {"class": FILL["blue"], "abstract": FILL["yellow"], "interface": FILL["green"], "enum": FILL["grey"]}
+    for box in boxes.values():
+        ax.add_patch(Rectangle((box["left"], box["bottom"]), box["right"] - box["left"], box["top"] - box["bottom"],
+                               fc="white", ec=EDGE, lw=1.2, zorder=3))
+        y = box["top"]
+        for part in ("head", "fields", "methods"):
+            lines = box[part]
+            if not lines:
+                continue
+            h = len(lines) * _LINE_H + 0.1
+            if part == "head":
+                ax.add_patch(Rectangle((box["left"], y - h), box["right"] - box["left"], h, ec=EDGE, lw=1.2, zorder=4,
+                                       fc=box["color"] or fills.get(box["kind"], FILL["blue"])))
+            else:
+                ax.plot([box["left"], box["right"]], [y, y], color=EDGE, lw=0.8, zorder=5)
+            for n, line in enumerate(lines):
+                centred = part == "head"
+                ax.text(box["x"] if centred else box["left"] + 0.1, y - 0.05 - (n + 0.5) * _LINE_H, line,
+                        ha="center" if centred else "left", va="center", fontsize=8.5, family="monospace", zorder=6,
+                        weight="bold" if centred and line == lines[-1] else "normal",
+                        style="italic" if centred and line.startswith("«") else "normal")
+            y -= h
+
+    out = {"top": (0, 1), "bottom": (0, -1), "left": (-1, 0), "right": (1, 0)}
+
+    def marker(at: tuple[float, float], side: str, length: float, half: float, *, diamond: bool, fill: str):
+        """A triangle or diamond whose tip touches the box at ``at``; returns where the line starts."""
+        dx, dy = out[side]
+        mid = (at[0] + dx * length / (2 if diamond else 1), at[1] + dy * length / (2 if diamond else 1))
+        far = (at[0] + dx * length, at[1] + dy * length)
+        points = [at, (mid[0] - dy * half, mid[1] + dx * half), far, (mid[0] + dy * half, mid[1] - dx * half)]
+        ax.add_patch(Polygon(points if diamond else [points[0], points[1], points[3]], closed=True,
+                             fc=fill, ec=EDGE, lw=1.1, zorder=5))
+        return far
+
+    for k in links:
+        p, q = end(k["port_src"]), end(k["port_dst"])
+        dashed = k["kind"] in ("implements", "uses")
+        if k["kind"] == "owns":
+            p = marker(p, k["sides"][0], 0.22, 0.07, diamond=True, fill=EDGE)
+        if k["kind"] in ("inherits", "implements"):
+            q = marker(q, k["sides"][1], 0.15, 0.09, diamond=False, fill="white")
+        if k["sides"][0] in ("top", "bottom"):  # right-angled route through the middle
+            m = (p[1] + q[1]) / 2
+            route = [p, (p[0], m), (q[0], m), q]
+        else:
+            m = (p[0] + q[0]) / 2
+            route = [p, (m, p[1]), (m, q[1]), q]
+        ax.plot(*zip(*route), color=EDGE, lw=1.1, ls="--" if dashed else "-", zorder=2)
+        if k["kind"] in ("owns", "has", "uses"):  # open arrow head, two strokes
+            dx, dy = out[k["sides"][1]]
+            for s in (-1, 1):
+                ax.plot([q[0], q[0] + dx * 0.13 - s * dy * 0.07], [q[1], q[1] + dy * 0.13 + s * dx * 0.07],
+                        color=EDGE, lw=1.1, zorder=5)
+        if k["label"]:
+            (x1, y1), (x2, y2) = route[1], route[2]
+            ax.text((x1 + x2) / 2, (y1 + y2) / 2, k["label"], fontsize=8, color=PALETTE["red"], ha="center", va="center",
+                    zorder=7, bbox={"fc": "white", "ec": "none", "pad": 1.2})
+    ax.set_xlim(lo_x, hi_x)
+    ax.set_ylim(lo_y, hi_y)
     ax.set_aspect("equal")
     return fig, ax

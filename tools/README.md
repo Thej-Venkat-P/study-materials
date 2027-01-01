@@ -9,7 +9,7 @@ Installed in editable mode by `requirements.txt` (`-e ./tools`), so `import stud
 | Module | What it gives you |
 |---|---|
 | `studykit.style` | `style.use()` — readable, colour-blind-safe plot defaults (white background, so plots also work in dark themes) |
-| `studykit.viz` | Teaching diagrams: `flowchart`, `array_frames`, `table_match` (JOINs), `memory_diagram`, `gantt`, `heap_diagram`, `graph` |
+| `studykit.viz` | Teaching diagrams: `flowchart`, `array_frames`, `table_match` (JOINs), `memory_diagram`, `gantt`, `heap_diagram`, `graph`, `tree`, `dp_table`, `class_diagram` |
 | `studykit.sql` | `connect`, `run_sql` (returns a DataFrame), `run_script`, `tables`, `schema`, `check_query` (checks a SELECT against an expected table), `check_statement` (runs an INSERT/UPDATE/DELETE/DDL answer, then checks a verification query) |
 | `studykit.exercises` | `check(fn, cases)` and `check_value(x, expected)` — print ✓/✗ feedback and never raise, so "Run All" always finishes |
 | `studykit.datasets` | `shop_db()` — the sample shop database (fresh in-memory SQLite) used by the databases track |
