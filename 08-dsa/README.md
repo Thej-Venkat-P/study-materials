@@ -114,7 +114,7 @@ These lessons go beyond what most interviews ask. Read them when the core lesson
 | 31 | [Advanced tries](31_advanced_tries.ipynb) | Stretch | notebook | radix trie; binary trie; Huffman codes; Aho–Corasick | ready |
 | 32 | [Suffix arrays and palindromes](32_suffix_arrays_and_palindromes.ipynb) | Stretch | notebook | suffix array; LCP; suffix automaton; Manacher | ready |
 | 33 | Graph connectivity | Core | notebook | strongly connected components; bridges; articulation points; Euler paths; 2-SAT | planned |
-| 34 | Queries on trees | Stretch | notebook | binary lifting; Euler tour; re-rooting; heavy-light and centroid decomposition | planned |
+| 34 | [Queries on trees](34_queries_on_trees.ipynb) | Stretch | notebook | binary lifting; Euler tour; re-rooting; heavy-light and centroid decomposition | ready |
 | 35 | Max flow and matching | Stretch | notebook | residual graph; Edmonds–Karp; Dinic; min cut; bipartite matching | planned |
 | 36 | Digit and bitmask DP | Core | notebook | counting numbers digit by digit; subsets; travelling salesman; broken profile | planned |
 | 37 | DP optimisations | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | planned |
