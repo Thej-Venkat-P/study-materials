@@ -428,7 +428,7 @@ A concert has 100 tickets. 5,000 users click "buy" at the same second; each purc
 <details><summary>Solution</summary>
 
 - **Atomic conditional update** in one transaction: `UPDATE concerts SET available = available - 1 WHERE id = ? AND available > 0;` — check the affected-row count: 1 means success, 0 means sold out. Then `INSERT INTO orders …` in the same transaction; commit. No read-then-write, so no lost update and no overselling. A `CHECK (available >= 0)` is a second safety net.
-- All buyers contend for **one hot row**, so they serialise on its lock; keep the transaction tiny (no payment call inside it — reserve first, pay afterwards, release on timeout).
+- All buyers contend for **one hot row**, so they serialise on its lock; keep the transaction tiny (no payment call inside it — reserve first, pay afterwards, release on timeout). The same problem in a shop, with three repairs: [case study 18](../../10-system-design/02-case-studies/18_online_shop_and_flash_sales.md), sections 6.2 to 6.4.
 - Expect **deadlocks or lock timeouts** if the transaction touches several rows: lock in a fixed order and **retry** a few times with backoff.
 - For huge bursts put a **queue** in front (users enter a waiting room; workers process purchases at a rate the database sustains), or shard the counter into several rows (e.g. 10 rows of 10 tickets) to spread contention.
 - Idempotency: give each purchase a unique request id (a unique constraint) so a retried request never creates a second order.

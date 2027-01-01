@@ -185,7 +185,7 @@ Assume each copy is reachable 99 % of the time, independently. Then two of three
 
 **Alternative: one leader per partition.** All writes of a partition go to one node, which orders them and copies them through a consensus protocol (Raft, Multi-Paxos). There are no conflicts, and "write only if the version is still 7" is easy. DynamoDB chose this: only the leader of a partition serves writes and strongly consistent reads. The price is a pause for the affected partitions while a new leader is elected.
 
-**Decision:** leaderless with N = 3, W = R = 2. The requirement says that accepting an "add to cart" matters most, and a cart can be merged. If the interviewer adds counters, unique names or stock levels, switch to leaders for those tables and say why.
+**Decision:** leaderless with N = 3, W = R = 2. The requirement says that accepting an "add to cart" matters most, and a cart can be merged. If the interviewer adds counters, unique names or stock levels, switch to leaders for those tables and say why. (How a shop merges the cart of a guest with the cart of the account: [case 18](18_online_shop_and_flash_sales.md), section 6.1.)
 
 ### 6.2 Two versions of the same key
 

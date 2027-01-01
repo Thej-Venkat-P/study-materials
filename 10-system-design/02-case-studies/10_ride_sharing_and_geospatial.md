@@ -37,7 +37,7 @@ What makes this system special: every query asks "near" instead of "equal", and 
 | How many drivers? | 200,000 online on average, 600,000 at peak |
 | Which rides? | one passenger group per car, start now; shared rides come later |
 | Can a driver refuse? | yes, or not answer at all |
-| Do we have road maps? | yes, a road network with typical speeds; building it is not our task |
+| Do we have road maps? | yes, a road network with typical speeds; building it is not our task ([case 17](17_maps_and_navigation.md) explains road graph, routes and arrival times) |
 
 **Functional requirements**
 

@@ -193,7 +193,7 @@ flowchart TD
 3. In **one transaction** the API inserts the key, the payment and an attempt with the status `submitted`. It commits **before** it calls anybody.
 4. The API calls the provider and passes the `attempt_id` as the idempotency key of that call.
 5. The answer is "succeeded". A second transaction updates the attempt and the payment, books the ledger entries and adds an event to the outbox.
-6. The order service consumes the event and ships the goods.
+6. The order service consumes the event and ships the goods. ([Case 18](18_online_shop_and_flash_sales.md), section 6.5, shows order, stock and payment as one saga.)
 
 Beginners leave out step 3. If the service crashes between 3 and 5, the `submitted` row is the only evidence that a charge may be on its way.
 

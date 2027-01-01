@@ -403,7 +403,7 @@ Marketing wants to inform 50 million users at 12:00 about a sale that starts at 
 1. **Send before, not at the start.** With 6,000 per second, 75 million take about 3.5 hours. Announce between 8:00 and 11:30: "the sale starts at 12:00".
 2. **Let the phone do the timing.** Send a silent message in advance; the app creates a *local* notification for 12:00. Many phones will miss the silent one, because these are delivered with low priority, so this is an addition and not the plan.
 3. **Several waves.** Loyal customers at 12:00, others at 12:30 and 13:00. That spreads the load on the shop.
-4. **Prepare the shop:** the sale page from a CDN, a waiting room for the checkout, more servers *before* 12:00.
+4. **Prepare the shop:** the sale page from a CDN, a waiting room for the checkout, more servers *before* 12:00. ([Case 18](18_online_shop_and_flash_sales.md) designs this shop, and section 6.7 the waiting room.)
 5. **Reserve lanes 1 and 2:** people who log in need codes at exactly this moment. Expect more of them than usual.
 
 **What to tell marketing:** "All within 10 minutes" isn't what they need. They need that everybody *knows* about 12:00, and that the shop works at 12:00.

@@ -191,7 +191,7 @@ flowchart LR
 
 **What makes sagas difficult:**
 
-- **A saga has no isolation.** While order 77 is running, others see its half-finished state. So make it visible and harmless: the order is `PENDING`, the books are *reserved*, not sold. A reservation ends by itself after, say, 15 minutes.
+- **A saga has no isolation.** While order 77 is running, others see its half-finished state. So make it visible and harmless: the order is `PENDING`, the books are *reserved*, not sold. A reservation ends by itself after, say, 15 minutes. ([Case study 18](../02-case-studies/18_online_shop_and_flash_sales.md), section 6.5, designs such a checkout completely.)
 - **Compensation is not "undo".** A refund appears on the statement, and a sent mail stays sent. So the order of the steps matters: first the steps that can be compensated (reserve), then the step that decides (charge), and last the steps that will surely succeed if you repeat them (create the parcel, send the mail).
 - **"No answer" is not "failed".** If the payment service does not answer, the card may have been charged. Ask again with the same **idempotency key** until you know. Each step and each compensation must be repeatable without harm.
 - **The orchestrator can crash too.** It writes its state to the database *before* each command, and after a restart it continues with all orders that are not finished. Workflow engines such as Temporal or AWS Step Functions do this part for you.

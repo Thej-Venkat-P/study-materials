@@ -355,7 +355,7 @@ The page shows a cached number that is up to a minute old. If creators are paid 
 | caching | long tail is the problem | everybody wants the *same* newest segment at the same moment |
 | delay | irrelevant | encoder + segment + distribution + buffer |
 
-The HLS specification tells players not to start closer than three target durations to the end of a live playlist. With 6 s segments that is 18 s of delay, plus encoding. Shorter segments, or segments delivered in parts while they are still being produced (*low-latency HLS*), bring it down to a few seconds. A video *call* needs well under half a second; that is another technology (WebRTC) and another design.
+The HLS specification tells players not to start closer than three target durations to the end of a live playlist. With 6 s segments that is 18 s of delay, plus encoding. Shorter segments, or segments delivered in parts while they are still being produced (*low-latency HLS*), bring it down to a few seconds. A video *call* needs well under half a second; that is another technology (WebRTC) and another design. Both are designed in full in [case 16](16_live_video_zoom_and_twitch.md): calls in sections 6.1 to 6.6, low-latency HLS in 6.8.
 
 ### 6.7 From a video platform to YouTube: subscriptions, comments, Shorts
 

@@ -219,3 +219,4 @@ Load test a copy of production: 33,000 arrivals per second at the edge, 100 per 
 - [Cloudflare — How Waiting Room makes queueing decisions](https://blog.cloudflare.com/how-waiting-room-queues) — counting active users across many data centres without a central counter.
 - [SeatGeek on the AWS architecture blog — Build a virtual waiting room (2021)](https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek) — another design, with a gate at the edge and a token service.
 - [Stripe — Place a hold on a payment method](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) — authorise and capture in a real API.
+- [Case study 18 — Online shop and flash sales](../02-case-studies/18_online_shop_and_flash_sales.md) — the same hold and the same waiting room for goods, solved in full (sections 6.3, 6.4 and 6.7).

@@ -39,7 +39,7 @@ What makes this system special: the connection servers are **stateful**. You can
 | Order | all members of a chat see the messages in the same order |
 | Availability | 99.95 %; receipts and presence may fail before messages do |
 
-**Out of scope:** voice and video calls, public channels with 100,000 readers (exercise 4), search, spam detection.
+**Out of scope:** voice and video calls ([case 16](16_live_video_zoom_and_twitch.md)), public channels with 100,000 readers (exercise 4), search, spam detection.
 
 **Questions you would ask**
 
@@ -393,7 +393,7 @@ Ben's phone changes from Wi-Fi to the mobile network. The old connection isn't c
 
 ### Exercise 4 — live chat with 200,000 viewers (hard)
 
-A live stream has 200,000 viewers in one channel, who write 100 messages per second in total. Show why the design above fails, and change it.
+A live stream has 200,000 viewers in one channel, who write 100 messages per second in total. Show why the design above fails, and change it. (The live video beside this chat, and its moderation: [case 16](16_live_video_zoom_and_twitch.md), sections 6.8 and 6.9.)
 
 <details><summary>Solution</summary>
 
