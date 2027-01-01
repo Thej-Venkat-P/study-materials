@@ -64,7 +64,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Google Search | [09 Web crawler](02-case-studies/09_web_crawler.md) and [17 Search systems](01-fundamentals/17_search_systems.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md) |
 | bit.ly, TinyURL, Pastebin | [01 URL shortener](02-case-studies/01_url_shortener.md) | try [DP-01](03-assignments/DP-01_pastebin.md) |
 | Redis, DynamoDB, Cassandra | [03 Key–value store and cache](02-case-studies/03_distributed_key_value_store_and_cache.md) | [07 Partitioning](01-fundamentals/07_replication_partitioning_consistent_hashing.md) |
-| Kafka | 21 Distributed message queue | [09 Queues and streaming](01-fundamentals/09_message_queues_and_streaming.md) |
+| Kafka | [21 Distributed message queue](02-case-studies/21_distributed_message_queue.md) | [09 Queues and streaming](01-fundamentals/09_message_queues_and_streaming.md) |
 | S3 | 22 Object storage | [15 Storage](01-fundamentals/15_storage_and_data_platforms.md) |
 | Google Ads, trending topics | 19 Ad clicks and top-k | [16 Stream processing](01-fundamentals/16_batch_and_stream_processing.md) |
 | a stock exchange | 20 Stock exchange | |
@@ -127,7 +127,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | 18 | [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md) | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | ready |
 | 19 | Ad clicks and top-k | Core | markdown | windows and late events; duplicates; exact and approximate counts; trends | planned |
 | 20 | Stock exchange | Stretch | markdown | order book; one ordered log; replay and standby; fair market data | planned |
-| 21 | Distributed message queue | Stretch | markdown | log segments; replicas in sync; consumer groups; tiered storage | planned |
+| 21 | [Distributed message queue](02-case-studies/21_distributed_message_queue.md) · [lab](02-case-studies/21_distributed_message_queue_lab.ipynb) | Stretch | markdown + lab | log segments; replicas in sync; consumer groups; tiered storage | ready |
 | 22 | Object storage | Stretch | markdown | metadata apart from data; erasure coding; multipart uploads; repair | planned |
 
 ### 03-assignments
