@@ -136,6 +136,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 |---|---|---|---|---|---|
 | SD-00 … SD-20 | [Lesson assignments](03-assignments/assignments.md#lesson-assignments) | Core (16, 17: Stretch) | markdown | one new scenario per fundamentals lesson; rubric, hint ladder, reference outline | ready |
 | DP-01 … DP-08 | [Design problems](03-assignments/assignments.md#design-problems) | Core | markdown | Pastebin, photo sharing, file sync, collaborative editor, ticket booking, leaderboard, metrics and logging, food delivery | ready |
+| LD-01 … LD-04 | [Low-level design problems](03-assignments/assignments.md#low-level-design-problems) | Core | markdown | vending machine, library, text editor with undo, snakes and ladders | ready |
 
 ### 04-low-level-design
 
