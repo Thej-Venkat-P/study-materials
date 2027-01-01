@@ -336,7 +336,7 @@ Our design for 3,000 pages per second at peak:
 | scoring the best 100 | at the request, 80 ms | one batch in a model server |
 | rules: variety, already seen, allowed? | at the request, 20 ms | see below |
 
-**"Already seen"** needs memory. The last 1,000 photo IDs per user would be 8 KB each, 800 GB for all. A **Bloom filter** with 10 bits per entry needs 1.25 KB, 125 GB for all. It sometimes says "seen" for a new photo (about 1 %), and here that is harmless: there are enough others. (The structure is explained in DSA lesson 41 — Probabilistic data structures.)
+**"Already seen"** needs memory. The last 1,000 photo IDs per user would be 8 KB each, 800 GB for all. A **Bloom filter** with 10 bits per entry needs 1.25 KB, 125 GB for all. It sometimes says "seen" for a new photo (about 1 %), and here that is harmless: there are enough others. (The structure is explained in [DSA lesson 41 — Probabilistic data structures](../../08-dsa/41_probabilistic_data_structures.ipynb).)
 
 **The privacy check comes last and always.** The list is hours old. Meanwhile an author may have become private, deleted the photo or blocked the viewer. So each of the 24 photos is checked against the current state when the page is sent, as in case 04. If the model service is down, we show the prepared candidates in their stored order. The page gets a bit worse, not empty.
 
