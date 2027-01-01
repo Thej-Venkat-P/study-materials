@@ -117,7 +117,7 @@ These lessons go beyond what most interviews ask. Read them when the core lesson
 | 34 | [Queries on trees](34_queries_on_trees.ipynb) | Stretch | notebook | binary lifting; Euler tour; re-rooting; heavy-light and centroid decomposition | ready |
 | 35 | [Max flow and matching](35_max_flow_and_matching.ipynb) | Stretch | notebook | residual graph; Edmonds–Karp; Dinic; min cut; bipartite matching | ready |
 | 36 | [Digit and bitmask DP](36_digit_and_bitmask_dp.ipynb) | Core | notebook | counting numbers digit by digit; subsets; travelling salesman; broken profile | ready |
-| 37 | DP optimisations | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | planned |
+| 37 | [DP optimisations](37_dp_optimisations.ipynb) | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | ready |
 | 38 | Number theory and counting | Stretch | notebook | extended Euclid; modular inverse; nCr modulo p; inclusion–exclusion; Catalan numbers | planned |
 | 39 | Game theory | Stretch | notebook | win and lose positions; minimax; alpha–beta; Nim; Grundy numbers | planned |
 | 40 | Geometry and spatial structures | Stretch | notebook | cross product; convex hull; closest pair; k-d tree; quadtree | planned |
