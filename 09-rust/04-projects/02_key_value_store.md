@@ -151,10 +151,27 @@ for (i, line) in text[..complete_len].lines().enumerate() {
 }
 ```
 
+**A write can also fail while the program keeps running,** for example because the disk is full. Then nobody calls `open`, and the next `set` would glue its record to the half line. That makes a bad line in the **middle**, and the store can't be opened any more. So the store repairs the log itself:
+
+```rust
+fn append(&mut self, line: &str) -> Result<(), KvError> {
+    let old_len = self.log.metadata()?.len();
+    if let Err(e) = self.log.write_all(line.as_bytes()) {
+        self.log.set_len(old_len)?;
+        return Err(e.into());
+    }
+    self.entries += 1;
+    Ok(())
+}
+```
+
+`set` and `delete` build the whole line with `format!` and pass it on. Don't use `writeln!` directly on a `File`: it writes every part of the line on its own (five small writes for one `set`), and each one can fail. If `set_len` fails too, the half line stays. A real database then refuses all further writes until it's opened again.
+
 **Acceptance tests:**
 - file `"set\ta\t1\nset\tb\t2\nset\tc\t"` (last line unfinished): `get("a")` is `Some("1")`, `get("c")` is `None`, and after `set("d","4")` the file is exactly `"set\ta\t1\nset\tb\t2\nset\td\t4\n"`.
 - file `"set\ta\t1\nbogus\nset\tb\t2\n"`: `open` returns `Corrupt` with `line == 2`.
 - values containing newlines and tabs survive closing and reopening the store, and `log_entries()` counts all four lines written.
+- a `set` that fails halfway returns an error and changes neither the map nor the file; the next `set` works, and the store opens again. To get a real error, run the test in a process with a limit on the file size (`ulimit -f`); the reference crate shows how.
 
 **What just happened (design note):** crash safety comes from the *order* of operations and the *format*. A record is either completely on disk (ends with a newline) or recognisably incomplete; replay can tell which. Real databases add a checksum per record to catch partial writes that happen to end with a newline, and call `fsync` to force data to the physical disk (stretch goal 2).
 
@@ -226,7 +243,7 @@ error: usage: kv <FILE> set KEY VALUE | get KEY | del KEY | list | compact | sta
 
 ## Acceptance checklist
 
-The reference crate has 14 tests (`cargo test -p kv_store`, from `09-rust/code`):
+The reference crate has 15 tests (`cargo test -p kv_store`, from `09-rust/code`):
 
 | Test | Proves |
 |---|---|
@@ -234,6 +251,7 @@ The reference crate has 14 tests (`cargo test -p kv_store`, from `09-rust/code`)
 | `set_get_delete_in_memory`, `empty_key_is_rejected` | milestone 2 |
 | `data_survives_reopening` | replay rebuilds the state, escapes survive |
 | `torn_last_line_is_dropped_and_file_repaired`, `corrupt_middle_line_is_an_error_with_line_number` | the two recovery rules |
+| `failed_write_leaves_no_half_line` (Linux and macOS) | a write that fails halfway damages nothing |
 | `compact_shrinks_the_log_and_keeps_data` | compaction |
 | `parse_command_accepts_and_rejects` | command parsing |
 | `state_persists_between_processes`, `delete_then_get`, `missing_key_exits_one_and_prints_nothing` | binary: persistence and exit codes |
@@ -283,7 +301,7 @@ flowchart TD
 - **Forgetting to escape.** A value with a newline splits one record into two and corrupts the file; test with awkward values.
 - **Escaping in the wrong order when reversing.** Handle the backslash as an escape *introducer* while walking forwards; naive `replace` chains turn `\\n` into a newline.
 - **Treating a torn last line as corruption** (refusing to start after any crash), or the opposite, **ignoring bad middle lines** (silently losing data). The two cases need different rules.
-- **Truncating nothing after a torn write.** The next append is glued to the half line and the log is permanently damaged.
+- **Truncating nothing after a torn or failed write.** The next append is glued to the half line and the log is permanently damaged.
 - **Compacting by overwriting the log in place.** A crash during the rewrite loses everything. Write a temporary file and rename.
 - **Keeping the old file handle after `rename`.** It still points at the replaced file; later appends go to a file nobody can see. Reopen.
 - **Holding a `&str` from `get` across a `set`.** The compiler stops this (E0502); copy the value if you need it later.
@@ -380,6 +398,7 @@ Compute the checksum over the escaped payload and write `set\tkey\tvalue\tCHECK`
 - Escape separators so every record is exactly one line.
 - Write the log before updating memory.
 - A torn last line is dropped and truncated; a bad middle line is an error.
+- Write each record with one `write_all`, and cut the file back if it fails.
 - Rewrite files by writing a temporary file and renaming it.
 - `get` returns a borrow; the borrow checker prevents using it across a mutation.
 - A hand-written error type is `Display` + `Error` + `From`; `?` uses `From`.

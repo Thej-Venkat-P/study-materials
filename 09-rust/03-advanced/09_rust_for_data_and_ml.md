@@ -182,7 +182,7 @@ v.par_sort_unstable();                                                   // para
 | `tokenizers` / `tiktoken` | `tokenizers` crate |
 | `multiprocessing.Pool.map(f, items)` | `items.par_iter().map(f)`: no processes, no pickling, shared memory |
 | `joblib.Parallel`, `numba.prange` | `rayon` parallel iterators |
-| NumPy vectorisation to avoid loops | write the loop: the compiler vectorises it, and `par_iter` spreads it over cores |
+| NumPy vectorisation to avoid loops | write the loop: the compiler vectorises it (but not a plain sum of floats), and `par_iter` spreads it over cores |
 
 **The mental shift:** in Python you vectorise to escape the interpreter, and use processes to escape the GIL. In Rust neither is needed: an ordinary loop is fast, and a thread pool shares memory safely. In exchange, you give up the notebook-style interactivity and the breadth of the Python ML ecosystem, so the two languages are partners more than rivals.
 

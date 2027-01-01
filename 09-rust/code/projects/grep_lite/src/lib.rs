@@ -30,8 +30,9 @@ pub enum Error {
     /// An empty pattern would match every line, which is almost never intended.
     #[error("the search pattern must not be empty")]
     EmptyPattern,
-    /// Writing the result (for example to a closed pipe) failed.
-    #[error("cannot write output: {0}")]
+    /// Writing the result (for example to a closed pipe) failed. `#[from]` also makes the
+    /// OS reason the `source`, so the message doesn't repeat it.
+    #[error("cannot write output")]
     Output(#[from] io::Error),
 }
 
@@ -275,6 +276,13 @@ mod tests {
     fn missing_file_error_names_the_path() {
         let err = read_file(Path::new("definitely/not/here.txt")).unwrap_err();
         assert!(err.to_string().contains("definitely/not/here.txt"));
+    }
+
+    #[test]
+    fn error_report_names_the_cause_once() {
+        let err = Error::from(io::Error::other("disk full"));
+        let report = format!("{:#}", anyhow::Error::from(err)); // what `main` prints
+        assert_eq!(report, "cannot write output: disk full");
     }
 
     #[test]

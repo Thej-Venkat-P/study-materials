@@ -146,7 +146,7 @@ pub enum Error {
     Read { path: PathBuf, #[source] source: io::Error },
     #[error("the search pattern must not be empty")]
     EmptyPattern,
-    #[error("cannot write output: {0}")]
+    #[error("cannot write output")]
     Output(#[from] io::Error),
 }
 
@@ -166,7 +166,7 @@ pub fn read_file(path: &Path) -> Result<String, Error> {
 error: cannot read nofile.txt: No such file or directory (os error 2): No such file or directory (os error 2)
 ```
 
-**What just happened:** `main` prints the error with `anyhow`'s `{:#}` format, which prints the message and then every `source()` in the chain, joined by `: `. Including `{source}` in the message as well therefore says the cause twice. **Rule:** an error's own message describes *this* level; the cause lives in `#[source]` and is added by whoever reports the chain. The final version prints `error: cannot read nofile.txt: No such file or directory (os error 2)`.
+**What just happened:** `main` prints the error with `anyhow`'s `{:#}` format, which prints the message and then every `source()` in the chain, joined by `: `. Including `{source}` in the message as well therefore says the cause twice. **Rule:** an error's own message describes *this* level; the cause lives in `#[source]` and is added by whoever reports the chain. The final version prints `error: cannot read nofile.txt: No such file or directory (os error 2)`. `Output` follows the same rule: `#[from]` makes the `io::Error` its source, so a `{0}` in the message would print the reason twice.
 
 ## 6. Milestone 4 — the command line with clap
 
@@ -307,7 +307,7 @@ fn grep_without_match_exits_one() {
 
 ## Acceptance checklist
 
-Run `cargo test` in your crate; the reference crate passes these 15 tests (`cargo test -p grep_lite` from `09-rust/code`):
+Run `cargo test` in your crate; the reference crate passes these 16 tests (`cargo test -p grep_lite` from `09-rust/code`):
 
 | Test | What it proves |
 |---|---|
@@ -316,6 +316,7 @@ Run `cargo test` in your crate; the reference crate passes these 15 tests (`carg
 | `invert_selects_the_other_lines` | M1: `-v` |
 | `count_matches_wc`, `count_handles_missing_final_newline_and_unicode` | M2: counts, bytes vs characters |
 | `missing_file_error_names_the_path` | M3: error carries the path |
+| `error_report_names_the_cause_once` | M3: the report doesn't repeat the cause |
 | `cli_parses_flags`, `cli_rejects_missing_files` | M4: clap wiring |
 | `grep_prints_matching_lines_and_exits_zero`, `grep_without_match_exits_one` | M5/6: exit codes 0 and 1 |
 | `grep_flags_combine`, `several_files_get_a_filename_prefix` | M5: prefixes and flag combinations |

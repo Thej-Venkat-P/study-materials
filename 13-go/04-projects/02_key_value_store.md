@@ -157,15 +157,17 @@ s.apply(rec, len(line))
 2. **The computer loses power.** `Write` only hands the data to the operating system, which writes it to the disk some seconds later. `Sync` waits until the disk has it.
 3. **`Sync` fails.** Then you can't just try again. On Linux, the system may drop the unsaved data, and the next `Sync` reports success. The PostgreSQL developers [learned this in 2018](https://lwn.net/Articles/752063/). The store accepts no more changes until somebody opens it anew.
 
-The whole line goes out in **one** call. I looked at both programs with `strace`:
+The whole line goes out in **one** call. That isn't a matter of course. I looked at three programs with `strace`. The first is an older version of the Rust project, which used `writeln!` directly on the file:
 
 ```console
-$ strace -f -e trace=write ./kv_rust r.log set city Pune
+$ strace -f -e trace=write ./kv_rust_old r.log set city Pune
 write(3, "set\t", 4)                    = 4
 write(3, "city", 4)                     = 4
 write(3, "\t", 1)                       = 1
 write(3, "Pune", 4)                     = 4
 write(3, "\n", 1)                       = 1
+$ strace -f -e trace=write ./kv_rust r.log set city Pune
+write(3, "set\tcity\tPune\n", 14)       = 14
 $ strace -f -e trace=write,fsync ./kv g.log set city Pune
 fsync(7)                                = 0
 write(6, "2d931498 set \"city\" \"Pune\"\n", 27) = 27
@@ -174,7 +176,7 @@ fsync(6)                                = 0
 
 (I left out the process numbers. The first `fsync` belongs to the folder, because the file is new. Section 6 explains it.)
 
-Rust's `writeln!` writes each part directly to the file, so a crash has four more places to stop in the middle. Go's `fmt.Fprintf` builds the text first and writes once. In Rust, you'd build a `String` first and call `write_all`.
+Rust's `writeln!` writes each part directly to the file, so a crash has four more places to stop in the middle. Today's Rust version builds a `String` first and calls `write_all`. Go's `fmt.Fprintf` always builds the text first and writes once.
 
 How expensive is safety? On the author's machine (SSD with ext4, 31 December 2026, median of 5 runs):
 

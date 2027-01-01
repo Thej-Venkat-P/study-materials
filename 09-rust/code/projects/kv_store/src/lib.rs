@@ -183,8 +183,7 @@ impl Store {
         if key.is_empty() {
             return Err(KvError::EmptyKey);
         }
-        writeln!(self.log, "set\t{}\t{}", escape(key), escape(value))?;
-        self.entries += 1;
+        self.append(&format!("set\t{}\t{}\n", escape(key), escape(value)))?;
         self.map.insert(key.to_string(), value.to_string());
         Ok(())
     }
@@ -194,10 +193,23 @@ impl Store {
         if !self.map.contains_key(key) {
             return Ok(false);
         }
-        writeln!(self.log, "del\t{}", escape(key))?;
-        self.entries += 1;
+        self.append(&format!("del\t{}\n", escape(key)))?;
         self.map.remove(key);
         Ok(true)
+    }
+
+    /// Appends one complete line to the log (`writeln!` on a `File` writes it in pieces).
+    ///
+    /// If the write fails halfway (disk full), the file is cut back to its old length.
+    /// Otherwise the next line would be glued to the half one.
+    fn append(&mut self, line: &str) -> Result<(), KvError> {
+        let old_len = self.log.metadata()?.len();
+        if let Err(e) = self.log.write_all(line.as_bytes()) {
+            self.log.set_len(old_len)?;
+            return Err(e.into());
+        }
+        self.entries += 1;
+        Ok(())
     }
 
     /// Number of live keys.

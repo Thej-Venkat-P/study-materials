@@ -267,7 +267,7 @@ Build the program before you check exit codes (`go build -o grep_lite .`). `go r
 ```console
 $ ./grep_lite_rust grep 1 nums.txt | head -1; echo "${PIPESTATUS[*]}"
 1
-error: cannot write output: Broken pipe (os error 32): Broken pipe (os error 32)
+error: cannot write output: Broken pipe (os error 32)
 2 0
 $ ./grep_lite grep 1 nums.txt | head -1; echo "${PIPESTATUS[*]}"
 1

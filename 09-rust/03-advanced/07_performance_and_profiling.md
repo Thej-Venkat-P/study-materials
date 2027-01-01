@@ -323,7 +323,7 @@ Python's performance toolbox looks different: you usually do not make the interp
 | `timeit.timeit(f, number=n)` | `criterion` (statistics) or `Instant` (quick) |
 | `cProfile`, `py-spy`, `scalene` | `perf`, `samply`, `cargo flamegraph` |
 | `tracemalloc` (who allocated memory) | a counting global allocator, `dhat`, `heaptrack` |
-| "use NumPy / vectorise" | iterators over slices: the compiler vectorises them |
+| "use NumPy / vectorise" | iterators over slices: the compiler vectorises them (but not a plain sum of floats, because a different order of additions can change the last digits) |
 | The interpreter is the same for dev and production | **Debug and release are different builds**: only measure release |
 | `sys.getsizeof`, `__slots__` to save memory | layout and size are exact and visible (`size_of`), fewer allocations by design |
 

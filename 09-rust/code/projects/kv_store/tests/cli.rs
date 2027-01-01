@@ -4,6 +4,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
+use kv_store::{KvError, Store};
+
 struct TempLog(PathBuf);
 
 impl TempLog {
@@ -85,4 +87,33 @@ fn log_file_is_human_readable() {
     t.kv(&["set", "a", "x y"]);
     t.kv(&["del", "a"]);
     assert_eq!(fs::read_to_string(&t.0).unwrap(), "set\ta\tx y\ndel\ta\n");
+}
+
+/// A write that fails halfway must not damage the log for the writes after it.
+///
+/// The test starts itself a second time, in a shell that limits the file size. In that
+/// process the big value doesn't fit, so a part of its line is written, then an error comes.
+#[cfg(unix)]
+#[test]
+fn failed_write_leaves_no_half_line() {
+    const LOG: &str = "KV_TEST_LIMITED_LOG";
+    if let Some(path) = std::env::var_os(LOG) {
+        let mut store = Store::open(path).unwrap();
+        store.set("a", "1").unwrap();
+        let result = store.set("big", &"x".repeat(100_000));
+        assert!(matches!(result, Err(KvError::Io(_))), "got {result:?}");
+        assert_eq!((store.get("big"), store.log_entries()), (None, 1));
+        store.set("b", "2").unwrap();
+        return;
+    }
+    let t = TempLog::new("limited");
+    let child = Command::new("sh")
+        .args(["-c", "trap '' XFSZ; ulimit -f 8; exec \"$@\"", "sh"])
+        .arg(std::env::current_exe().unwrap())
+        .args(["--exact", "failed_write_leaves_no_half_line"])
+        .env(LOG, &t.0)
+        .output()
+        .unwrap();
+    assert!(child.status.success(), "{}", out(&child));
+    assert_eq!(fs::read_to_string(&t.0).unwrap(), "set\ta\t1\nset\tb\t2\n");
 }
