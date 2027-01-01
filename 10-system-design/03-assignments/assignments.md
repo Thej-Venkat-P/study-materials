@@ -55,6 +55,7 @@ These are complete interview questions without a lesson of their own. Start them
 | DP-09 | [Online judge: run the programs of strangers](DP-09_online_judge.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [11](../01-fundamentals/11_rate_limiting.md), [14](../01-fundamentals/14_security_fundamentals.md) | 60 min | medium |
 | DP-10 | [Threaded comments and votes (Reddit)](DP-10_threaded_comments_and_votes.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [06](../01-fundamentals/06_databases_in_system_design.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [16](../01-fundamentals/16_batch_and_stream_processing.md) | 60 min | medium |
 | DP-11 | [Dating app (Tinder)](DP-11_dating_app.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md) | 60 min | medium |
+| DP-12 | [Short-video feed (TikTok)](DP-12_short_video_feed.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [16](../01-fundamentals/16_batch_and_stream_processing.md) | 60 min | hard |
 
 ## Low-level design problems
 
