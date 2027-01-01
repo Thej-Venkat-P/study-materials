@@ -134,7 +134,7 @@ def failed_checks(lesson: Path) -> list[str]:
     return [line for text in texts for line in text.splitlines() if line.startswith("✗")]
 
 
-PLACEHOLDER = re.compile(r"\b(TBD|FIXME)\b")  # case-sensitive: words a draft leaves for later
+PLACEHOLDER = re.compile(r"\b(TBD|FIXME|PLACEHOLDER\w*)\b")  # case-sensitive: words a draft leaves for later
 
 
 def placeholder_text(lesson: Path) -> list[str]:

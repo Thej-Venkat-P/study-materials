@@ -281,6 +281,8 @@ def test_ship_flags_placeholder_prose_but_not_code(tmp_path):
     md = tmp_path / "y.md"
     md.write_text("# Title\nA lorem ipsum junk document and a tbd lowercase word are fine.\n")
     assert ship.placeholder_text(md) == []
+    md.write_text("# Title\nPLACEHOLDERMAP\n`pm_PLACEHOLDER_TOKEN` is a fine example value.\n")
+    assert len(ship.placeholder_text(md)) == 1
 
 
 def test_link_cache_does_not_reuse_api_errors():
