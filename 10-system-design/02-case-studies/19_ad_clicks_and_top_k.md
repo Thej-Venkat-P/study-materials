@@ -574,4 +574,4 @@ In an interview it's enough to see three things: who sees raw events, that noise
 - [Count–min sketch](https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch) — the formula for the error and the size.
 - [Site Reliability Workbook: Data Processing Pipelines (Google)](https://sre.google/workbook/data-processing/) — how to run such pipelines, with targets for freshness and correctness.
 
-**Next:** case study 20 — Stock exchange.
+**Next:** [case study 20 — Stock exchange](20_stock_exchange.md).

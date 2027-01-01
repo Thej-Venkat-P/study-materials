@@ -202,7 +202,7 @@ If two candidates split the votes, nobody wins, and after another random wait a 
 
 **3. Never lose a committed entry.** A node votes only for a candidate whose log is at least as up to date as its own. Every committed entry is on a majority, and every winner needs votes from a majority. So at least one voter has the entry, and it refuses candidates without it.
 
-Now the partition of section 2 is easy. If the old leader sits alone in Paris, it can still accept commands, but it can't commit them: it never reaches a majority. Dublin and Frankfurt elect a new leader with a higher term. When Paris returns, it sees the higher term, steps down, and throws its uncommitted entries away. The term works like a fencing token.
+Now the partition of section 2 is easy. If the old leader sits alone in Paris, it can still accept commands, but it can't commit them: it never reaches a majority. Dublin and Frankfurt elect a new leader with a higher term. When Paris returns, it sees the higher term, steps down, and throws its uncommitted entries away. The term works like a fencing token. (One ordered log, used to its limit: the [stock exchange](../02-case-studies/20_stock_exchange.md) replays it to get the same state again, event by event.)
 
 | Nodes | Majority | Failures survived |
 |---|---|---|

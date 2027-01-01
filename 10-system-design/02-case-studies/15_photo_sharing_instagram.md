@@ -192,7 +192,7 @@ The app server collects IDs, loads the rows from the cache in one call, drops wh
 
 **The naive way.** The phone sends 2 MB to an app server, which passes it on. At 5 Mbit/s one upload takes 3.2 seconds, and 600 per second mean about 1,900 open uploads at any time, which carry bytes through servers that should answer feed requests.
 
-**The pre-signed address.** The app server signs a short text: *method PUT, this key, this size, this checksum, valid for 15 minutes*. Everybody who has the address may do exactly this one thing. Object storage checks the signature by itself.
+**The pre-signed address.** The app server signs a short text: *method PUT, this key, this size, this checksum, valid for 15 minutes*. Everybody who has the address may do exactly this one thing. Object storage checks the signature by itself. (How the signature is calculated and checked: [case study 22](22_object_storage.md).)
 
 ```mermaid
 sequenceDiagram

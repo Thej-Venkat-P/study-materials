@@ -111,7 +111,7 @@ Compare them for one year of AeroCheck photos. For the last column, assume that 
 | 6 + 3 pieces | 3 pieces | 5.5 PB (1.5 ×) | 1 in 830,000 |
 | 10 + 4 pieces | 4 pieces | 5.1 PB (1.4 ×) | 1 in 5,400,000 |
 
-About the same safety for half the space. That is why large stores use it. Facebook described in 2014 how its [f4 system](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/muralidhar) cut the space for older photos and videos from 3.6 to 2.1 times the original size, with a 10 + 4 code. The price: writing needs computation, and repairing one lost piece means reading *k* others over the network. So hot, small data is often replicated, and large, cool data is erasure-coded. You rarely build this yourself, but you should know why object storage is cheap.
+About the same safety for half the space. That is why large stores use it. Facebook described in 2014 how its [f4 system](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/muralidhar) cut the space for older photos and videos from 3.6 to 2.1 times the original size, with a 10 + 4 code. The price: writing needs computation, and repairing one lost piece means reading *k* others over the network. So hot, small data is often replicated, and large, cool data is erasure-coded. You rarely build this yourself, but you should know why object storage is cheap. [Case study 22](../02-case-studies/22_object_storage.md) calculates the durability, and shows why 10 + 4 doesn't survive the loss of one of three zones, but 10 + 8 does.
 
 **Neither is a backup.** If a program deletes a file by mistake, all copies are deleted, perfectly in sync. Against mistakes and ransomware you need **versioning**, a copy in another account, and a rehearsed restore.
 

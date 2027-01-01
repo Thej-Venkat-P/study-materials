@@ -314,7 +314,7 @@ flowchart LR
 - **Repeating a part** replaces its row in `uploads`. The old bytes are garbage.
 - **Two people complete different uploads to the same key.** The second row is newer and wins. With `If-None-Match` the second one gets an error.
 - **The limits fit together.** S3 allows [10,000 parts of at most 5 GiB](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html), which gives 48.8 TiB, its largest object.
-- **Forgotten uploads cost money.** Parts of unfinished uploads are stored and [billed](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html), and no normal list shows them. Set a lifecycle rule that aborts them after seven days. Look into your own buckets; almost every company finds some.
+- **Forgotten uploads cost money.** Parts of unfinished uploads are stored and [billed](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html), and no normal list shows them. Set a lifecycle rule that aborts them after seven days. Look into your own buckets.
 
 **The checksum of the whole** is difficult: nobody has read the file from beginning to end. So many stores calculate a checksum *of the checksums of the parts*. This is why the ETag of such an object is not its MD5. Some types, such as CRC, can be combined mathematically into the value for the whole file, and S3 uses [CRC-64 as its default](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html).
 

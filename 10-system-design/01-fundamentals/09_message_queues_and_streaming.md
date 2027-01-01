@@ -129,7 +129,7 @@ flowchart LR
 
 *Reading the diagram:* the e-mail group has two consumers for three partitions, so A reads two of them. A fourth consumer would sit idle: **the number of partitions is the upper limit for parallel consumers in a group**. Analytics is far behind, and that disturbs nobody, because its position is separate. The distance between the end of a partition and a group's committed offset is the **consumer lag**.
 
-**Durability.** Each partition is copied to several brokers, usually three. The copies that keep up with the leader are the **in-sync replicas**. With `acks=all`, a write is confirmed only when all in-sync replicas have it, and `min.insync.replicas=2` refuses writes when fewer than two are left. With three copies, one broker can fail without losing confirmed records (replication itself: [lesson 07](07_replication_partitioning_consistent_hashing.md)).
+**Durability.** Each partition is copied to several brokers, usually three. The copies that keep up with the leader are the **in-sync replicas**. With `acks=all`, a write is confirmed only when all in-sync replicas have it, and `min.insync.replicas=2` refuses writes when fewer than two are left. With three copies, one broker can fail without losing confirmed records (replication itself: [lesson 07](07_replication_partitioning_consistent_hashing.md)). How a broker works inside (segments, high watermark, `acks`, share groups) is built step by step in [case study 21](../02-case-studies/21_distributed_message_queue.md).
 
 **Sizing for PrintBox.** Each order produces about 10 events of 1 KB (created, paid, rendered, printed, packed and so on).
 

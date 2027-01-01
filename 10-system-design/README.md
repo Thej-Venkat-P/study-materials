@@ -67,7 +67,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Kafka | [21 Distributed message queue](02-case-studies/21_distributed_message_queue.md) | [09 Queues and streaming](01-fundamentals/09_message_queues_and_streaming.md) |
 | S3 | [22 Object storage](02-case-studies/22_object_storage.md) | [15 Storage](01-fundamentals/15_storage_and_data_platforms.md) |
 | Google Ads, trending topics | [19 Ad clicks and top-k](02-case-studies/19_ad_clicks_and_top_k.md) | [16 Stream processing](01-fundamentals/16_batch_and_stream_processing.md) |
-| a stock exchange | 20 Stock exchange | |
+| a stock exchange | [20 Stock exchange](02-case-studies/20_stock_exchange.md) | |
 | cron, Airflow | [12 Job scheduler](02-case-studies/12_distributed_job_scheduler.md) | |
 | Datadog, a logging system | try [DP-07](03-assignments/DP-07_metrics_and_logging_system.md) | [13 Observability](01-fundamentals/13_observability.md) |
 | a game leaderboard | try [DP-06](03-assignments/DP-06_game_leaderboard.md) | |
@@ -131,7 +131,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | 17 | [Maps and navigation](02-case-studies/17_maps_and_navigation.md) · [lab](02-case-studies/17_maps_and_navigation_lab.ipynb) | Stretch | markdown + lab | map tiles; routing on a huge graph; arrival time; live traffic | ready |
 | 18 | [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md) | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | ready |
 | 19 | [Ad clicks and top-k](02-case-studies/19_ad_clicks_and_top_k.md) · [lab](02-case-studies/19_ad_clicks_and_top_k_lab.ipynb) | Core | markdown + lab | windows and late events; duplicates; exact and approximate counts; trends | ready |
-| 20 | Stock exchange | Stretch | markdown | order book; one ordered log; replay and standby; fair market data | planned |
+| 20 | [Stock exchange](02-case-studies/20_stock_exchange.md) · [lab](02-case-studies/20_stock_exchange_lab.ipynb) | Stretch | markdown + lab | order book; one ordered log; replay and standby; fair market data | ready |
 | 21 | [Distributed message queue](02-case-studies/21_distributed_message_queue.md) · [lab](02-case-studies/21_distributed_message_queue_lab.ipynb) | Stretch | markdown + lab | log segments; replicas in sync; consumer groups; tiered storage | ready |
 | 22 | [Object storage](02-case-studies/22_object_storage.md) | Stretch | markdown | metadata apart from data; erasure coding; multipart uploads; repair | ready |
 

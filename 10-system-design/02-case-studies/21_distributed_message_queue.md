@@ -564,7 +564,7 @@ Each broker would send 48 Gbit/s, so I need about ten times more brokers or a fa
 
 <details><summary>Answer</summary>
 
-One partition, so one leader and one consumer per group. With records of 1 KB a partition manages some 10 MB/s, about 10,000 payments per second, but the single consumer is usually the limit: at 2 ms each it does 500 per second. First I'd ask whether the order is needed between *different* accounts. Nearly always it's needed per account, and then the key is the account ID. If a real global order is needed, as on an exchange, I use one sequencer that gives out numbers and keep its work tiny. The case study on the stock exchange goes this way.
+One partition, so one leader and one consumer per group. With records of 1 KB a partition manages some 10 MB/s, about 10,000 payments per second, but the single consumer is usually the limit: at 2 ms each it does 500 per second. First I'd ask whether the order is needed between *different* accounts. Nearly always it's needed per account, and then the key is the account ID. If a real global order is needed, as on an exchange, I use one sequencer that gives out numbers and keep its work tiny. The [stock exchange](20_stock_exchange.md) goes this way.
 </details>
 
 **Q5. One consumer needs 20 minutes for some records. What do you do?**

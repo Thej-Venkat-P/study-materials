@@ -188,7 +188,7 @@ What do you do with the seventh event?
 | **Correct** the result | keep the window's state for longer ("allowed lateness") and send an update: 5 | the receiver can replace a value |
 | **Set it aside** | a separate output for late events, added later by a batch job | billing, reports |
 
-**How long should the delay be?** This is the central trade-off of streaming. A long delay gives complete but late results and needs more state. A short one gives fast but incomplete results. Measure it: if 99.5 % of the events arrive within 2 minutes, then 2 minutes cost you 0.5 %. And you can have both: report early ("provisional") and correct later ("final").
+**How long should the delay be?** This is the central trade-off of streaming. A long delay gives complete but late results and needs more state. A short one gives fast but incomplete results. Measure it: if 99.5 % of the events arrive within 2 minutes, then 2 minutes cost you 0.5 %. And you can have both: report early ("provisional") and correct later ("final"). [Case study 19](../02-case-studies/19_ad_clicks_and_top_k.md) does exactly this with clicks that cost money, including a daily recount.
 
 **The silent partition.** The watermark of a worker is the *smallest* of all its inputs. If one partition is silent, because a district sleeps at night, its watermark stands still, and *no* window closes. Everything looks healthy, but no results come out. Systems offer a setting that ignores idle inputs. Alert on the watermark's delay.
 

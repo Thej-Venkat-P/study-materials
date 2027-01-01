@@ -779,4 +779,4 @@ Now other companies may sell too. Some send their goods themselves, and their st
 - [PostgreSQL — Transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html) — what exactly happens when two updates meet.
 - [Stripe — Place a hold on a payment method](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) — authorise now, take the money later, and how long that works.
 
-**Next:** case study 19 — Ad clicks and top-k.
+**Next:** [case study 19 — Ad clicks and top-k](19_ad_clicks_and_top_k.md).
