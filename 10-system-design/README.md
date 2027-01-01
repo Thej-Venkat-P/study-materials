@@ -53,10 +53,10 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Twitter / X, Facebook feed | [04 News feed](02-case-studies/04_news_feed.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md), section on trends |
 | Instagram | [15 Photo sharing](02-case-studies/15_photo_sharing_instagram.md) | try [DP-02](03-assignments/DP-02_photo_sharing_instagram.md) first |
 | Snowflake IDs, UUIDs | fundamentals [19 Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md) | [01 URL shortener](02-case-studies/01_url_shortener.md), short codes |
-| Zoom, Google Meet, Twitch, YouTube Live | 16 Live video | [07](02-case-studies/07_video_streaming_platform.md), section 6.6 |
+| Zoom, Google Meet, Twitch, YouTube Live | [16 Live video](02-case-studies/16_live_video_zoom_and_twitch.md) | [07](02-case-studies/07_video_streaming_platform.md), section 6.6 |
 | Uber, Ola, "who is near me?" | [10 Ride sharing and geospatial](02-case-studies/10_ride_sharing_and_geospatial.md) | try [DP-08 Food delivery](03-assignments/DP-08_food_delivery.md) |
-| Google Maps | 17 Maps and navigation | [10](02-case-studies/10_ride_sharing_and_geospatial.md) |
-| Amazon, flash sale | 18 Online shop | [11 Payment system](02-case-studies/11_payment_system.md) |
+| Google Maps | [17 Maps and navigation](02-case-studies/17_maps_and_navigation.md) | [10](02-case-studies/10_ride_sharing_and_geospatial.md) |
+| Amazon, flash sale | [18 Online shop](02-case-studies/18_online_shop_and_flash_sales.md) | [11 Payment system](02-case-studies/11_payment_system.md) |
 | Stripe, wallet, UPI | [11 Payment system](02-case-studies/11_payment_system.md) | |
 | Ticketmaster, BookMyShow | try [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md) | [low-level design 06](04-low-level-design/06_ticket_booking_with_threads.ipynb), the same with threads |
 | Dropbox, Google Drive | try [DP-03](03-assignments/DP-03_file_sync_dropbox.md) | 22 Object storage |
@@ -123,7 +123,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | 14 | [LLM application platform](02-case-studies/14_llm_application_platform.md) | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | ready |
 | 15 | [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md) | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | ready |
 | 16 | [Live video: Zoom and Twitch](02-case-studies/16_live_video_zoom_and_twitch.md) | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | ready |
-| 17 | Maps and navigation | Stretch | markdown | map tiles; routing on a huge graph; arrival time; live traffic | planned |
+| 17 | [Maps and navigation](02-case-studies/17_maps_and_navigation.md) · [lab](02-case-studies/17_maps_and_navigation_lab.ipynb) | Stretch | markdown + lab | map tiles; routing on a huge graph; arrival time; live traffic | ready |
 | 18 | [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md) | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | ready |
 | 19 | Ad clicks and top-k | Core | markdown | windows and late events; duplicates; exact and approximate counts; trends | planned |
 | 20 | Stock exchange | Stretch | markdown | order book; one ordered log; replay and standby; fair market data | planned |

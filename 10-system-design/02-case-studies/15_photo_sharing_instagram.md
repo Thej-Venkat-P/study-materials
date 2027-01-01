@@ -573,4 +573,4 @@ Two authors publish one photo together. It appears on both profiles and has *one
 - [TAO: Facebook's Distributed Data Store for the Social Graph (2013)](https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson) — a store made for follows, likes and their counts.
 - [AWS — Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) — the exact rules of such addresses, including who can misuse them.
 
-**Next:** case study 16 — Live video: Zoom and Twitch.
+**Next:** [case study 16 — Live video: Zoom and Twitch](16_live_video_zoom_and_twitch.md).
