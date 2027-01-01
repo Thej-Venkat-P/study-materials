@@ -58,7 +58,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Google Maps | 17 Maps and navigation | [10](02-case-studies/10_ride_sharing_and_geospatial.md) |
 | Amazon, flash sale | 18 Online shop | [11 Payment system](02-case-studies/11_payment_system.md) |
 | Stripe, wallet, UPI | [11 Payment system](02-case-studies/11_payment_system.md) | |
-| Ticketmaster, BookMyShow | try [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md) | low-level design 06, the same with threads |
+| Ticketmaster, BookMyShow | try [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md) | [low-level design 06](04-low-level-design/06_ticket_booking_with_threads.ipynb), the same with threads |
 | Dropbox, Google Drive | try [DP-03](03-assignments/DP-03_file_sync_dropbox.md) | 22 Object storage |
 | Google Docs | try [DP-04](03-assignments/DP-04_collaborative_editor_google_docs.md) | |
 | Google Search | [09 Web crawler](02-case-studies/09_web_crawler.md) and [17 Search systems](01-fundamentals/17_search_systems.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md) |
@@ -73,7 +73,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | a game leaderboard | try [DP-06](03-assignments/DP-06_game_leaderboard.md) | |
 | ChatGPT, an assistant for company documents | [14 LLM application platform](02-case-studies/14_llm_application_platform.md) | |
 | LeetCode, Reddit, Tinder, TikTok, Gmail, Airbnb | try DP-09 to DP-14 | |
-| parking lot, elevator, Splitwise, chess | section 04, low-level design: [parking lot](04-low-level-design/03_parking_lot.ipynb), [elevator](04-low-level-design/04_elevator.ipynb), Splitwise, chess | |
+| parking lot, elevator, Splitwise, chess | section 04, low-level design: [parking lot](04-low-level-design/03_parking_lot.ipynb), [elevator](04-low-level-design/04_elevator.ipynb), [Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb), [chess](04-low-level-design/07_chess.ipynb) | |
 
 ## Curriculum
 
@@ -147,10 +147,10 @@ The other kind of design interview: classes and working code instead of servers 
 | 02 | [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb) | Core | notebook | strategy; state; observer; factory; decorator; command; composite; singleton and its price | ready |
 | 03 | [Parking lot](04-low-level-design/03_parking_lot.ipynb) | Core | notebook | sizes and spots; tickets and prices; strategies; a Rust version | ready |
 | 04 | [Elevator](04-low-level-design/04_elevator.ipynb) | Core | notebook | state machine; scheduling several cars; measured waiting times | ready |
-| 05 | Expense sharing: Splitwise | Core | notebook | split types; money without rounding errors; simplifying debts | planned |
-| 06 | Ticket booking with threads | Core | notebook | seat holds that expire; a race shown and fixed; locks | planned |
-| 07 | Chess | Stretch | notebook | pieces and moves; check and checkmate; undo | planned |
-| 08 | Thread-safe cache and logger | Core | notebook | LRU with expiry; logging library; publish and subscribe | planned |
+| 05 | [Expense sharing: Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb) | Core | notebook | split types; money without rounding errors; simplifying debts | ready |
+| 06 | [Ticket booking with threads](04-low-level-design/06_ticket_booking_with_threads.ipynb) | Core | notebook | seat holds that expire; a race shown and fixed; locks | ready |
+| 07 | [Chess](04-low-level-design/07_chess.ipynb) | Stretch | notebook | pieces and moves; check and checkmate; undo | ready |
+| 08 | [Thread-safe cache and logger](04-low-level-design/08_thread_safe_cache_and_logger.ipynb) | Core | notebook | LRU with expiry; logging library; publish and subscribe | ready |
 
 ## Track files
 
