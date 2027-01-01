@@ -61,3 +61,4 @@ Tasks for the round in which you design classes and write code. Do them after le
 |---|---|---|---|---|
 | LD-01 | [Vending machine](LD-01_vending_machine.md) | low-level design [01](../04-low-level-design/01_method_and_class_diagrams.ipynb), [02](../04-low-level-design/02_patterns_in_interviews.ipynb), [03](../04-low-level-design/03_parking_lot.ipynb) | 45 min | Core |
 | LD-02 | [Library](LD-02_library.md) | low-level design [01](../04-low-level-design/01_method_and_class_diagrams.ipynb), [02](../04-low-level-design/02_patterns_in_interviews.ipynb), [06](../04-low-level-design/06_ticket_booking_with_threads.ipynb) | 60 min | Core |
+| LD-03 | [Text editor with undo](LD-03_text_editor.md) | low-level design [01](../04-low-level-design/01_method_and_class_diagrams.ipynb), [02](../04-low-level-design/02_patterns_in_interviews.ipynb), [07](../04-low-level-design/07_chess.ipynb) | 60 min | Core |
