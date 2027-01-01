@@ -119,9 +119,9 @@ These lessons go beyond what most interviews ask. Read them when the core lesson
 | 36 | [Digit and bitmask DP](36_digit_and_bitmask_dp.ipynb) | Core | notebook | counting numbers digit by digit; subsets; travelling salesman; broken profile | ready |
 | 37 | [DP optimisations](37_dp_optimisations.ipynb) | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | ready |
 | 38 | Number theory and counting | Stretch | notebook | extended Euclid; modular inverse; nCr modulo p; inclusion–exclusion; Catalan numbers | planned |
-| 39 | Game theory | Stretch | notebook | win and lose positions; minimax; alpha–beta; Nim; Grundy numbers | planned |
+| 39 | [Game theory](39_game_theory.ipynb) | Stretch | notebook | win and lose positions; minimax; alpha–beta; Nim; Grundy numbers | ready |
 | 40 | Geometry and spatial structures | Stretch | notebook | cross product; convex hull; closest pair; k-d tree; quadtree | planned |
-| 41 | Probabilistic data structures | Stretch | notebook | Bloom and cuckoo filter; Count-Min sketch; HyperLogLog; MinHash | planned |
+| 41 | [Probabilistic data structures](41_probabilistic_data_structures.ipynb) | Stretch | notebook | Bloom and cuckoo filter; Count-Min sketch; HyperLogLog; MinHash | ready |
 
 ## Track files
 
