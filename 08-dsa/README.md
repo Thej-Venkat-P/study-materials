@@ -115,7 +115,7 @@ These lessons go beyond what most interviews ask. Read them when the core lesson
 | 32 | [Suffix arrays and palindromes](32_suffix_arrays_and_palindromes.ipynb) | Stretch | notebook | suffix array; LCP; suffix automaton; Manacher | ready |
 | 33 | [Graph connectivity](33_graph_connectivity.ipynb) | Core | notebook | strongly connected components; bridges; articulation points; Euler paths; 2-SAT | ready |
 | 34 | [Queries on trees](34_queries_on_trees.ipynb) | Stretch | notebook | binary lifting; Euler tour; re-rooting; heavy-light and centroid decomposition | ready |
-| 35 | Max flow and matching | Stretch | notebook | residual graph; Edmonds–Karp; Dinic; min cut; bipartite matching | planned |
+| 35 | [Max flow and matching](35_max_flow_and_matching.ipynb) | Stretch | notebook | residual graph; Edmonds–Karp; Dinic; min cut; bipartite matching | ready |
 | 36 | [Digit and bitmask DP](36_digit_and_bitmask_dp.ipynb) | Core | notebook | counting numbers digit by digit; subsets; travelling salesman; broken profile | ready |
 | 37 | DP optimisations | Stretch | notebook | monotonic queue; convex hull trick; divide and conquer; Knuth; matrix powers | planned |
 | 38 | Number theory and counting | Stretch | notebook | extended Euclid; modular inverse; nCr modulo p; inclusion–exclusion; Catalan numbers | planned |
