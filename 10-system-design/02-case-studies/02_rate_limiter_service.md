@@ -226,7 +226,7 @@ A customer buys "1,000 requests per second", not "1,000 per region". But a world
 | **each region counts, and the regions exchange their sums every second** | fast; correct after a moment |
 | one home region decides | exact, and 150 ms slower for the others |
 
-Most customers live in one region. Cloudflare published a measurement in December 2026: [about 99 % of its counters](https://blog.cloudflare.com/global-rate-limiting/) are increased from a single data centre only, in the periods it observed. So the regional count is already the worldwide count for almost everybody, and only a few counters need to be exchanged.
+Most customers live in one region. Cloudflare published a measurement in December 2026: [about 99 % of its counters](https://blog.cloudflare.com/global-rate-limiting/) are increased from a single data centre only, in the periods it observed. So the regional count is already the worldwide count for almost everybody, and only a few counters need to be exchanged. (More about data in several regions: [lesson 20](../01-fundamentals/20_multi_region_systems.md).)
 
 ```mermaid
 flowchart TD

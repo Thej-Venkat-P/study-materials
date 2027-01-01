@@ -344,6 +344,8 @@ flowchart LR
 
 *Reading the diagram:* in each pattern an arrow shows **what knows about what**. Strategy and observer let the caller stay ignorant of the details; factory hides which class is built; adapter hides a mismatch. The common thread is **depending on a small interface instead of a concrete class**, which is dependency inversion again.
 
+State, decorator, command with undo, composite and the price of a singleton come in [Patterns in interviews](../../10-system-design/04-low-level-design/02_patterns_in_interviews.ipynb).
+
 ## 5. Refactoring: improving structure without changing behaviour
 
 **Refactoring** means restructuring code **without changing what it does**. Fowler's book (the second edition has examples in JavaScript) catalogues dozens of small, named moves such as *extract function*, *rename*, *inline*, *move method*, *replace conditional with polymorphism*. The safe method:

@@ -436,7 +436,7 @@ note: there's an earlier shadowed binding `door` of type `Door<Closed>` that has
    = note: the method was found for `Door<Closed>`
 ```
 
-**How to read it:** the compiler even explains that the earlier `door` was a `Door<Closed>` and could open; the shadowed one cannot. Typestate is used in builders that must be configured before use, network protocols (`Connection<Handshake>` to `Connection<Established>`), and embedded hardware pins. It adds type-level complexity, so use it where a wrong order is a real hazard, not everywhere.
+**How to read it:** the compiler even explains that the earlier `door` was a `Door<Closed>` and could open; the shadowed one cannot. Typestate is used in builders that must be configured before use, network protocols (`Connection<Handshake>` to `Connection<Established>`), and embedded hardware pins. It adds type-level complexity, so use it where a wrong order is a real hazard, not everywhere. A small relative is a parking ticket that can't be used twice, because `leave` takes it by value: [Parking lot](../../10-system-design/04-low-level-design/03_parking_lot.ipynb), section "In Rust".
 
 ## 9. What clippy teaches
 

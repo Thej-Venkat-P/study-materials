@@ -245,7 +245,7 @@ The [AWS whitepaper on disaster recovery](https://docs.aws.amazon.com/whitepaper
 
 **Replication is not a backup.** If somebody deletes a table by mistake, the deletion is copied to all replicas within a second. You also need copies from *earlier* moments, stored where the same mistake or attacker cannot reach them. And a backup that was never restored is only a hope: rehearse it, and measure how long it takes.
 
-*Decision for MediBook:* a synchronous standby in a second zone (RPO 0, RTO about two minutes for the loss of a zone), plus backups and the database log shipped to another region every 5 minutes (RPO 5 minutes, RTO a few hours for the loss of the region). A second active region would double the cost to avoid a rare event. For an emergency call centre the answer would be different.
+*Decision for MediBook:* a synchronous standby in a second zone (RPO 0, RTO about two minutes for the loss of a zone), plus backups and the database log shipped to another region every 5 minutes (RPO 5 minutes, RTO a few hours for the loss of the region). A second active region would double the cost to avoid a rare event. For an emergency call centre the answer would be different. [Lesson 20](20_multi_region_systems.md) continues here: five levels of preparation, home regions, and a failover that was practised.
 
 ## Visualize it
 

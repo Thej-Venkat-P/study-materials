@@ -76,7 +76,7 @@ sequenceDiagram
 | Layout | Reason to choose it | What you get in return |
 |---|---|---|
 | **Single leader** | the default: one order of writes, no conflicts | a short write pause during failover |
-| **Multi-leader** | users in several regions must write fast locally, or devices work offline | conflicting writes that *you* must resolve |
+| **Multi-leader** | users in several regions must write fast locally, or devices work offline | conflicting writes that *you* must resolve, see [lesson 20 — Systems in several regions](20_multi_region_systems.md) |
 | **Leaderless, quorums** | writes must go on while nodes fail | conflicts and subtle consistency, see [lesson 08 — Consistency, CAP and consensus](08_consistency_cap_and_consensus.md) |
 
 ## 2. Three ways to cut the data

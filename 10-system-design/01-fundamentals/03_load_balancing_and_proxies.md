@@ -235,7 +235,7 @@ RailGo gets users in Asia, while the servers are in Europe. A round trip takes 1
 | Weakness | often sees only the user's name server, not the user; coarse steering | needs a global network: a CDN or a cloud service |
 | Use | choosing a region | reaching the nearest edge |
 
-They are often combined. Even **without** a second region an **edge** location helps, a small site near the users that accepts their connections:
+They are often combined. (What several regions mean for the *data*: [lesson 20](20_multi_region_systems.md).) Even **without** a second region an **edge** location helps, a small site near the users that accepts their connections:
 
 ```mermaid
 flowchart LR

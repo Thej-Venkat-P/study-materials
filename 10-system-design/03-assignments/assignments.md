@@ -1,6 +1,6 @@
 # System design assignments
 
-updated: 2026-12-26 · One assignment for each of the 19 fundamentals lessons (SD-00 to SD-18), and eight full design problems that combine several lessons (DP-01 to DP-08).
+updated: 2027-01-01 · One assignment for each of the 21 fundamentals lessons (SD-00 to SD-20), and eight full design problems that combine several lessons (DP-01 to DP-08).
 
 ## How to use these
 
@@ -35,6 +35,8 @@ Do each one right after its lesson. The scenario is always a new one, so the les
 | SD-16 | [A live readership dashboard for a news site](SD-16_batch_and_stream_processing.md) | [16 — Batch and stream processing](../01-fundamentals/16_batch_and_stream_processing.md) | 60 min | Stretch |
 | SD-17 | [Search on a job-ads site](SD-17_search_systems.md) | [17 — Search systems](../01-fundamentals/17_search_systems.md) | 45 min | Stretch |
 | SD-18 | [Splitting the monolith of a travel-booking site](SD-18_microservices_and_architecture_patterns.md) | [18 — Microservices and architecture patterns](../01-fundamentals/18_microservices_and_architecture_patterns.md) | 60 min | Core |
+| SD-19 | [Receipt numbers for 6,000 tills](SD-19_unique_ids_and_clocks.md) | [19 — Unique IDs and clocks](../01-fundamentals/19_unique_ids_and_clocks.md) | 45 min | Core |
+| SD-20 | [Online exams that survive the loss of a region](SD-20_multi_region_systems.md) | [20 — Systems in several regions](../01-fundamentals/20_multi_region_systems.md) | 60 min | Core |
 
 ## Design problems
 

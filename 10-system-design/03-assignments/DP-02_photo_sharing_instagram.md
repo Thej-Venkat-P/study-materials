@@ -218,6 +218,7 @@ Pictures already come from a nearby CDN server. The feed data still makes a 150 
 
 ## More practice
 
+- [Case study 15 — Photo sharing](../02-case-studies/15_photo_sharing_instagram.md) — the complete design. Read it after your own attempt.
 - [Finding a Needle in Haystack: Facebook's Photo Storage (OSDI 2010)](https://www.usenix.org/conference/osdi10/finding-needle-haystack-facebooks-photo-storage) — why billions of small files are hard for a normal file system.
 - [How Instagram Solved Its Justin Bieber Problem (Wired, 2015)](https://www.wired.com/2015/11/how-instagram-solved-its-justin-bieber-problem/) — likes for a star, told without code.
 - [Instagram's talk about PostgreSQL (2012, slides)](https://media.postgresql.org/sfpug/instagram_sfpug.pdf) — growing from one database to thousands of logical shards, and the ID scheme.

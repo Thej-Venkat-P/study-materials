@@ -146,7 +146,7 @@ WHERE event_id = :e AND seat_id IN (:a, :b)
   AND (status = 'free' OR (status = 'held' AND held_until < now()));
 ```
 
-If the number of changed rows is smaller than the number of seats, roll back and answer `409`. Of two simultaneous buyers, the second one waits for the first; [PostgreSQL then checks the condition again](https://www.postgresql.org/docs/current/transaction-iso.html) on the new row and changes nothing. Lock the seats in a fixed order (`SELECT … ORDER BY seat_id FOR UPDATE` first), otherwise two buyers with overlapping seats can block each other (a deadlock).
+If the number of changed rows is smaller than the number of seats, roll back and answer `409`. Of two simultaneous buyers, the second one waits for the first; [PostgreSQL then checks the condition again](https://www.postgresql.org/docs/current/transaction-iso.html) on the new row and changes nothing. Lock the seats in a fixed order (`SELECT … ORDER BY seat_id FOR UPDATE` first), otherwise two buyers with overlapping seats can block each other (a deadlock). The same problem inside one program, with threads and locks: [low-level design 06](../04-low-level-design/06_ticket_booking_with_threads.ipynb).
 
 In the last line, an expired hold counts as free. So **correctness does not depend on a cleanup job**. A sweeper (a small job that runs every few seconds) only refreshes the map and the purchase limits.
 

@@ -185,7 +185,7 @@ The order of two steps carries the promise: **store first, confirm afterwards**.
 
 **Decision: a counter per conversation.** For each conversation, one chat server at a time is responsible (consistent hashing over the conversation ID, [lesson 07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md)). It gives the next `seq`. During a failover two servers may believe that they are responsible, so the write itself must be safe: "insert `seq` 58 **only if it doesn't exist**". The loser takes 59.
 
-The alternative is a time-ordered 64-bit ID (a snowflake). It needs no coordination, and Discord uses it. It gives a stable order too, because everybody sorts by the same ID. But an ID says nothing about gaps: after 58 and 60 the client *knows* that 59 is missing, after two snowflakes it doesn't.
+The alternative is a time-ordered 64-bit ID (a [snowflake](../01-fundamentals/19_unique_ids_and_clocks.md)). It needs no coordination, and Discord uses it. It gives a stable order too, because everybody sorts by the same ID. But an ID says nothing about gaps: after 58 and 60 the client *knows* that 59 is missing, after two snowflakes it doesn't.
 
 A global order over all conversations is not needed by anybody, and it would force all 120,000 messages per second through one counter.
 

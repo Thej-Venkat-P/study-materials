@@ -255,7 +255,7 @@ flowchart TD
     BF -->|"certainly not"| SK["Skip the file"]
 ```
 
-**A write** is appended to the **write-ahead log** (so that it survives a crash) and put into the **memtable**, a sorted structure in memory. When the memtable is full, it is written as an **SSTable** (sorted string table), and the log part is no longer needed. At our peak, a memtable of 256 MB fills in about 47 seconds.
+**A write** is appended to the **write-ahead log** (so that it survives a crash) and put into the **memtable**, a sorted structure in memory (often a skip list, see [DSA lesson 28](../../08-dsa/28_b_trees_and_skip_lists.ipynb), section 8). When the memtable is full, it is written as an **SSTable** (sorted string table), and the log part is no longer needed. At our peak, a memtable of 256 MB fills in about 47 seconds.
 
 **When is a write safe?** An append only reaches the operating system's memory; a power cut loses it. Forcing the disk after every record is slow. The compromise is **group commit**: collect the records of a few milliseconds, force the disk once, confirm all of them.
 

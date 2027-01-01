@@ -94,7 +94,7 @@ PUT    /v1/blocks/{user_id}           DELETE /v1/blocks/{user_id}
 | `blocks` | `user_id`, `blocked_id` | – | may these two see each other? |
 | `timeline` (cache) | `user_id` | up to 500 entries (`post_id`, `author_id`, flags) | the candidates for my feed |
 
-**Post IDs are ordered by time.** A 64-bit ID with the time in the upper bits (a "snowflake", see [Discord's description](https://docs.discord.com/developers/reference)) sorts new posts first without another index, and any server can create one.
+**Post IDs are ordered by time.** A 64-bit ID with the time in the upper bits (a "snowflake", see [Discord's description](https://docs.discord.com/developers/reference)) sorts new posts first without another index, and any server can create one. How such IDs are built, and what a wrong clock does to them: [lesson 19](../01-fundamentals/19_unique_ids_and_clocks.md).
 
 **The follow relation is stored twice,** once per direction, because both questions are frequent and each must hit a single partition. The second table is updated asynchronously from the first one's change events.
 

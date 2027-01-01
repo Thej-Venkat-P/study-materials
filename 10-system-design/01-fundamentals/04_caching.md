@@ -127,7 +127,7 @@ Why *delete* rather than *update* the cache? If two writers race, "update cache"
 | Policy | Evicts | Works well when | Weakness |
 |---|---|---|---|
 | **LRU** (least recently used) | the item untouched for the longest | recent use predicts future use — most web traffic | one big scan can flush the hot set |
-| **LFU** (least frequently used) | the item with the fewest hits | popularity is stable over time | slow to forget yesterday's hits |
+| **LFU** (least frequently used) | the item with the fewest hits | popularity is stable over time | slow to forget yesterday's hits ([how it works inside](../../08-dsa/25_design_a_data_structure.ipynb)) |
 | **FIFO** | the oldest inserted item | simplicity matters most | ignores popularity entirely |
 | **TTL expiry** | items past their time-to-live | data has a natural freshness limit | not a size limit by itself |
 
@@ -154,7 +154,7 @@ Use both: invalidation for freshness, TTL as the safety net for anything invalid
 | **Avalanche** | many keys expire at the same moment (same TTL set during a bulk load) | add random **jitter** to TTLs; stagger warm-up |
 | **Cold start** | a fresh or restarted cache has a 0 % hit ratio | warm the cache before shifting traffic; roll restarts gradually |
 
-Request coalescing for the stampede case:
+Request coalescing for the stampede case (the same inside one program, in code: [low-level design 08](../04-low-level-design/08_thread_safe_cache_and_logger.ipynb)):
 
 ```mermaid
 sequenceDiagram

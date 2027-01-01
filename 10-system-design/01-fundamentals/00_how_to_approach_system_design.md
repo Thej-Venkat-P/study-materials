@@ -18,7 +18,7 @@
 
 Suppose friends ask you: "Please build us a house." You would not start laying bricks. You would ask how many people will live there, what it may cost, and whether the ground is solid. Then you would draw a floor plan, discuss it, and only then talk about the one difficult part, say the cellar on wet ground.
 
-**System design** is the same activity for software: deciding which parts a system has, what each part is responsible for, how the parts talk to each other, and what happens when one of them fails. In an interview you do this in 45 to 60 minutes, on a whiteboard or a shared drawing.
+**System design** is the same activity for software: deciding which parts a system has, what each part is responsible for, how the parts talk to each other, and what happens when one of them fails. In an interview you do this in 45 to 60 minutes, on a whiteboard or a shared drawing. (If the task is about classes and code instead, such as "design a parking lot", use the seven steps of [low-level design](../04-low-level-design/01_method_and_class_diagrams.ipynb).)
 
 The question is short on purpose: "Design a parcel-tracking service." There is no single correct answer. The interviewer watches **how you get** from one vague sentence to a reasonable design, so you need a route that you can follow while you are nervous. That route is this lesson.
 

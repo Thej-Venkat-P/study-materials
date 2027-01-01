@@ -248,7 +248,7 @@ For Nook it must be a saga, because the payment provider will never hold locks f
 
 ## 7. What happened first? Clocks you can trust
 
-Two hotel employees edit the same description, one in Dublin, one in Paris. Which edit is newer? The clocks of two servers differ by milliseconds, sometimes by far more, and they can jump backwards. So a timestamp doesn't prove an order.
+Two hotel employees edit the same description, one in Dublin, one in Paris. Which edit is newer? The clocks of two servers differ by milliseconds, sometimes by far more, and they can jump backwards. So a timestamp doesn't prove an order. ([Lesson 19](19_unique_ids_and_clocks.md), section 8, shows how clocks jump, and what this does to IDs.)
 
 Leslie Lamport's idea (1978): forget the time, look at **cause**. Event *a* **happened before** event *b* if they are on the same node in that order, or if *a* sent a message that *b* received, or through a chain of such steps. If neither happened before the other, they are **concurrent**: neither can have influenced the other.
 
