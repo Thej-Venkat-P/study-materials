@@ -52,3 +52,11 @@ These are complete interview questions without a lesson of their own. Start them
 | DP-06 | [Game leaderboard](DP-06_game_leaderboard.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [16](../01-fundamentals/16_batch_and_stream_processing.md) | 50 min | medium |
 | DP-07 | [Metrics and logging system](DP-07_metrics_and_logging_system.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [13](../01-fundamentals/13_observability.md), [15](../01-fundamentals/15_storage_and_data_platforms.md), [17](../01-fundamentals/17_search_systems.md) | 60 min | hard |
 | DP-08 | [Food delivery](DP-08_food_delivery.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [10](../01-fundamentals/10_api_design.md) | 60 min | medium |
+
+## Low-level design problems
+
+Tasks for the round in which you design classes and write code. Do them after lessons 01 to 03 of [low-level design](../README.md#04-low-level-design), with a clock beside you, and run your code.
+
+| # | Problem | Combines lessons | Time | Difficulty |
+|---|---|---|---|---|
+| LD-01 | [Vending machine](LD-01_vending_machine.md) | low-level design [01](../04-low-level-design/01_method_and_class_diagrams.ipynb), [02](../04-low-level-design/02_patterns_in_interviews.ipynb), [03](../04-low-level-design/03_parking_lot.ipynb) | 45 min | Core |
