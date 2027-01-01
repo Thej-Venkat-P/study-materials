@@ -97,3 +97,7 @@ The [`tools/`](tools/README.md) folder has the helpers lessons import (`studykit
 .venv/bin/python tools/check_rust.py                   # Rust workspace
 .venv/bin/python tools/check_go.py                     # Go module
 ```
+
+## Licence
+
+[MIT](LICENSE): you may use, change and share this material, also commercially, as long as the licence text stays with it. Linked books, papers, videos and LeetCode problems belong to their owners.
