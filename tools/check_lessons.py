@@ -57,6 +57,8 @@ PROFILES: dict[str, dict] = {
     "rust-stretch": {"words": 400, "code": 3, "visuals": 1, "exercises": 2, "links": 2, "sections": CORE_SECTIONS + ("From Python",), "level": True},
     "go-core": {"words": 700, "code": 4, "visuals": 1, "exercises": 3, "links": 3, "sections": CORE_SECTIONS + ("From Python and Rust",), "level": True},
     "go-stretch": {"words": 400, "code": 3, "visuals": 1, "exercises": 2, "links": 2, "sections": CORE_SECTIONS + ("From Python and Rust",), "level": True},
+    "cloud-core": {"words": 1200, "code": 6, "visuals": 1, "exercises": 3, "links": 3, "sections": CORE_SECTIONS, "level": True},
+    "cloud-stretch": {"words": 700, "code": 4, "visuals": 1, "exercises": 2, "links": 2, "sections": CORE_SECTIONS, "level": True},
     "assignment": {"words": 150, "code": 5, "visuals": 0, "exercises": 5, "links": 2, "sections": ("How this works", "More practice"), "level": False},
     "digest": {"words": 400, "code": 0, "visuals": 1, "exercises": 0, "links": 3, "sections": (), "level": False},
     "guide": {"words": 400, "code": 0, "visuals": 0, "exercises": 0, "links": 2, "sections": (), "level": False},
@@ -78,6 +80,8 @@ def profile_of(lesson) -> str:
         return f"rust-{base}"
     if "13-go" in p.parts and p.suffix == ".md":
         return f"go-{base}"
+    if "14-cloud-and-deployment" in p.parts:
+        return f"cloud-{base}"
     return base
 
 

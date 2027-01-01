@@ -4,6 +4,8 @@ import subprocess
 from pathlib import Path
 
 import check_cloud
+import check_lessons
+import lessonlib
 
 
 def test_changing_parts_may_differ_but_the_rest_must_match():
@@ -47,3 +49,5 @@ def test_lab_shell_hides_real_logins(tmp_path):
 
 def test_keys():
     assert check_cloud.key_of(Path("14-cloud-and-deployment/05-serverless-and-events/03_sqs_and_sns.md")) == "s03"
+    made = lessonlib.Lesson(Path("14-cloud-and-deployment/07-kubernetes/10_gitops.md"), "md", "Level: Stretch")
+    assert check_lessons.profile_of(made) == "cloud-stretch"
