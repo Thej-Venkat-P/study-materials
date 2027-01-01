@@ -124,7 +124,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | 15 | [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md) | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | ready |
 | 16 | Live video: Zoom and Twitch | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | planned |
 | 17 | Maps and navigation | Stretch | markdown | map tiles; routing on a huge graph; arrival time; live traffic | planned |
-| 18 | Online shop and flash sales | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | planned |
+| 18 | [Online shop and flash sales](02-case-studies/18_online_shop_and_flash_sales.md) | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | ready |
 | 19 | Ad clicks and top-k | Core | markdown | windows and late events; duplicates; exact and approximate counts; trends | planned |
 | 20 | Stock exchange | Stretch | markdown | order book; one ordered log; replay and standby; fair market data | planned |
 | 21 | Distributed message queue | Stretch | markdown | log segments; replicas in sync; consumer groups; tiered storage | planned |

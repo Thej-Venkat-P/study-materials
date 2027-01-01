@@ -109,7 +109,7 @@ These lessons go beyond what most interviews ask. Read them when the core lesson
 | 26 | [AVL trees](26_avl_trees.ipynb) | Stretch | notebook | rotations; insert and delete; rank and k-th smallest; measured heights | ready |
 | 27 | [Red–black trees and treaps](27_red_black_trees_and_treaps.ipynb) | Stretch | notebook | colour rules; insert and delete; 2-3-4 trees; split and merge | ready |
 | 28 | [B-trees and skip lists](28_b_trees_and_skip_lists.ipynb) | Stretch | notebook | splitting nodes; B+ trees and range scans; page size and height; skip list | ready |
-| 29 | Segment tree variants | Stretch | notebook | trees that grow on demand; compressed coordinates; interval tree; persistent versions; 2-D Fenwick | planned |
+| 29 | [Segment tree variants](29_segment_tree_variants.ipynb) | Stretch | notebook | trees that grow on demand; compressed coordinates; interval tree; persistent versions; 2-D Fenwick | ready |
 | 30 | Square-root decomposition and Mo's algorithm | Stretch | notebook | blocks; Mo's order; offline queries | planned |
 | 31 | [Advanced tries](31_advanced_tries.ipynb) | Stretch | notebook | radix trie; binary trie; Huffman codes; Aho–Corasick | ready |
 | 32 | [Suffix arrays and palindromes](32_suffix_arrays_and_palindromes.ipynb) | Stretch | notebook | suffix array; LCP; suffix automaton; Manacher | ready |
