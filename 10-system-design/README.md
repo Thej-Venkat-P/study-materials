@@ -42,6 +42,39 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 
 **Which block for which problem?** The interview bank has a [decision tree](interview.md#what-is-overloaded-and-what-helps) that starts from the symptom, and a page of [numbers to know by heart](interview.md#numbers-to-know-by-heart).
 
+## Which lesson for which product?
+
+Interviewers ask for products, the lessons are named after the problem. Here is the translation. "Try" means: a problem to solve with a timer, with a rubric and a reference outline.
+
+| Asked for | Read | Then try or compare |
+|---|---|---|
+| YouTube, Netflix | [07 Video streaming platform](02-case-studies/07_video_streaming_platform.md) (section 6.7: subscriptions, comments, Shorts) | [13 Recommendations](02-case-studies/13_ml_system_recommendations.md) |
+| WhatsApp, Messenger, Slack, Discord | [05 Chat and messaging](02-case-studies/05_chat_and_messaging.md) | [06 Notification system](02-case-studies/06_notification_system.md) |
+| Twitter / X, Facebook feed | [04 News feed](02-case-studies/04_news_feed.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md), section on trends |
+| Instagram | [15 Photo sharing](02-case-studies/15_photo_sharing_instagram.md) | try [DP-02](03-assignments/DP-02_photo_sharing_instagram.md) first |
+| Snowflake IDs, UUIDs | fundamentals [19 Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md) | [01 URL shortener](02-case-studies/01_url_shortener.md), short codes |
+| Zoom, Google Meet, Twitch, YouTube Live | 16 Live video | [07](02-case-studies/07_video_streaming_platform.md), section 6.6 |
+| Uber, Ola, "who is near me?" | [10 Ride sharing and geospatial](02-case-studies/10_ride_sharing_and_geospatial.md) | try [DP-08 Food delivery](03-assignments/DP-08_food_delivery.md) |
+| Google Maps | 17 Maps and navigation | [10](02-case-studies/10_ride_sharing_and_geospatial.md) |
+| Amazon, flash sale | 18 Online shop | [11 Payment system](02-case-studies/11_payment_system.md) |
+| Stripe, wallet, UPI | [11 Payment system](02-case-studies/11_payment_system.md) | |
+| Ticketmaster, BookMyShow | try [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md) | low-level design 06, the same with threads |
+| Dropbox, Google Drive | try [DP-03](03-assignments/DP-03_file_sync_dropbox.md) | 22 Object storage |
+| Google Docs | try [DP-04](03-assignments/DP-04_collaborative_editor_google_docs.md) | |
+| Google Search | [09 Web crawler](02-case-studies/09_web_crawler.md) and [17 Search systems](01-fundamentals/17_search_systems.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md) |
+| bit.ly, TinyURL, Pastebin | [01 URL shortener](02-case-studies/01_url_shortener.md) | try [DP-01](03-assignments/DP-01_pastebin.md) |
+| Redis, DynamoDB, Cassandra | [03 Key–value store and cache](02-case-studies/03_distributed_key_value_store_and_cache.md) | [07 Partitioning](01-fundamentals/07_replication_partitioning_consistent_hashing.md) |
+| Kafka | 21 Distributed message queue | [09 Queues and streaming](01-fundamentals/09_message_queues_and_streaming.md) |
+| S3 | 22 Object storage | [15 Storage](01-fundamentals/15_storage_and_data_platforms.md) |
+| Google Ads, trending topics | 19 Ad clicks and top-k | [16 Stream processing](01-fundamentals/16_batch_and_stream_processing.md) |
+| a stock exchange | 20 Stock exchange | |
+| cron, Airflow | [12 Job scheduler](02-case-studies/12_distributed_job_scheduler.md) | |
+| Datadog, a logging system | try [DP-07](03-assignments/DP-07_metrics_and_logging_system.md) | [13 Observability](01-fundamentals/13_observability.md) |
+| a game leaderboard | try [DP-06](03-assignments/DP-06_game_leaderboard.md) | |
+| ChatGPT, an assistant for company documents | [14 LLM application platform](02-case-studies/14_llm_application_platform.md) | |
+| LeetCode, Reddit, Tinder, TikTok, Gmail, Airbnb | try DP-09 to DP-14 | |
+| parking lot, elevator, Splitwise, chess | section 04, low-level design: [parking lot](04-low-level-design/03_parking_lot.ipynb), [elevator](04-low-level-design/04_elevator.ipynb), Splitwise, chess | |
+
 ## Curriculum
 
 ### 01-fundamentals
@@ -67,8 +100,8 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 | 16 | [Batch and stream processing](01-fundamentals/16_batch_and_stream_processing.md) | Stretch | markdown | MapReduce; Spark DAGs; Flink/Kafka Streams; windows and watermarks; lambda vs kappa | ready |
 | 17 | [Search systems](01-fundamentals/17_search_systems.md) | Stretch | markdown | inverted index; BM25 ranking; Elasticsearch shards/replicas; typeahead basics | ready |
 | 18 | [Microservices and architecture patterns](01-fundamentals/18_microservices_and_architecture_patterns.md) | Core | markdown | monolith vs microservices vs modular monolith; service discovery; BFF; sidecars/mesh; event sourcing/CQRS; sagas; strangler fig | ready |
-| 19 | Unique IDs and clocks | Core | markdown | auto-increment; ticket servers; UUIDv4 and v7; ULID; Snowflake bit by bit; clocks that jump back; index locality | planned |
-| 20 | Systems in several regions | Core | markdown | active–passive, active–active; replication delay and conflicts; home region; data residency; cells; failover drills | planned |
+| 19 | [Unique IDs and clocks](01-fundamentals/19_unique_ids_and_clocks.md) · [lab](01-fundamentals/19_unique_ids_and_clocks_lab.ipynb) | Core | markdown + lab | auto-increment; ticket servers; UUIDv4 and v7; ULID; Snowflake bit by bit; clocks that jump back; index locality | ready |
+| 20 | [Systems in several regions](01-fundamentals/20_multi_region_systems.md) · [lab](01-fundamentals/20_multi_region_systems_lab.ipynb) | Core | markdown + lab | active–passive, active–active; replication delay and conflicts; home region; data residency; cells; failover drills | ready |
 
 ### 02-case-studies
 
@@ -88,7 +121,7 @@ Afterwards, solve one problem a week to stay in practice: mocks 5 and 6, the two
 | 12 | [Distributed job scheduler](02-case-studies/12_distributed_job_scheduler.md) | Stretch | markdown | finding due jobs; leases, heartbeats and fencing; at-least-once runs; time zones; missed runs | ready |
 | 13 | [ML system: recommendations](02-case-studies/13_ml_system_recommendations.md) | Core | markdown | candidate generation → ranking → re-ranking; feature store; online/offline | ready |
 | 14 | [LLM application platform](02-case-studies/14_llm_application_platform.md) | Core | markdown | RAG chatbot at scale; GPU serving; batching and caching; evals; guardrails; cost | ready |
-| 15 | Photo sharing: Instagram | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | planned |
+| 15 | [Photo sharing: Instagram](02-case-studies/15_photo_sharing_instagram.md) | Core | markdown | uploads and sizes; stories that expire; likes and counters; explore page | ready |
 | 16 | Live video: Zoom and Twitch | Core | markdown | WebRTC; STUN/TURN; SFU; quality per viewer; live chat | planned |
 | 17 | Maps and navigation | Stretch | markdown | map tiles; routing on a huge graph; arrival time; live traffic | planned |
 | 18 | Online shop and flash sales | Core | markdown | catalogue; cart; stock reservation; checkout as a saga; waiting room | planned |
@@ -110,10 +143,10 @@ The other kind of design interview: classes and working code instead of servers 
 
 | # | Lesson | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
-| 01 | Method and class diagrams | Core | notebook | seven steps; from nouns to classes; enough UML; what gets scored | planned |
-| 02 | Patterns in interviews | Core | notebook | strategy; state; observer; factory; decorator; command; composite; singleton and its price | planned |
-| 03 | Parking lot | Core | notebook | sizes and spots; tickets and prices; strategies; a Rust version | planned |
-| 04 | Elevator | Core | notebook | state machine; scheduling several cars; measured waiting times | planned |
+| 01 | [Method and class diagrams](04-low-level-design/01_method_and_class_diagrams.ipynb) | Core | notebook | seven steps; from nouns to classes; enough UML; what gets scored | ready |
+| 02 | [Patterns in interviews](04-low-level-design/02_patterns_in_interviews.ipynb) | Core | notebook | strategy; state; observer; factory; decorator; command; composite; singleton and its price | ready |
+| 03 | [Parking lot](04-low-level-design/03_parking_lot.ipynb) | Core | notebook | sizes and spots; tickets and prices; strategies; a Rust version | ready |
+| 04 | [Elevator](04-low-level-design/04_elevator.ipynb) | Core | notebook | state machine; scheduling several cars; measured waiting times | ready |
 | 05 | Expense sharing: Splitwise | Core | notebook | split types; money without rounding errors; simplifying debts | planned |
 | 06 | Ticket booking with threads | Core | notebook | seat holds that expire; a race shown and fixed; locks | planned |
 | 07 | Chess | Stretch | notebook | pieces and moves; check and checkmate; undo | planned |
