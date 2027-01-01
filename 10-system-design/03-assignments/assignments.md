@@ -1,6 +1,6 @@
 # System design assignments
 
-updated: 2027-01-01 · One assignment for each of the 21 fundamentals lessons (SD-00 to SD-20), and eight full design problems that combine several lessons (DP-01 to DP-08).
+updated: 2027-01-02 · One assignment for each of the 21 fundamentals lessons (SD-00 to SD-20), fourteen full design problems that combine several lessons (DP-01 to DP-14), and four low-level design problems (LD-01 to LD-04).
 
 ## How to use these
 
@@ -57,6 +57,7 @@ These are complete interview questions without a lesson of their own. Start them
 | DP-11 | [Dating app (Tinder)](DP-11_dating_app.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md) | 60 min | medium |
 | DP-12 | [Short-video feed (TikTok)](DP-12_short_video_feed.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [04](../01-fundamentals/04_caching.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [16](../01-fundamentals/16_batch_and_stream_processing.md) | 60 min | hard |
 | DP-13 | [E-mail service (Gmail)](DP-13_email_service.md) | [06](../01-fundamentals/06_databases_in_system_design.md), [07](../01-fundamentals/07_replication_partitioning_consistent_hashing.md), [09](../01-fundamentals/09_message_queues_and_streaming.md), [15](../01-fundamentals/15_storage_and_data_platforms.md), [17](../01-fundamentals/17_search_systems.md) | 60 min | medium |
+| DP-14 | [Room booking by date (Airbnb)](DP-14_room_booking.md) | [01](../01-fundamentals/01_estimation_and_latency_numbers.md), [06](../01-fundamentals/06_databases_in_system_design.md), [08](../01-fundamentals/08_consistency_cap_and_consensus.md), [10](../01-fundamentals/10_api_design.md), [19](../01-fundamentals/19_unique_ids_and_clocks.md) | 60 min | medium |
 
 ## Low-level design problems
 

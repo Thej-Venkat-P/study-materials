@@ -59,7 +59,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Amazon, flash sale | [18 Online shop](02-case-studies/18_online_shop_and_flash_sales.md) | [11 Payment system](02-case-studies/11_payment_system.md) |
 | Stripe, wallet, UPI | [11 Payment system](02-case-studies/11_payment_system.md) | |
 | Ticketmaster, BookMyShow | try [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md) | [low-level design 06](04-low-level-design/06_ticket_booking_with_threads.ipynb), the same with threads |
-| Dropbox, Google Drive | try [DP-03](03-assignments/DP-03_file_sync_dropbox.md) | 22 Object storage |
+| Dropbox, Google Drive | try [DP-03](03-assignments/DP-03_file_sync_dropbox.md) | [22 Object storage](02-case-studies/22_object_storage.md) |
 | Google Docs | try [DP-04](03-assignments/DP-04_collaborative_editor_google_docs.md) | |
 | Google Search | [09 Web crawler](02-case-studies/09_web_crawler.md) and [17 Search systems](01-fundamentals/17_search_systems.md) | [08 Autocomplete](02-case-studies/08_search_autocomplete.md) |
 | bit.ly, TinyURL, Pastebin | [01 URL shortener](02-case-studies/01_url_shortener.md) | try [DP-01](03-assignments/DP-01_pastebin.md) |
@@ -72,7 +72,12 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | Datadog, a logging system | try [DP-07](03-assignments/DP-07_metrics_and_logging_system.md) | [13 Observability](01-fundamentals/13_observability.md) |
 | a game leaderboard | try [DP-06](03-assignments/DP-06_game_leaderboard.md) | |
 | ChatGPT, an assistant for company documents | [14 LLM application platform](02-case-studies/14_llm_application_platform.md) | |
-| LeetCode, Reddit, Tinder, TikTok, Gmail, Airbnb | try DP-09 to DP-14 | |
+| LeetCode, an online judge | try [DP-09](03-assignments/DP-09_online_judge.md) | [12 Distributed job scheduler](02-case-studies/12_distributed_job_scheduler.md) |
+| Reddit, Hacker News | try [DP-10](03-assignments/DP-10_threaded_comments_and_votes.md) | [04 News feed](02-case-studies/04_news_feed.md) |
+| Tinder, a dating app | try [DP-11](03-assignments/DP-11_dating_app.md) | [10 Ride sharing and geospatial](02-case-studies/10_ride_sharing_and_geospatial.md) |
+| TikTok, Reels, Shorts | try [DP-12](03-assignments/DP-12_short_video_feed.md) | [13 Recommendations](02-case-studies/13_ml_system_recommendations.md) |
+| Gmail, Outlook | try [DP-13](03-assignments/DP-13_email_service.md) | [17 Search systems](01-fundamentals/17_search_systems.md) |
+| Airbnb, Booking.com | try [DP-14](03-assignments/DP-14_room_booking.md) | [DP-05](03-assignments/DP-05_ticket_booking_ticketmaster.md), the same with seats |
 | parking lot, elevator, Splitwise, chess | section 04, low-level design: [parking lot](04-low-level-design/03_parking_lot.ipynb), [elevator](04-low-level-design/04_elevator.ipynb), [Splitwise](04-low-level-design/05_expense_sharing_splitwise.ipynb), [chess](04-low-level-design/07_chess.ipynb) | |
 
 ## Curriculum
@@ -135,7 +140,7 @@ Interviewers ask for products, the lessons are named after the problem. Here is 
 | # | Assignments | Level | Format | Topics | Status |
 |---|---|---|---|---|---|
 | SD-00 … SD-20 | [Lesson assignments](03-assignments/assignments.md#lesson-assignments) | Core (16, 17: Stretch) | markdown | one new scenario per fundamentals lesson; rubric, hint ladder, reference outline | ready |
-| DP-01 … DP-08 | [Design problems](03-assignments/assignments.md#design-problems) | Core | markdown | Pastebin, photo sharing, file sync, collaborative editor, ticket booking, leaderboard, metrics and logging, food delivery | ready |
+| DP-01 … DP-14 | [Design problems](03-assignments/assignments.md#design-problems) | Core | markdown | Pastebin, photo sharing, file sync, collaborative editor, ticket booking, leaderboard, metrics and logging, food delivery, online judge, threaded comments, dating app, short-video feed, e-mail, room booking | ready |
 | LD-01 … LD-04 | [Low-level design problems](03-assignments/assignments.md#low-level-design-problems) | Core | markdown | vending machine, library, text editor with undo, snakes and ladders | ready |
 
 ### 04-low-level-design
